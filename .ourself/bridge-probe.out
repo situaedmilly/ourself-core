@@ -1,0 +1,12 @@
+{
+  "adapter": "ourllammaself.v1",
+  "substrate": "OLLAMA",
+  "jurisdiction": "CHAMBOXREALITY",
+  "model": "ourmodelselfgenesis:latest",
+  "content": "",
+  "done": true,
+  "done_reason": "length",
+  "execution_authority": "NONE",
+  "requires_agentbridge_admission": true,
+  "elapsed_s": 138.9
+}

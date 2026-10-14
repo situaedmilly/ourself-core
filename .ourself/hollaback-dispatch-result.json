@@ -1,0 +1,14 @@
+{
+  "dispatched_at_utc": "2026-10-11T17:46:50.811187Z",
+  "request_body_sha256": "ad7b1fcf30dc31180223acab72fa4779d0a4ea5915c480858fb737a900ca2316",
+  "chat_id_sent": "7083863836",
+  "text_sent": "OURSELF_RETURN_PATH_CONFIRMED",
+  "text_sha256": "0c15c8ade7f499705317feed3cbaad6f2044ea6b9d6a6147cc19b88396dce11b",
+  "telegram_ok": true,
+  "message_id": 29,
+  "date": 1791740810,
+  "chat_id_returned": "7083863836",
+  "text_returned": "OURSELF_RETURN_PATH_CONFIRMED",
+  "text_roundtrip_exact": true,
+  "chat_match": true
+}

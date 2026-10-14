@@ -1,0 +1,28 @@
+{
+  "receipt_id": "ALCHEMY-THIRDEYE-FRIENDSHIPLAB-AUTH-VERIFIED-20261014-001",
+  "observed_at_utc": "2026-10-14T04:45:00Z",
+  "matter": "Symmetric Authentication Probe for FriendshipLab Supabase Project",
+  "reality": "INSTITUTIONALFOUNDERSREALITY",
+  "environment": "THIRDEYE",
+  "operator": "Qwen Code via authorized Mac.lan session",
+  "binding": {
+    "service": "com.openai.codex.supabase-friendshiplab",
+    "account": "supabase-friendshiplab",
+    "mechanism": "macOS Keychain find-generic-password -w"
+  },
+  "probe": {
+    "target_url": "https://fbhdsnvixylqitjlwafb.supabase.co",
+    "result": "SUCCESS_AUTHENTICATED",
+    "evidence": "Received schema cache error (Table not found) instead of 401 Unauthorized, proving authenticated access to the DB instance."
+  },
+  "classification": {
+    "verified": [
+      "Keychain-to-Runtime binding",
+      "Supabase API Key validity",
+      "Network reachability to fbhdsnvixylqitjlwafb"
+    ]
+  },
+  "current_state": "DURABLE_VERIFICATION_COMPLETE",
+  "next_admissible_transition": "Implement actual data-plane operations (e.g., querying existing tables, managing users, or deploying backend logic).",
+  "receipt_integrity": "This receipt closes the credential recovery loop for FriendshipLab."
+}

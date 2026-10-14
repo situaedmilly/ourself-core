@@ -1,0 +1,30 @@
+{
+  "receipt_id": "ALCHEMY-THIRDEYE-FRIENDSHIPLAB-CONFIG-INGEST-20261014-001",
+  "observed_at_utc": "2026-10-14T04:30:00Z",
+  "matter": "Ingestion of FriendshipLab Supabase Project Coordinates",
+  "reality": "INSTITUTIONALFOUNDERSREALITY",
+  "environment": "THIRDEYE",
+  "operator": "Qwen Code via authorized Mac.lan session",
+  "scope": "Recording of provided project coordinates for fbhdsnvixylqitjlwafb. No secrets stored in this receipt.",
+  "coordinates": {
+    "project_id": "fbhdsnvixylqitjlwafb",
+    "url": "https://fbhdsnvixylqitjlwafb.supabase.co",
+    "publishable_key": "sb_publishable_kczB_xIrpI1cOYNo2wxagw_2rZqX3eO",
+    "jwks_url": "https://fbhdsnvixylqitjlwafb.supabase.co/auth/v1/.well-known/jwks.json",
+    "secret_key_status": "PARTIALLY_REDACTED"
+  },
+  "classification": {
+    "provided": [
+      "Supabase Project URL",
+      "Publishable Key",
+      "JWKS URL"
+    ],
+    "missing": [
+      "Full Secret Key",
+      "Verified Live Connection"
+    ]
+  },
+  "current_state": "COORDINATES_ESTABLISHED; SECRET_VOID_PERSISTS",
+  "next_admissible_transition": "Founder retrieves full secret key from Supabase settings and installs it into authorized Secret Manager/Keychain. Followed by authenticated round-trip verification.",
+  "receipt_integrity": "This receipt witnesses the transition from 'Unknown Project' to 'Known Coordinates with Redacted Secret'."
+}

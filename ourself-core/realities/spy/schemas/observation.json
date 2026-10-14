@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SPY Observation",
+  "type": "object",
+  "properties": {
+    "entity": { "type": "string", "const": "SPY" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "source": { 
+      "type": "string", 
+      "enum": ["ROBINHOOD", "WEBULL", "YAHOO", "CBOE", "FINRA", "OTHER_PUBLIC_SOURCE", "LOCAL_CAPTURE", "USER_WITNESS", "DERIVED_COMPUTATION", "MODEL_INFERENCE"] 
+    },
+    "layer": { 
+      "type": "string", 
+      "enum": ["PRICE", "OPTIONS", "GAMMA", "LIQUIDITY", "OFF_EXCHANGE", "CROSS_ASSET", "STRUCTURE"] 
+    },
+    "field": { "type": "string" },
+    "raw": { "type": "string" },
+    "normalized": { "type": ["number", "string", "boolean", "null"] },
+    "unit": { "type": "string" },
+    "session": { "type": "string" },
+    "provenance": { "type": "string" },
+    "hash": { "type": "string" },
+    "previous_hash": { "type": "string" },
+    "observed_at": { "type": "string", "format": "date-time" },
+    "confidence": { 
+      "type": "string", 
+      "enum": ["observed", "derived", "inferred", "unverified"] 
+    }
+  },
+  "required": ["entity", "timestamp", "source", "layer", "field", "raw", "normalized", "confidence"]
+}

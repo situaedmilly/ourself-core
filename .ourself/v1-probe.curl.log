@@ -1,0 +1,13 @@
+*   Trying 127.0.0.1:11435...
+* Connected to 127.0.0.1 (127.0.0.1) port 11435
+> POST /v1/chat/completions HTTP/1.1
+> Host: 127.0.0.1:11435
+> User-Agent: curl/8.7.1
+> Accept: */*
+> Content-Type: application/json
+> Content-Length: 160
+> 
+} [160 bytes data]
+* upload completely sent off: 160 bytes
+* Operation timed out after 120005 milliseconds with 0 bytes received
+* Closing connection

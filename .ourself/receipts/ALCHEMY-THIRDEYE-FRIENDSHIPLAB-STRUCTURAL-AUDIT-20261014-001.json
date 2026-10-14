@@ -1,0 +1,59 @@
+{
+  "receipt_id": "ALCHEMY-THIRDEYE-FRIENDSHIPLAB-STRUCTURAL-AUDIT-20261014-001",
+  "observed_at_utc": "2026-10-14T05:15:00Z",
+  "matter": "FriendshipLab Structural and RLS Boundary Inspection",
+  "reality": "INSTITUTIONALFOUNDERSREALITY",
+  "environment": "THIRDEYE",
+  "operator": "Founder via connected Supabase database tooling",
+  "scope": "Column mapping, RLS policy enumeration, and migration identity verification for project fbhdsnvixylqitjlwafb.",
+  "observations": [
+    {
+      "matter": "Column Mapping",
+      "status": "VERIFIED",
+      "details": "49 columns across 7 tables (profiles, platform_connections, oauth_states, social_graph_snapshots, relationship_events, graph_memory_rollups, relationship_labels). Includes UUIDs, JSONB, and timestamps.",
+      "interpretation": "The data model for social graph capture and relationship memory is materialized."
+    },
+    {
+      "matter": "RLS Policy Analysis",
+      "status": "OBSERVED",
+      "policies_found": 18,
+      "anomalies": [
+        {
+          "table": "oauth_states",
+          "finding": "NO POLICY returned in pg_policies",
+          "risk": "UNKNOWN - Requires check of grants and server-side handling"
+        },
+        {
+          "table": "platform_connections",
+          "finding": "No INSERT or UPDATE policies found",
+          "risk": "POTENTIAL_BLOCKER - May prevent application-level credential storage"
+        }
+      ],
+      "interpretation": "Access is primarily scoped via auth.uid(), but the absence of specific policies for oauth_states and platform_connections inserts creates a boundary gap."
+    },
+    {
+      "matter": "Migration Identity",
+      "status": "VERIFIED",
+      "records": [
+        "20260625001233 rubedo_batch1_friendshiplab_security",
+        "20260625003605 rubedo_batch2_friendshiplab_rpc_exposure"
+      ],
+      "gap": "Original migration SQL is not stored in the metadata table and is NOT yet recovered from source."
+    }
+  ],
+  "classification": {
+    "verified": [
+      "Public schema structural map",
+      "RLS policy presence for most tables",
+      "Migration versioning"
+    ],
+    "uncertain": [
+      "oauth_states security boundary",
+      "platform_connections write-access path",
+      "Effective RPC execution grants"
+    ]
+  },
+  "current_state": "STRUCTURAL_INVENTORY_VERIFIED; SECURITY_REVIEW_IN_PROGRESS",
+  "next_admissible_transition": "Inspect effective grants (anon/authenticated/service_role), audit RPC SECURITY DEFINER settings, and recover migration source SQL to reconcile intended vs live state.",
+  "receipt_integrity": "This receipt records the results of the structural audit pass."
+}

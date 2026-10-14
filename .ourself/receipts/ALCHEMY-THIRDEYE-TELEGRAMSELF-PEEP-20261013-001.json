@@ -1,0 +1,90 @@
+{
+  "receipt_id": "ALCHEMY-THIRDEYE-TELEGRAMSELF-PEEP-20261013-001",
+  "observed_at_utc": "2026-10-14T03:09:00Z",
+  "matter": "Current-session terminal and TelegramSELF migration status PEEP",
+  "reality": "CHAMBOXREALITY",
+  "environment": "THIRDEYE",
+  "operator": "ChatGPT via authorized Mac.lan Desktop Commander session",
+  "scope": "Read-only inspection of current workspace, RAWMAC Hermes launchd/process state, SELFPI TelegramSELF health/process/event log. No Telegram sends, service restarts, process signals, configuration edits, model changes, commits, or pushes.",
+  "workspace": {
+    "path": "/Users/millysituated/Projects/ourself-core",
+    "branch": "proof/pipeportal-telegram-custody-20261011",
+    "head": "aec59603e8ce541b847f0963f1be336f87fa2708",
+    "prior_closeout_receipt": "ALCHEMY-CLOSEOUT-REVERSELF-20261012-002"
+  },
+  "observations": [
+    {
+      "matter": "RAWMAC Hermes Gateway launchd job ai.hermes.gateway",
+      "status": "OBSERVED",
+      "launchd_state": "running",
+      "supervisor_pid": 45179,
+      "supervisor_process_state": "T (stopped)",
+      "gateway_pid": 45186,
+      "gateway_process_state": "T (stopped)",
+      "launchd_last_terminating_signal": "Killed: 9",
+      "interpretation": "Both observed processes are stopped at inspection time, but launchd still registers the job as running. Durable service-level disablement across restart/reboot is NOT ESTABLISHED."
+    },
+    {
+      "matter": "SELFPI TelegramSELF process and listener",
+      "status": "OBSERVED",
+      "host": "OURSELFPIMAC",
+      "process": "node src/server.mjs",
+      "pid": 628704,
+      "parent_pid": 628703,
+      "listener": "127.0.0.1:8788",
+      "health_http_status": 200,
+      "health_reported_status": "SERVICE_READY",
+      "boot_id": "386525e6-819d-4910-9108-cb73f11c96a6",
+      "transport": "TELEGRAM_LONG_POLL",
+      "cognition": "NOT_BOUND",
+      "actuator": "DISABLED",
+      "authority": "OURSELF_ADMISSION_REQUIRED",
+      "accepted_messages": 0,
+      "rejected_messages": 0,
+      "health_last_error": null,
+      "service_manager_note": "systemctl is-active telegramself returned inactive; no TelegramSELF-named systemd unit was found. Node process and listener were directly observed."
+    },
+    {
+      "matter": "SELFPI TelegramSELF events log",
+      "status": "OBSERVED",
+      "path": "/home/selfadmin/TelegramSELF/var/events.jsonl",
+      "line_count": 41,
+      "event_kind_counts": {"POLL_ERROR": 41},
+      "error": "TELEGRAM_API_getUpdates_FAILED_409",
+      "sha256": "a74e78664d3ed7f45d7804775d0045d5218800b4901342365bfd4fb8bac02470",
+      "interpretation": "The event ledger contains 41 polling-conflict records and no INBOUND_ACCEPTED or REPLY_SENT event in the inspected file. The health endpoint's SERVICE_READY/last_error=null response does not supersede these recorded polling errors."
+    },
+    {
+      "matter": "RAWMAC Hermes gateway error log",
+      "status": "OBSERVED",
+      "path": "/Users/millysituated/.hermes/logs/gateway.error.log",
+      "latest_observed_behavior": "Telegram startup/polling conflicts, followed by retries; log records a transient connected state and then repeated polling conflicts.",
+      "interpretation": "Consistent with competing getUpdates polling attempts; no evidence here proves a durable clean shutdown."
+    }
+  ],
+  "classification": {
+    "verified": [
+      "TelegramSELF node process and loopback listener are present.",
+      "Health endpoint currently returns HTTP 200 and reports SERVICE_READY.",
+      "Inspected events.jsonl has 41 POLL_ERROR entries, all with getUpdates 409, and no inbound/reply event among those 41 lines.",
+      "RAWMAC launchd job is still registered as running while its observed supervisor and gateway child are stopped (state T)."
+    ],
+    "not_established": [
+      "A stable, conflict-free Telegram long-polling interval.",
+      "Durable Hermes service disablement across restart or reboot.",
+      "An authorized inbound Telegram message accepted by TelegramSELF.",
+      "A correlated reply sent and receipt hash matched to the same Telegram update.",
+      "End-to-end migration acceptance."
+    ],
+    "important_boundary": "Telegram Bot API long polling permits only one active getUpdates consumer per bot token; repeated 409 responses indicate polling contention. Official reference: https://core.telegram.org/bots/api#getupdates"
+  },
+  "actions_executed": [
+    "Read workspace instructions and prior closeout receipts.",
+    "Inspected RAWMAC process and launchd state without signaling or restarting processes.",
+    "Queried SELFPI TelegramSELF health, process, listener, event log, source predicates, and recent runtime log without sending a Telegram message."
+  ],
+  "external_effects": [],
+  "current_state": "PARTIALLY_REALIZED; POLLING CONFLICT NOT CLOSED; END-TO-END MIGRATION NOT PROVEN",
+  "next_admissible_transition": "First establish exclusive polling ownership by making Hermes launchd service durably inactive without disturbing unrelated Hermes capabilities; then recheck TelegramSELF event log and health over a sustained conflict-free interval. Only after that, run the explicitly authorized /health message test and verify INBOUND_ACCEPTED, correlated REPLY_SENT, and matching receipt hash. Do not restart Hermes before exclusive ownership is established.",
+  "receipt_integrity": "This receipt records observations only. It does not claim external message delivery, successful migration, or service decommissioning."
+}

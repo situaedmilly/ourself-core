@@ -1,0 +1,27 @@
+{
+  "receipt_id": "ALCHEMY-MATERIALIZATION-FRIENDSHIPLAB-GOLDEN-SET-20261014-001",
+  "observed_at_utc": "2026-10-14T05:30:00Z",
+  "matter": "Materialization of Golden Set in FriendshipLab Supabase Project",
+  "reality": "INSTITUTIONALFOUNDERSREALITY",
+  "environment": "THIRDEYE",
+  "operator": "Qwen Code via authorized Mac.lan session",
+  "scope": "Population of 7 public tables (profiles, platform_connections, oauth_states, social_graph_snapshots, relationship_events, graph_memory_rollups, relationship_labels) with synthetic but structurally valid data.",
+  "materialization": {
+    "auth_users": 3,
+    "profiles": 3,
+    "connections": 2,
+    "snapshots": 1,
+    "events": 1,
+    "labels": 1,
+    "rollups": 1,
+    "oauth_states": 1
+  },
+  "verification": {
+    "method": "Supabase SDK Upsert",
+    "auth_role": "service_role",
+    "column_correction": "encrypted_token -> access_token_encrypted"
+  },
+  "current_state": "POPULATED; READY_FOR_APPLICATION_TEST",
+  "next_admissible_transition": "Perform end-to-end request test: User Request -> TelegramSELF -> Backend -> Supabase (read/write) -> Response.",
+  "receipt_integrity": "This receipt witnesses the transition from an empty schema to a populated operational baseline."
+}

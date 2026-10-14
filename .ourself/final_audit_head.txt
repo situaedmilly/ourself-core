@@ -1,0 +1,14 @@
+aec59603e8ce541b847f0963f1be336f87fa2708
+* remote origin
+  Fetch URL: https://github.com/situaedmilly/ourself-core.git
+  Push  URL: https://github.com/situaedmilly/ourself-core.git
+  HEAD branch: main
+  Remote branch:
+    opencode-master-environment-v1 tracked
+  Local branches configured for 'git pull':
+    opencode-master-environment-v1             merges with remote opencode-master-environment-v1
+    proof/pipeportal-telegram-custody-20261011 merges with remote proof/pipeportal-telegram-custody-20261011
+  Local refs configured for 'git push':
+    opencode-master-environment-v1             pushes to opencode-master-environment-v1             (local out of date)
+    proof/pipeportal-telegram-custody-20261011 pushes to proof/pipeportal-telegram-custody-20261011 (up to date)
+    reality/reverself-live-postgres-v0.1       pushes to reality/reverself-live-postgres-v0.1       (up to date)

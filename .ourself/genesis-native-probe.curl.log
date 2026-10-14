@@ -1,0 +1,18 @@
+*   Trying 127.0.0.1:11435...
+* Connected to 127.0.0.1 (127.0.0.1) port 11435
+> POST /api/chat HTTP/1.1
+> Host: 127.0.0.1:11435
+> User-Agent: curl/8.7.1
+> Accept: */*
+> Content-Type: application/json
+> Content-Length: 188
+> 
+} [188 bytes data]
+* upload completely sent off: 188 bytes
+< HTTP/1.1 200 OK
+< Content-Type: application/json; charset=utf-8
+< Date: Sun, 11 Oct 2026 17:32:30 GMT
+< Content-Length: 376
+< 
+{ [376 bytes data]
+* Connection #0 to host 127.0.0.1 left intact
