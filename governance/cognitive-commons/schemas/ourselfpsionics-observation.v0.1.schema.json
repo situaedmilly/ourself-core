@@ -1,0 +1,744 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ourself:ourselfpsionics:observation:v0.1",
+  "title": "OURSELFPSIONICS Observation and Inquiry Record v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "record_id",
+    "reality_id",
+    "endpoint_id",
+    "epistemic_class",
+    "record_status",
+    "claim_id",
+    "observer_ref",
+    "occurred_at",
+    "recorded_at",
+    "result_summary",
+    "evidence_refs",
+    "limitations"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ourself.psionics.observation.v0.1"
+    },
+    "record_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+    },
+    "reality_id": {
+      "const": "OURSELFPSIONICS"
+    },
+    "endpoint_id": {
+      "const": "urn:ourself:endpoint:ourselfpsionics.inquiry:v1"
+    },
+    "epistemic_class": {
+      "enum": [
+        "SUBJECTIVE_REPORT",
+        "BEHAVIORAL_OBSERVATION",
+        "INSTRUMENTAL_MEASUREMENT",
+        "EXPERIMENTAL_RESULT",
+        "INDEPENDENT_REPLICATION",
+        "MODEL_INTERPRETATION",
+        "HYPOTHESIS",
+        "SYMBOLIC_METAPHOR",
+        "UNRESOLVED",
+        "CONTRADICTED"
+      ]
+    },
+    "record_status": {
+      "enum": [
+        "PROPOSED",
+        "OBSERVED",
+        "ANALYZED",
+        "REPLICATED",
+        "CONTESTED",
+        "REJECTED"
+      ]
+    },
+    "claim_id": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 160
+    },
+    "observer_ref": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 256
+    },
+    "subject_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 256
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "protocol_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2048
+    },
+    "preregistration_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2048
+    },
+    "methodology": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sample_size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "control_conditions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "uniqueItems": true
+        },
+        "randomization_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2048
+        },
+        "blinding": {
+          "enum": [
+            "NONE",
+            "SINGLE",
+            "DOUBLE",
+            "UNKNOWN"
+          ]
+        },
+        "stopping_rule_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2048
+        },
+        "analysis_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 256
+        }
+      }
+    },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "instrument_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2048
+        },
+        "calibration_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2048
+        },
+        "metric": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 256
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "uncertainty": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidence_id",
+          "sha256",
+          "source_type"
+        ],
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 256
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "source_type": {
+            "enum": [
+              "PARTICIPANT_REPORT",
+              "INSTRUMENT",
+              "PROTOCOL",
+              "DATASET",
+              "ANALYSIS",
+              "REPLICATION",
+              "MODEL_OUTPUT",
+              "OTHER"
+            ]
+          },
+          "independence": {
+            "enum": [
+              "SELF_AUTHORED",
+              "SAME_OPERATOR_DOMAIN",
+              "INDEPENDENT",
+              "UNKNOWN"
+            ]
+          }
+        }
+      }
+    },
+    "result_summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8192
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
+      },
+      "minItems": 1
+    },
+    "interpretation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 256
+        },
+        "hypothesis_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 256
+        },
+        "analysis_summary": {
+          "type": "string",
+          "maxLength": 8192
+        }
+      }
+    },
+    "replication": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "NOT_ATTEMPTED",
+            "PENDING",
+            "FAILED",
+            "INDEPENDENTLY_REPLICATED",
+            "INDEPENDENTLY_NOT_REPLICATED"
+          ]
+        },
+        "replicator_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 256
+        },
+        "replication_evidence_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2048
+        }
+      }
+    },
+    "consent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "GRANTED",
+            "WITHDRAWN",
+            "NOT_APPLICABLE",
+            "REVIEW_REQUIRED"
+          ]
+        },
+        "scope_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2048
+        },
+        "recorded_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "risk_class"
+      ],
+      "properties": {
+        "risk_class": {
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH",
+            "UNASSESSED"
+          ]
+        },
+        "review_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2048
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "epistemic_class": {
+            "const": "MODEL_INTERPRETATION"
+          }
+        },
+        "required": [
+          "epistemic_class"
+        ]
+      },
+      "then": {
+        "required": [
+          "interpretation",
+          "evidence_refs"
+        ],
+        "properties": {
+          "evidence_refs": {
+            "minItems": 1,
+            "contains": {
+              "properties": {
+                "source_type": {
+                  "enum": [
+                    "PARTICIPANT_REPORT",
+                    "INSTRUMENT",
+                    "PROTOCOL",
+                    "DATASET",
+                    "ANALYSIS",
+                    "REPLICATION",
+                    "OTHER"
+                  ]
+                }
+              },
+              "required": [
+                "source_type"
+              ]
+            }
+          },
+          "interpretation": {
+            "required": [
+              "model_ref",
+              "analysis_summary"
+            ],
+            "properties": {
+              "model_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "analysis_summary": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "epistemic_class": {
+            "const": "INSTRUMENTAL_MEASUREMENT"
+          }
+        },
+        "required": [
+          "epistemic_class"
+        ]
+      },
+      "then": {
+        "required": [
+          "measurement",
+          "evidence_refs"
+        ],
+        "properties": {
+          "evidence_refs": {
+            "minItems": 1,
+            "contains": {
+              "properties": {
+                "source_type": {
+                  "const": "INSTRUMENT"
+                }
+              },
+              "required": [
+                "source_type"
+              ]
+            }
+          },
+          "measurement": {
+            "required": [
+              "instrument_ref",
+              "calibration_ref",
+              "metric",
+              "unit",
+              "value"
+            ],
+            "properties": {
+              "instrument_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "calibration_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "metric": {
+                "type": "string",
+                "minLength": 1
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "not": {
+          "properties": {
+            "evidence_refs": {
+              "contains": {
+                "properties": {
+                  "source_type": {
+                    "const": "MODEL_OUTPUT"
+                  }
+                },
+                "required": [
+                  "source_type"
+                ]
+              }
+            }
+          },
+          "required": [
+            "evidence_refs"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "epistemic_class": {
+            "const": "EXPERIMENTAL_RESULT"
+          }
+        },
+        "required": [
+          "epistemic_class"
+        ]
+      },
+      "then": {
+        "required": [
+          "methodology",
+          "evidence_refs"
+        ],
+        "properties": {
+          "evidence_refs": {
+            "minItems": 1,
+            "contains": {
+              "properties": {
+                "source_type": {
+                  "enum": [
+                    "INSTRUMENT",
+                    "DATASET",
+                    "ANALYSIS"
+                  ]
+                }
+              },
+              "required": [
+                "source_type"
+              ]
+            }
+          },
+          "methodology": {
+            "required": [
+              "analysis_version"
+            ],
+            "properties": {
+              "analysis_version": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "not": {
+          "properties": {
+            "evidence_refs": {
+              "contains": {
+                "properties": {
+                  "source_type": {
+                    "const": "MODEL_OUTPUT"
+                  }
+                },
+                "required": [
+                  "source_type"
+                ]
+              }
+            }
+          },
+          "required": [
+            "evidence_refs"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "epistemic_class": {
+            "const": "INDEPENDENT_REPLICATION"
+          }
+        },
+        "required": [
+          "epistemic_class"
+        ]
+      },
+      "then": {
+        "required": [
+          "replication",
+          "evidence_refs"
+        ],
+        "properties": {
+          "record_status": {
+            "const": "REPLICATED"
+          },
+          "evidence_refs": {
+            "minItems": 1,
+            "contains": {
+              "properties": {
+                "source_type": {
+                  "const": "REPLICATION"
+                },
+                "independence": {
+                  "const": "INDEPENDENT"
+                }
+              },
+              "required": [
+                "source_type",
+                "independence"
+              ]
+            }
+          },
+          "replication": {
+            "required": [
+              "status",
+              "replicator_ref",
+              "replication_evidence_ref"
+            ],
+            "properties": {
+              "status": {
+                "const": "INDEPENDENTLY_REPLICATED"
+              },
+              "replicator_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "replication_evidence_ref": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "record_status": {
+            "const": "REPLICATED"
+          }
+        },
+        "required": [
+          "record_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "epistemic_class": {
+            "const": "INDEPENDENT_REPLICATION"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "consent": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "GRANTED",
+                  "WITHDRAWN"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          }
+        },
+        "required": [
+          "consent"
+        ]
+      },
+      "then": {
+        "properties": {
+          "consent": {
+            "required": [
+              "scope_ref",
+              "recorded_at"
+            ],
+            "properties": {
+              "scope_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "recorded_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "safety": {
+            "properties": {
+              "risk_class": {
+                "enum": [
+                  "MEDIUM",
+                  "HIGH"
+                ]
+              }
+            },
+            "required": [
+              "risk_class"
+            ]
+          }
+        },
+        "required": [
+          "safety"
+        ]
+      },
+      "then": {
+        "properties": {
+          "safety": {
+            "required": [
+              "review_ref"
+            ],
+            "properties": {
+              "review_ref": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "subject_ref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject_ref"
+        ]
+      },
+      "then": {
+        "required": [
+          "consent"
+        ]
+      }
+    }
+  ]
+}

@@ -11,6 +11,14 @@
       "identity_status": "PROPOSED",
       "transport_status": "UNRESOLVED",
       "claim_level": "DECLARED"
+    },
+    {
+      "endpoint_key": "ourselfpsionics.inquiry",
+      "endpoint_id": "urn:ourself:endpoint:ourselfpsionics.inquiry:v1",
+      "record_path": "governance/cognitive-commons/endpoints/OURSELFPSIONICS-INQUIRY-ENDPOINT-v1.0.0.json",
+      "identity_status": "PROPOSED",
+      "transport_status": "UNRESOLVED",
+      "claim_level": "DECLARED"
     }
   ],
   "status_assertion": {

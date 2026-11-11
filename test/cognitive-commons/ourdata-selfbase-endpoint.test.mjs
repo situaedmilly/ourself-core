@@ -29,8 +29,9 @@ test("OURDATASELFBASE proposed endpoint is present in the versioned endpoint reg
   for (const key of Object.keys(registry)) assert.ok(key in registrySchema.properties, `unknown registry field ${key}`);
   assert.equal(registry.schema, "ourself.cognitive-endpoint-registry.v1");
   assert.equal(registry.status_assertion.claim_level, "DECLARED");
-  assert.equal(registry.entries.length, 1);
-  assert.deepEqual(registry.entries[0], {
+  const entry = registry.entries.find(item => item.endpoint_id === endpoint.endpoint_id);
+  assert.ok(entry);
+  assert.deepEqual(entry, {
     endpoint_key: endpoint.endpoint_key,
     endpoint_id: endpoint.endpoint_id,
     record_path: "governance/cognitive-commons/endpoints/OURDATASELFBASE-GOVERNANCE-ENDPOINT-v1.0.0.json",

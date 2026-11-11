@@ -56,12 +56,14 @@ A successful envelope result means only that the supplied envelope and optional 
 
 ## 4. Verification
 
-- OURPROCESSORSELF full suite: 78 tests passed, 0 failed.
+- OURPROCESSORSELF full suite: 83 tests passed, 0 failed.
 - OURSELFMCP exposes 27 tools, including the two new read-only OURDATASELFBASE validators.
 - Envelope tests: structural validation, exact-byte digest mismatch, authority binding, witness references, lineage continuity, custody evidence, unknown fields, ProcessorControlPlane binding, and OURSELFMCP tool exposure.
 - Transition tests: canonical digest test vector, event digest verification, hash-chain continuity, sequence gaps, nonce replay, lifecycle ordering, exact preimage rules, content-address binding, object-sequence increments, cross-transition preimage/sequence continuity, overlapping-transition rejection, retirement evidence, ProcessorControlPlane binding, and OURSELFMCP tool exposure.
 - Strict JSON-RPC parsing rejects duplicate object member names at every depth, including escaped duplicate keys; malformed and trailing JSON fails before request dispatch.
-- Canonicalization golden vectors: `OURPROCESSORSELF/contracts/canonicalization-vectors.v1.json` contains two shared vectors that pass in Node (`test/canonicalization-vectors.test.mjs`), Python (`test/canonicalization-vectors.py`), and Swift (`test/canonicalization-vectors.swift`), including UTF-8 Unicode, slash, quote, newline, nested keys, and array ordering.
+- Canonicalization golden vectors: `OURPROCESSORSELF/contracts/canonicalization-vectors.v1.json` contains three shared vectors that pass in Node (`test/canonicalization-vectors.test.mjs`), Python (`test/canonicalization-vectors.py`), and Swift (`test/canonicalization-vectors.swift`), including UTF-8 byte ordering of private-use and supplementary-plane object keys, Unicode escaping, slash, quote, newline, nested keys, and array ordering.
+- The UTF-8 byte-order vector closes a discovered cross-runtime mismatch: JavaScript's native string sort used UTF-16 code-unit ordering while the Python/Swift implementations differed. The Node canonicalizer now compares UTF-8 byte sequences explicitly; all three runtimes match the same digest.
+- Envelope and transition timestamps now require strict RFC3339 date-times with explicit timezone and valid calendar dates. Transition digest canonicalization rejects non-safe-integer numeric values and unpaired Unicode surrogates; malformed values return REJECTED rather than escaping the validator.
 - Envelope schema digest: `a15c868cfeacba05dc46e69611fa6e4a453d25dc0a7235084dec394d20acd70e`.
 - Transition schema digest: `a86cec37ef674b4d1e08bbdbba1629247ad44712c55a175312904f5498227b99`.
 - Processor schema mirrors and governing schemas must remain byte-identical; each validator returns its loaded schema SHA-256.

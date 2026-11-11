@@ -1,4 +1,5 @@
 const VERIFIED_LEVELS = new Set(["VERIFIED", "ADMITTED"]);
+const ALLOWED_COGNITIONS = new Set(["PERCEPTION", "INTERPRETATION", "INQUIRY", "TEMPORAL", "SYNTHESIS", "MANIFESTATION", "WITNESS", "GOVERNANCE", "TRANSMISSION"]);
 
 function result(status, errors, unresolved) {
   return { status, errors, unresolved };
@@ -18,6 +19,12 @@ export function validateCognitiveEndpoint(record, services = {}) {
   }
 
   const endpointId = record.endpoint_id;
+  if (!ALLOWED_COGNITIONS.has(record.primary_cognition)) {
+    errors.push({ code: "PRIMARY_COGNITION_UNSUPPORTED", value: record.primary_cognition ?? null });
+  }
+  if (!Array.isArray(record.secondary_capabilities) || record.secondary_capabilities.some(value => !ALLOWED_COGNITIONS.has(value))) {
+    errors.push({ code: "SECONDARY_COGNITION_UNSUPPORTED" });
+  }
   const assertion = record.status_assertion ?? {};
   const claimLevel = assertion.claim_level ?? "DECLARED";
   const witnessId = assertion.witness_endpoint_id;

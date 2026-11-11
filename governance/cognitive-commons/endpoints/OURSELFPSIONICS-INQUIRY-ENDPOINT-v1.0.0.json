@@ -1,0 +1,21 @@
+{
+  "endpoint_id": "urn:ourself:endpoint:ourselfpsionics.inquiry:v1",
+  "endpoint_key": "ourselfpsionics.inquiry",
+  "reality_id": "OURSELFPSIONICS",
+  "primary_cognition": "INQUIRY",
+  "secondary_capabilities": [
+    "PERCEPTION",
+    "INTERPRETATION"
+  ],
+  "jurisdiction_id": "CHAMBOXREALITY/OURSELFPSIONICS",
+  "contract_version": "1.0.0",
+  "identity_status": "PROPOSED",
+  "identity_authority": "FOUNDER_DIRECTIVE:OURSELFPSIONICS-ENDPOINT-RESERVATION:2026-11-11",
+  "created_at": "2026-11-11T17:10:00Z",
+  "registry_reference": "governance/cognitive-commons/endpoint-registry.v1.json",
+  "transition_history": [],
+  "status_assertion": {
+    "claim_level": "DECLARED",
+    "evidence_refs": []
+  }
+}

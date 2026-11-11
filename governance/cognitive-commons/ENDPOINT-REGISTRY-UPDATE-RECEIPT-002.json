@@ -1,0 +1,56 @@
+{
+  "receipt_id": "COGCOM-ENDPOINT-REGISTRY-UPDATE-002",
+  "schema": "ourself.cognitive-endpoint-registry-update-receipt.v1",
+  "recorded_at": "2026-11-11T17:44:07.276839Z",
+  "branch": "governance/cognitive-commons-v1.0.0",
+  "base_commit": "663396e5a411273fdd0e097148fea8bdc4f37336",
+  "registry": {
+    "path": "governance/cognitive-commons/endpoint-registry.v1.json",
+    "sha256": "1dce326a54af2362568c23ffd8c4997be17aa581207745f900390ddae7338072",
+    "entry_count": 2
+  },
+  "endpoint_records": [
+    {
+      "endpoint_id": "urn:ourself:endpoint:ourdata-selfbase.governance:v1",
+      "path": "governance/cognitive-commons/endpoints/OURDATASELFBASE-GOVERNANCE-ENDPOINT-v1.0.0.json",
+      "sha256": "246407e1069abd71fcade0e59786dcbaeecf9108e06366774ec82ae79878aa28",
+      "identity_status": "PROPOSED",
+      "claim_level": "DECLARED"
+    },
+    {
+      "endpoint_id": "urn:ourself:endpoint:ourselfpsionics.inquiry:v1",
+      "path": "governance/cognitive-commons/endpoints/OURSELFPSIONICS-INQUIRY-ENDPOINT-v1.0.0.json",
+      "sha256": "5d1343aa933468a56a6cf03f7dd3b19f9f8f6b24dfbcbed7c6c57f1e4e3a4304",
+      "identity_status": "PROPOSED",
+      "claim_level": "DECLARED"
+    }
+  ],
+  "psionics_contract": {
+    "path": "governance/cognitive-commons/reality-contracts/OURSELFPSIONICS-COGNITION-CONTRACT-DRAFT-v0.1.md",
+    "sha256": "c1f6f3f5c0d96cb001a0d829d52d39af22826fbd790af08567b904b697eeaddc",
+    "standing": "PROPOSED_FOR_FOUNDER_RATIFICATION"
+  },
+  "psionics_schema": {
+    "path": "governance/cognitive-commons/schemas/ourselfpsionics-observation.v0.1.schema.json",
+    "sha256": "2fc5ed19dfe8c3bc3df813010dbe766bda5dddcf6d2e6ccb1e68530056350661",
+    "draft_2020_12_meta_validation": "PASS",
+    "adversarial_cases_passed": 14
+  },
+  "amendment": {
+    "path": "governance/cognitive-commons/amendments/OURSELFPSIONICS-ENDPOINT-RESERVATION-v1.0.0.md",
+    "sha256": "46df4c3e7831c03c66d82ec1b6f89d8117bc0547593ae5c969626fd0c3f764d2"
+  },
+  "verification": {
+    "cognitive_commons_tests_passed": 14,
+    "cognitive_commons_tests_failed": 0,
+    "endpoint_schema_validation": "PASS",
+    "registry_schema_validation": "PASS",
+    "alchemy_final_review": "NO_STRUCTURAL_CONTRADICTIONS_FOUND"
+  },
+  "authority": "NONE",
+  "admission": "NOT_ATTEMPTED",
+  "runtime_binding": "NOT_ESTABLISHED",
+  "independent_witness": "NONE",
+  "signature": null,
+  "attestation_status": "UNSIGNED_LOCAL_READBACK"
+}
