@@ -1,0 +1,365 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ourself:schema:cognitive-endpoint:v1",
+  "title": "OURSELF Cognitive Endpoint",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "endpoint_id",
+    "endpoint_key",
+    "reality_id",
+    "primary_cognition",
+    "secondary_capabilities",
+    "jurisdiction_id",
+    "contract_version",
+    "identity_status",
+    "identity_authority",
+    "created_at",
+    "registry_reference",
+    "transition_history",
+    "status_assertion"
+  ],
+  "properties": {
+    "endpoint_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "endpoint_key": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$"
+    },
+    "reality_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "primary_cognition": {
+      "enum": [
+        "PERCEPTION",
+        "INTERPRETATION",
+        "INQUIRY",
+        "TEMPORAL",
+        "SYNTHESIS",
+        "MANIFESTATION",
+        "WITNESS",
+        "GOVERNANCE",
+        "TRANSMISSION"
+      ]
+    },
+    "secondary_capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "PERCEPTION",
+          "INTERPRETATION",
+          "INQUIRY",
+          "TEMPORAL",
+          "SYNTHESIS",
+          "MANIFESTATION",
+          "WITNESS",
+          "GOVERNANCE",
+          "TRANSMISSION"
+        ]
+      }
+    },
+    "jurisdiction_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "contract_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "identity_status": {
+      "enum": [
+        "PROPOSED",
+        "DISCOVERED",
+        "IDENTITY_VERIFIED",
+        "ADMITTED",
+        "SUSPENDED",
+        "RETIRED",
+        "UNRESOLVED"
+      ]
+    },
+    "identity_authority": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "registry_reference": {
+      "type": "string",
+      "minLength": 1
+    },
+    "transport_bindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "provider",
+          "binding_status"
+        ],
+        "properties": {
+          "provider": {
+            "type": "string",
+            "minLength": 1
+          },
+          "server_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "channel_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "adapter_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "binding_status": {
+            "enum": [
+              "UNRESOLVED",
+              "OBSERVED",
+              "VERIFIED",
+              "REVOKED"
+            ]
+          },
+          "observed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "binding_receipt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "transition_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from_status",
+          "to_status",
+          "authority",
+          "evidence_refs",
+          "occurred_at",
+          "receipt_id"
+        ],
+        "properties": {
+          "from_status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "to_status": {
+            "enum": [
+              "PROPOSED",
+              "DISCOVERED",
+              "IDENTITY_VERIFIED",
+              "ADMITTED",
+              "SUSPENDED",
+              "RETIRED",
+              "UNRESOLVED"
+            ]
+          },
+          "authority": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_refs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "receipt_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "identity_verification_receipt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "admission_receipt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status_assertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_level",
+        "evidence_refs"
+      ],
+      "properties": {
+        "claim_level": {
+          "enum": [
+            "DECLARED",
+            "OBSERVED",
+            "VERIFIED",
+            "ADMITTED"
+          ]
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "witness_endpoint_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "witness_receipt_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "adjudication_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "description": "Endpoint identity and transport-binding registry shape only. Cognition contracts, authorization decisions, transition-history semantics, and canonical admission require separate contracts and runtime validation.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "identity_status": {
+            "const": "IDENTITY_VERIFIED"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "identity_verification_receipt"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "identity_status": {
+            "const": "ADMITTED"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "identity_verification_receipt",
+          "admission_receipt"
+        ],
+        "properties": {
+          "transition_history": {
+            "minItems": 2
+          },
+          "status_assertion": {
+            "properties": {
+              "claim_level": {
+                "const": "ADMITTED"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status_assertion": {
+            "properties": {
+              "claim_level": {
+                "enum": [
+                  "VERIFIED",
+                  "ADMITTED"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "status_assertion": {
+            "required": [
+              "witness_endpoint_id",
+              "witness_receipt_ref"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status_assertion": {
+            "properties": {
+              "claim_level": {
+                "const": "ADMITTED"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "status_assertion": {
+            "required": [
+              "adjudication_ref"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "identity_status": {
+            "const": "IDENTITY_VERIFIED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "status_assertion": {
+            "properties": {
+              "claim_level": {
+                "enum": [
+                  "VERIFIED",
+                  "ADMITTED"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

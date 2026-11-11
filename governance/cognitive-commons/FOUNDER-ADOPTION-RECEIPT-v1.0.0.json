@@ -1,0 +1,39 @@
+{
+  "receipt_type": "OURSELF_FOUNDER_CONSTITUTIONAL_ADOPTION",
+  "receipt_version": "1.0.0",
+  "adoption_id": "COGNITIVE-COMMONS-FOUNDER-ADOPTION-20261111-001",
+  "subject": "OURSELF \u00b7 THE COGNITIVE COMMONS \u00b7 Cognitive Endpoint Constitution v1.0.0",
+  "founder_authority": {
+    "principal": "Philosopher Milly",
+    "basis": "Explicit Founder instruction in this conversation",
+    "cryptographic_signature": "NOT_PRESENT_IN_CHAT_CONTEXT"
+  },
+  "source_directive": "EXECUTION PRIMITIVE STATE \u2194\ufe0f independently reviewed, adopted by Founder authority, and bound into OURSELF Core. GO MORPH OURSELF",
+  "decision": "ADOPTED",
+  "adoption_scope": "Constitutional specification and Core governance binding only",
+  "explicit_exclusions": [
+    "No endpoint instances admitted",
+    "No Discord channels created or bound",
+    "No production runtime claimed",
+    "No execution authority granted to cognitive endpoints"
+  ],
+  "review": {
+    "report": "governance/cognitive-commons/reviews/INDEPENDENT-HOSTILE-REVIEW-v1.0.0.md",
+    "verdict": "PASS_FOR_FOUNDER_ADOPTION",
+    "reviewer": "ALCHEMY THIRDEYE local model invocation",
+    "human_independent_audit": false
+  },
+  "conditions_for_runtime_admission": [
+    "Trusted witness resolver connected and verified",
+    "Trusted authority resolver connected and verified",
+    "Immutable receipt custody resolver connected and verified",
+    "Dispute resolver connected and verified",
+    "Semantic validator integrated into OURSELF Core admission path",
+    "Independent conformance evidence recorded"
+  ],
+  "adopted_at": "2026-11-11T14:39:21Z",
+  "artifact_sha256": "dd868db5b23f2fd98c9f416e3a3675531e45c3dfa92be570741c3c9b2539405c",
+  "schema_sha256": "b3c198bf56fb8c966fb1534a1ff512c4d33fec4e3cb5d44a5223bb9d0e6978eb",
+  "validator_sha256": "c1e5943091dcdb62c917dd89f8ca4af830eac90f192662c1245285dee481cd18",
+  "tests_sha256": "bc4dec94ffbebdfd6480f6cadfbe58ef5afffa829827fd5e47e59054d1ba1c72"
+}

@@ -1,0 +1,20 @@
+{
+  "binding_id": "OURSELF-CORE-COGNITIVE-COMMONS-BINDING-20261111-001",
+  "core_repository": "situaedmilly/ourself-core",
+  "core_repository_local_path": "/Users/millysituated/Projects/ourself-core",
+  "branch": "governance/cognitive-commons-v1.0.0",
+  "institution": "OURSELF",
+  "constitutional_domain": "CHAMBOXREALITY",
+  "binding_target": "OURSELF_CORE_GOVERNANCE",
+  "constitution": "governance/cognitive-commons/COGNITIVE-ENDPOINT-CONSTITUTION-v1.0.0.md",
+  "schema": "governance/cognitive-commons/schemas/cognitive-endpoint.v1.schema.json",
+  "semantic_validator": "src/cognitive-commons/endpoint-validator.mjs",
+  "conformance_tests": "test/cognitive-commons/endpoint-validator.test.mjs",
+  "founder_adoption_receipt": "governance/cognitive-commons/FOUNDER-ADOPTION-RECEIPT-v1.0.0.json",
+  "independent_review": "governance/cognitive-commons/reviews/INDEPENDENT-HOSTILE-REVIEW-v1.0.0.md",
+  "binding_status": "CORE_GOVERNANCE_ARTIFACTS_STAGED_FOR_COMMIT",
+  "endpoint_registry_integration": "NOT_YET_IMPLEMENTED",
+  "runtime_resolver_integration": "NOT_YET_ESTABLISHED",
+  "discord_adapter_binding": "NOT_PERFORMED",
+  "mutation_scope": "Only the listed Cognitive Commons artifacts; unrelated pre-existing worktree matter excluded"
+}
