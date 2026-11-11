@@ -1,0 +1,20 @@
+{
+  "schema": "ourself.cognitive-endpoint-registry.v1",
+  "registry_id": "urn:ourself:registry:cognitive-endpoints:v1",
+  "version": "1.0.0",
+  "created_at": "2026-11-11T16:45:00Z",
+  "entries": [
+    {
+      "endpoint_key": "ourdata-selfbase.governance",
+      "endpoint_id": "urn:ourself:endpoint:ourdata-selfbase.governance:v1",
+      "record_path": "governance/cognitive-commons/endpoints/OURDATASELFBASE-GOVERNANCE-ENDPOINT-v1.0.0.json",
+      "identity_status": "PROPOSED",
+      "transport_status": "UNRESOLVED",
+      "claim_level": "DECLARED"
+    }
+  ],
+  "status_assertion": {
+    "claim_level": "DECLARED",
+    "evidence_refs": []
+  }
+}

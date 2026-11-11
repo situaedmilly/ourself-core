@@ -1,0 +1,22 @@
+{
+  "endpoint_id": "urn:ourself:endpoint:ourdata-selfbase.governance:v1",
+  "endpoint_key": "ourdata-selfbase.governance",
+  "reality_id": "OURSELF",
+  "primary_cognition": "GOVERNANCE",
+  "secondary_capabilities": [
+    "TEMPORAL",
+    "INTERPRETATION",
+    "INQUIRY"
+  ],
+  "jurisdiction_id": "CHAMBOXREALITY/OURDATASELFBASE",
+  "contract_version": "1.0.0",
+  "identity_status": "PROPOSED",
+  "identity_authority": "FOUNDER_DIRECTIVE:OURDATASELFBASE-GOVERNANCE-ENDPOINT:2026-11-11",
+  "created_at": "2026-11-11T16:29:59.153801Z",
+  "registry_reference": "governance/cognitive-commons/endpoint-registry.v1.json",
+  "transition_history": [],
+  "status_assertion": {
+    "claim_level": "DECLARED",
+    "evidence_refs": []
+  }
+}
