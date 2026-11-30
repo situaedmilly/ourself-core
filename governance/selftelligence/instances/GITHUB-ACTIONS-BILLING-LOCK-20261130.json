@@ -14,9 +14,9 @@
     "status": "completed",
     "conclusion": "failure",
     "steps": [],
-    "latest_run_id": 46452763190,
-    "latest_job_id": 141967435405,
-    "latest_commit": "8cb1ec9c6cee3b586e5d2255530304fbdd36bcfa"
+    "latest_run_id": 46452890711,
+    "latest_job_id": 141967901282,
+    "latest_commit": "67300f6fba456f18911c1ed12e09d04cca5ba5a5"
   },
   "github_check_annotation": {
     "level": "failure",
@@ -46,10 +46,10 @@
     "attestation_publication": false
   },
   "latest_observation": {
-    "run_id": 46452763190,
-    "job_id": 141967435405,
-    "commit": "8cb1ec9c6cee3b586e5d2255530304fbdd36bcfa",
-    "observed_at": "2026-11-30T15:39:07Z",
+    "run_id": 46452890711,
+    "job_id": 141967901282,
+    "commit": "67300f6fba456f18911c1ed12e09d04cca5ba5a5",
+    "observed_at": "2026-11-30T15:39:48Z",
     "conclusion": "failure",
     "steps": [],
     "annotation": "The job was not started because your account is locked due to a billing issue."

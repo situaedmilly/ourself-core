@@ -112,9 +112,9 @@
     "failure_reason": "GITHUB_ACCOUNT_BILLING_LOCK",
     "oidc_token_issued": false,
     "sigstore_attestation_created": false,
-    "latest_workflow_run_id": 46452763190,
-    "latest_job_id": 141967435405,
+    "latest_workflow_run_id": 46452890711,
+    "latest_job_id": 141967901282,
     "latest_failure_reason": "GITHUB_ACCOUNT_BILLING_LOCK",
-    "latest_commit": "8cb1ec9c6cee3b586e5d2255530304fbdd36bcfa"
+    "latest_commit": "67300f6fba456f18911c1ed12e09d04cca5ba5a5"
   }
 }
