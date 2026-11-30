@@ -1,0 +1,45 @@
+{
+  "observation_id": "GITHUB-ACTIONS-BILLING-LOCK-20261130",
+  "status": "WORKFLOW_JOB_NOT_STARTED_ACCOUNT_BILLING_LOCK",
+  "observed_at": "2026-11-30T15:29:18Z",
+  "repository": "situaedmilly/ourself-core",
+  "branch": "thirdeye/selftelligence-remediation-20261130",
+  "commit": "03df1c2d833082fa758cc8342fc427d3bc8780eb",
+  "workflow": {
+    "name": "SELFTELLIGENCE Provenance Witness",
+    "workflow_id": 435841930,
+    "run_id": 46450866446,
+    "job_id": 141960724260,
+    "event": "push",
+    "status": "completed",
+    "conclusion": "failure",
+    "steps": []
+  },
+  "github_check_annotation": {
+    "level": "failure",
+    "message": "The job was not started because your account is locked due to a billing issue.",
+    "source": "GitHub check-run annotation",
+    "check_run_id": 141960724260
+  },
+  "interpretation": {
+    "workflow_yaml": "PARSED_LOCALLY",
+    "workflow_file": "COMMITTED_AND_PUSHED",
+    "github_runner": "NOT_STARTED",
+    "oidc_token": "NOT_ISSUED",
+    "sigstore_attestation": "NOT_CREATED",
+    "artifact_upload": "NOT_RUN",
+    "cause": "GITHUB_ACCOUNT_BILLING_LOCK",
+    "code_failure": false
+  },
+  "recovery": [
+    "The GitHub account billing lock must be resolved by an authorized billing administrator.",
+    "After the account is unlocked, rerun workflow run 46450866446 or push a later scoped update.",
+    "Verify the generated attestation against the exact repository and workflow identity."
+  ],
+  "non_bypass_rule": "Do not attempt to evade an account billing lock through alternate identities, tokens, or runner routing.",
+  "external_mutations": {
+    "branch_push": true,
+    "workflow_execution": false,
+    "attestation_publication": false
+  }
+}

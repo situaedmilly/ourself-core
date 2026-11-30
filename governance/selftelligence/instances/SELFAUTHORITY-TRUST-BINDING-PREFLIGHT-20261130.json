@@ -100,7 +100,17 @@
     "decision_verifier": "HARDENED_21_TESTS_PASS_NOT_RUNTIME_BOUND",
     "file_nonce_registry": "6_TESTS_PASS_HOST_LOCAL_ONLY",
     "research_intake_runner": "THIRDEYE_001_EXECUTED_7_SOURCES_5_CLAIMS_ZERO_UNRESOLVED_REFERENCES",
-    "github_oidc_sigstore_workflow": "CREATED_UNCOMMITTED_NOT_RUN",
-    "pi_recontact": "ICMP_PASS_SSH_AND_KNOWN_SERVICE_PORTS_CLOSED_OR_FILTERED"
+    "github_oidc_sigstore_workflow": "COMMITTED_PUSHED_JOB_BLOCKED_BY_ACCOUNT_BILLING_LOCK_RUN_46450866446",
+    "pi_recontact": "ICMP_PASS_SSH_AND_KNOWN_SERVICE_PORTS_CLOSED_OR_FILTERED",
+    "mac_endpoint_artifact_signing": "SECURE_ENCLAVE_SIGNED_PUBLIC_KEY_VERIFIED_LOCAL_SELF_WITNESS"
+  },
+  "external_service_preflight": {
+    "github_actions_enabled": true,
+    "workflow_pushed": true,
+    "workflow_run_id": 46450866446,
+    "job_started": false,
+    "failure_reason": "GITHUB_ACCOUNT_BILLING_LOCK",
+    "oidc_token_issued": false,
+    "sigstore_attestation_created": false
   }
 }

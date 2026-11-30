@@ -124,6 +124,12 @@
       "slice": "GITHUB_PROVENANCE_WITNESS",
       "status": "WORKFLOW_CANDIDATE_NOT_YET_RUN",
       "workflow": "../.github/workflows/selftelligence-provenance-attestation.yml"
+    },
+    {
+      "slice": "LOCAL_ARTIFACT_PROVENANCE",
+      "status": "SECURE_ENCLAVE_SIGNATURE_PUBLIC_KEY_VERIFIED_SELF_WITNESS",
+      "signer": "src/authority/secure-enclave-endpoint-identity.swift",
+      "verifier": "src/authority/verify-artifact-signature.swift"
     }
   ],
   "unimplemented_slices": [

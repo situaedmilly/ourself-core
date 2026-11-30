@@ -71,6 +71,32 @@ do {
         created = true
     }
 
+    if let flagIndex = CommandLine.arguments.firstIndex(of: "--sign-file"),
+       flagIndex + 1 < CommandLine.arguments.count {
+        let artifactPath = CommandLine.arguments[flagIndex + 1]
+        let artifact = try Data(contentsOf: URL(fileURLWithPath: artifactPath))
+        let artifactDigest = Data(SHA256.hash(data: artifact))
+        let artifactSignature = try privateKey.signature(for: artifactDigest)
+        let artifactVerified = privateKey.publicKey.isValidSignature(artifactSignature, for: artifactDigest)
+        let publicKey = privateKey.publicKey.rawRepresentation
+        let fingerprint = SHA256.hash(data: publicKey).map { String(format: "%02x", $0) }.joined()
+        output([
+            "status": artifactVerified ? "LOCAL_ENDPOINT_ARTIFACT_SIGNATURE_VERIFIED" : "ARTIFACT_SIGNATURE_FAILED",
+            "endpoint_id": endpointID,
+            "artifact_path": artifactPath,
+            "artifact_sha256": artifactDigest.map { String(format: "%02x", $0) }.joined(),
+            "signature_algorithm": "P-256 ECDSA SHA-256",
+            "signature_der_base64": artifactSignature.derRepresentation.base64EncodedString(),
+            "public_key_raw_base64": publicKey.base64EncodedString(),
+            "public_key_sha256": fingerprint,
+            "verified_by_public_key": artifactVerified,
+            "independent_attestation": false,
+            "trust_root": false
+        ])
+        if !artifactVerified { exit(5) }
+        exit(0)
+    }
+
     let challenge = Data("OURSELF-SELFAUTHORITY-ENDPOINT-IDENTITY-CHALLENGE-v1".utf8) + Data((0..<32).map { _ in UInt8.random(in: 0...255) })
     let signature = try privateKey.signature(for: challenge)
     let verified = privateKey.publicKey.isValidSignature(signature, for: challenge)

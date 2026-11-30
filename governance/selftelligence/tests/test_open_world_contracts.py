@@ -56,10 +56,20 @@ class OpenWorldContractTests(unittest.TestCase):
         self.assertEqual(record["status"], "TESTED_PROTOTYPE_NOT_RUNTIME_BOUND")
         self.assertEqual(record["evaluation"][0]["result"], "21/21 PASS")
 
+    def test_public_key_only_artifact_verifier_exists(self):
+        verifier = ROOT / "src" / "authority" / "verify-artifact-signature.swift"
+        self.assertTrue(verifier.exists())
+        self.assertIn("PUBLIC_KEY_ONLY_NO_PRIVATE_KEY_ACCESS", verifier.read_text(encoding="utf-8"))
+
     def test_secure_enclave_identity_is_endpoint_only_not_root_authority(self):
         record = self.load(INSTANCES / "HW-OURSELFMAC-001-SECURE-ENCLAVE-IDENTITY-20261130.json")
         self.assertEqual(record["status"], "HARDWARE_KEY_CREATED_AND_SELF_TESTED")
         self.assertEqual(record["authority"]["trust_root"], "NOT_A_TRUST_ROOT")
+
+    def test_github_billing_lock_is_recorded_as_pre_runner_blocker(self):
+        record = self.load(INSTANCES / "GITHUB-ACTIONS-BILLING-LOCK-20261130.json")
+        self.assertEqual(record["status"], "WORKFLOW_JOB_NOT_STARTED_ACCOUNT_BILLING_LOCK")
+        self.assertEqual(record["workflow"]["steps"], [])
 
     def test_pi_recontact_distinguishes_host_reachability_from_management(self):
         record = self.load(INSTANCES / "OURSELFPIMAC-RECONTACT-20261130.json")
@@ -80,7 +90,7 @@ class OpenWorldContractTests(unittest.TestCase):
 
     def test_negative_state_remediation_is_individually_tracked(self):
         record = self.load(INSTANCES / "SELFTELLIGENCE-NEGATIVE-STATE-REMEDIATION-20261130.json")
-        self.assertEqual(len(record["remediations"]), 19)
+        self.assertEqual(len(record["remediations"]), 21)
         self.assertEqual(record["current_execution"]["mac_secure_enclave_key"], "PROVISIONED_AND_RELOAD_TESTED")
 
     def test_remediation_development_record_captures_external_dependencies(self):

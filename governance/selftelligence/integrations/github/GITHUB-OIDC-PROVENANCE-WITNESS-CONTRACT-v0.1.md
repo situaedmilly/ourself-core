@@ -1,6 +1,6 @@
 # GitHub OIDC / Sigstore Provenance Witness
 
-Status: LOCAL WORKFLOW CANDIDATE CREATED · NOT YET EXECUTED ON GITHUB
+Status: WORKFLOW COMMITTED AND PUSHED · GITHUB JOB BLOCKED BEFORE START BY ACCOUNT BILLING LOCK
 
 ## Purpose
 
@@ -36,6 +36,6 @@ This is a service-independent witness of repository workflow identity and artifa
 
 It does not require a long-lived GitHub App private key or a manually stored GitHub token. GitHub issues the workflow identity and short-lived token at runtime.
 
-The workflow is a local uncommitted candidate. It has not been pushed, run, or attested. The first live attestation requires the workflow to be committed and pushed to a branch in the repository. No push was performed by this campaign.
+The workflow was committed and pushed to branch `thirdeye/selftelligence-remediation-20261130` at commit `03df1c2d833082fa758cc8342fc427d3bc8780eb`. GitHub created run `46450866446`, but its job did not start. The check-run annotation explicitly states: `The job was not started because your account is locked due to a billing issue.` The job has zero steps; no runner started, no OIDC token was issued, and no attestation was created.
 
-A successful attestation can satisfy the repository-artifact provenance/witness lane. It cannot satisfy the independent certifier, physical endpoint identity, jurisdiction, human custody, or runtime decision-signing lanes.
+After an authorized billing administrator resolves the lock, rerun workflow `46450866446`. A successful attestation can satisfy the repository-artifact provenance/witness lane. It cannot satisfy the independent certifier, physical endpoint identity, jurisdiction, human custody, or runtime decision-signing lanes.

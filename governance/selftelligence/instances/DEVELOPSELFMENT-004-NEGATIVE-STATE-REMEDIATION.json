@@ -66,7 +66,7 @@
     },
     {
       "work_package_id": "WP-GITHUB-PROVENANCE",
-      "status": "WORKFLOW_CANDIDATE_CREATED_NOT_PUSHED_OR_RUN",
+      "status": "COMMITTED_PUSHED_GITHUB_JOB_BLOCKED_BEFORE_START_BILLING_LOCK",
       "artifacts": [
         "../.github/workflows/selftelligence-provenance-attestation.yml",
         "integrations/github/GITHUB-OIDC-PROVENANCE-WITNESS-CONTRACT-v0.1.md"
@@ -80,6 +80,15 @@
         "instances/SELFTELLIGENCE-NEGATIVE-STATE-REMEDIATION-20261130.json"
       ],
       "objective": "Track all unresolved negative findings with status, cause, evidence, and next action."
+    },
+    {
+      "work_package_id": "WP-LOCAL-ARTIFACT-WITNESS",
+      "objective": "Sign a scoped source archive using the Mac Secure Enclave endpoint key and independently verify the signature using only its public key.",
+      "status": "IMPLEMENTED_AND_TESTED_LOCAL_SELF_WITNESS",
+      "artifacts": [
+        "src/authority/secure-enclave-endpoint-identity.swift",
+        "src/authority/verify-artifact-signature.swift"
+      ]
     }
   ],
   "evaluation": [
@@ -120,16 +129,28 @@
       "result": "7/7 PASS"
     },
     {
-      "criterion": "Python conformance tests",
-      "result": "15/15 PASS"
-    },
-    {
       "criterion": "Node tests across authority, nonce, and research runners",
       "result": "34/34 PASS"
     },
     {
       "criterion": "THIRDEYE-001 source/claim reference integrity",
       "result": "8 SOURCES; 6 CLAIMS; ALL EXTERNAL URLS PRESENT; ALL CLAIM REFERENCES RESOLVE; ALL CLAIMS HAVE EVIDENCE ASSESSMENTS"
+    },
+    {
+      "criterion": "Secure Enclave artifact signing and public-key-only verification",
+      "result": "PASS; SIGNATURE_VALID"
+    },
+    {
+      "criterion": "Python conformance tests",
+      "result": "17/17 PASS"
+    },
+    {
+      "criterion": "GitHub OIDC/Sigstore workflow",
+      "result": "COMMITTED_AND_PUSHED; JOB_NOT_STARTED_DUE_TO_GITHUB_ACCOUNT_BILLING_LOCK"
+    },
+    {
+      "criterion": "GitHub Actions check annotation",
+      "result": "EXPLICIT_BILLING_LOCK_MESSAGE_OBSERVED; ZERO_STEPS_EXECUTED"
     }
   ],
   "external_dependencies_remaining": [
@@ -138,7 +159,9 @@
     "Independent Mac and Pi identity/jurisdiction attestation.",
     "Restored authorized Pi management channel.",
     "Independent runtime witness and canonical replay custody.",
-    "Production binding of the verifier to the protected OURPROCESSORSELF actuation boundary."
+    "Production binding of the verifier to the protected OURPROCESSORSELF actuation boundary.",
+    "GitHub account billing lock must be resolved before the OIDC/Sigstore workflow can obtain a runner and issue an attestation.",
+    "GitHub account billing lock must be resolved before the OIDC/Sigstore workflow can obtain a runner and issue an attestation."
   ],
   "preservation": {
     "repository_head_before_commit": "d16f562cd621e80111474d8210d723788818161b",
@@ -146,7 +169,9 @@
     "existing_OURPROCESSORSELF_source": "NOT_MODIFIED",
     "production_authority_gate": "UNCHANGED_FAIL_CLOSED",
     "production_root_key_generated": false,
-    "external_authority_decision_issued": false
+    "external_authority_decision_issued": false,
+    "github_branch": "thirdeye/selftelligence-remediation-20261130",
+    "github_commit": "03df1c2d833082fa758cc8342fc427d3bc8780eb"
   },
   "created_at": "2026-11-30T15:28:17Z"
 }
