@@ -1,15 +1,15 @@
 {
   "receipt_id": "SELFTELLIGENCE-ARTIFACT-SELF-WITNESS-20261130",
-  "observed_at": "2026-11-30T15:37:06Z",
+  "observed_at": "2026-11-30T15:40:22Z",
   "status": "LOCAL_HARDWARE_BACKED_SIGNATURE_VALID_PUBLIC_KEY_ONLY_VERIFIED",
   "repository": {
     "name": "situaedmilly/ourself-core",
     "branch": "thirdeye/selftelligence-remediation-20261130",
-    "source_commit": "d405bdaa562b99548527d7832a9ce257269e74b8"
+    "source_commit": "ed431969d71d9fba74f0b7a971e9a4f4f859b2a0"
   },
   "artifact": {
     "path": "governance/selftelligence/receipts/SELFTELLIGENCE-SOURCE-ARTIFACT-LATEST.tar.gz",
-    "sha256": "fc92f676eb4b07c140ddd826c058ce003f0ae580c55bfb964453f659c6ad215a",
+    "sha256": "2f0a1318afb7c2a30b22c1337f453e6f740e1ffe68b298d81b1a36b8970f8e6d",
     "archive_format": "git archive tar compressed with gzip -n",
     "scope": [
       ".github/workflows/selftelligence-provenance-attestation.yml",
@@ -32,14 +32,14 @@
     "key_provider": "Apple CryptoKit SecureEnclave",
     "public_key_raw_base64": "R4eggTHMlwxkmWZwxqqegh3fgD6GWW8JN6iw2cJZpVIcmYhrlaXI93T9ZAEmfsDGU+2ojbRL3DWSE5KN3eGLpw==",
     "public_key_sha256": "fffae29d22e716e89b33e4ae8ae32e80d2f5a2273a92275b2c8928468b4908aa",
-    "signature_der_base64": "MEUCIQDn29CNht5NaN27VSI68WOWrmvclFaxH7RxWJvpGp2bMAIgersW0wKFbe3V7yJRyRPek28998WtvAc1kfpneAT0vhc="
+    "signature_der_base64": "MEUCIQCLxis3YSzZWh0V6o8lhcFuXEM/JC6NThxZzieO1huY2AIgVgpB/AJVk4whafC+8dna8UGXi1juUgDwSe+1zGKCEJQ="
   },
   "verification": {
     "signature_algorithm": "P-256 ECDSA SHA-256 over raw archive bytes",
     "result": "PASS",
     "verifier": "src/authority/verify-artifact-signature.swift",
     "verification_mode": "PUBLIC_KEY_ONLY_NO_PRIVATE_KEY_ACCESS",
-    "verified_artifact_sha256": "fc92f676eb4b07c140ddd826c058ce003f0ae580c55bfb964453f659c6ad215a"
+    "verified_artifact_sha256": "2f0a1318afb7c2a30b22c1337f453e6f740e1ffe68b298d81b1a36b8970f8e6d"
   },
   "trust_boundary": {
     "witness_class": "LOCAL_ENDPOINT_SELF_WITNESS",
@@ -53,8 +53,8 @@
   "external_attestation": {
     "provider": "GitHub Actions OIDC / Sigstore",
     "status": "BLOCKED_BEFORE_JOB_START",
-    "workflow_run_id": 46452266477,
-    "job_id": 141965669539,
+    "workflow_run_id": 46452890711,
+    "job_id": 141967435405,
     "reason": "GITHUB_ACCOUNT_BILLING_LOCK",
     "runner_started": false,
     "oidc_token_issued": false,
