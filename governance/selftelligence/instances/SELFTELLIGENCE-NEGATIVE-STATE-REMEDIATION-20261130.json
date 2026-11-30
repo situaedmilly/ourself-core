@@ -103,29 +103,29 @@
       "id": "NEG-010",
       "subject": "Dedicated GitHub App witness credential",
       "prior_state": "NOT_PROVISIONED",
-      "current_state": "OIDC_WORKFLOW_COMMITTED_PUSHED_GITHUB_JOB_NOT_STARTED_BILLING_LOCK",
+      "current_state": "OIDC_WORKFLOW_PUSHED_THREE_TIMES_GITHUB_JOB_NOT_STARTED_BILLING_LOCK",
       "evidence": [
         ".github/workflows/selftelligence-provenance-attestation.yml",
         "integrations/github/GITHUB-OIDC-PROVENANCE-WITNESS-CONTRACT-v0.1.md",
-        "GitHub Actions run 46451913426; job 141964420729; account billing-lock annotation confirmed again."
+        "GitHub Actions run 46452266477; job 141965669539; account billing-lock annotation confirmed a third time."
       ],
       "action": "Committed and pushed the pinned GitHub Actions OIDC/Sigstore workflow to the dedicated remediation branch. GitHub accepted the push but did not start the job.",
       "why_remaining": "GitHub check-run annotation states the account is locked due to a billing issue. No runner started, no OIDC token was issued, and no attestation was created.",
-      "next_action": "Resolve the account billing lock through the authorized billing administrator, then rerun workflow 46450866446."
+      "next_action": "Resolve the account billing lock through the authorized billing administrator, then rerun workflow 46452266477."
     },
     {
       "id": "NEG-011",
       "subject": "Independent repository artifact witness",
       "prior_state": "NOT_PROVISIONED",
-      "current_state": "WORKFLOW_PUSHED_GITHUB_JOB_BLOCKED_BEFORE_START",
+      "current_state": "WORKFLOW_PUSHED_THREE_TIMES_GITHUB_JOB_BLOCKED_BEFORE_START",
       "evidence": [
         ".github/workflows/selftelligence-provenance-attestation.yml",
         "instances/GITHUB-ACTIONS-BILLING-LOCK-20261130.json",
-        "GitHub Actions run 46451913426; job 141964420729; account billing-lock annotation confirmed again."
+        "GitHub Actions run 46452266477; job 141965669539; no runner steps executed."
       ],
       "action": "Created a pinned GitHub Actions OIDC/Sigstore workflow that runs all local tests, validates Draft 2020-12 schemas and instances, creates a deterministic evidence archive, attests it, and uploads both archive and attestation bundle.",
       "why_remaining": "GitHub billing lock prevented job initialization; no workflow step ran.",
-      "next_action": "After billing is restored, rerun the existing workflow and verify the Sigstore attestation."
+      "next_action": "After billing is restored, rerun the latest workflow and verify the Sigstore attestation."
     },
     {
       "id": "NEG-012",
@@ -232,11 +232,11 @@
       "id": "NEG-020",
       "subject": "GitHub Actions OIDC/Sigstore witness execution",
       "prior_state": "WORKFLOW_CANDIDATE_NOT_PUSHED",
-      "current_state": "REPRODUCED_ON_SECOND_PUSH_GITHUB_JOB_NOT_STARTED_BILLING_LOCK",
+      "current_state": "REPRODUCED_ON_THREE_PUSHES_GITHUB_JOB_NOT_STARTED_BILLING_LOCK",
       "evidence": [
         "instances/GITHUB-ACTIONS-BILLING-LOCK-20261130.json",
         ".github/workflows/selftelligence-provenance-attestation.yml",
-        "GitHub Actions run 46451913426; job 141964420729; account billing-lock annotation confirmed again."
+        "Third attempt: run 46452266477; job 141965669539; explicit billing-lock annotation; zero steps."
       ],
       "action": "Pushed the workflow on the dedicated remediation branch and inspected the GitHub check-run annotation.",
       "why_remaining": "GitHub explicitly reports the account is locked due to a billing issue. The job has zero steps, so this is not a workflow code failure and no OIDC token or attestation exists.",
@@ -256,14 +256,14 @@
       "action": "Extended the Mac Secure Enclave endpoint key to sign an archive digest and added a separate verifier that validates the signature using only the public key. Verified the archive signature successfully.",
       "why_remaining": "The signer is still the same founder-controlled Mac endpoint. This is a hardware-backed local self-witness, not independent third-party attestation, a root authority, or runtime execution witness.",
       "next_action": "Retain as local provenance evidence and add GitHub OIDC/Sigstore attestation after the account billing lock is resolved.",
-      "verification": "LOCAL SECURE ENCLAVE SIGNATURE AND PUBLIC-KEY-ONLY VERIFICATION PASS; FINAL SOURCE COMMIT RECEIPT TO BE REGENERATED AFTER THE CURRENT SOURCE SNAPSHOT IS COMMITTED."
+      "verification": "Local Secure Enclave signing and public-key-only verification are implemented. The final source-commit signature receipt is regenerated after the last source commit."
     }
   ],
   "current_execution": {
     "mac_secure_enclave_key": "PROVISIONED_AND_RELOAD_TESTED",
     "pi_lan_recontact": "ICMP_PASS_ADMIN_CHANNEL_UNAVAILABLE",
     "github_actions": "BILLING_LOCK_PREVENTED_JOB_START",
-    "github_oidc_workflow": "COMMITTED_PUSHED_RUN_46450866446_FAILED_BEFORE_START_BILLING_LOCK",
+    "github_oidc_workflow": "COMMITTED_PUSHED_THREE_RUNS_FAILED_BEFORE_START_GITHUB_ACCOUNT_BILLING_LOCK",
     "research_intake_runner": "EXECUTED_PASS_8_SOURCES_6_CLAIMS_ABSTRACT_LEVEL_EVIDENCE_REVIEW",
     "authority_verifier_tests": "21/21_PASS",
     "nonce_registry_tests": "6/6_PASS",
@@ -275,15 +275,13 @@
     "production_adapter": "NOT_BOUND",
     "canonical_admission": "NOT_PERFORMED",
     "node_tests_total": "34/34_PASS",
-    "github_sigstore_attestation": "NOT_CREATED_GITHUB_BILLING_LOCK",
+    "github_sigstore_attestation": "NOT_CREATED_NO_RUNNER_OR_OIDC_TOKEN",
     "branch": "thirdeye/selftelligence-remediation-20261130",
-    "commit": "03df1c2d833082fa758cc8342fc427d3bc8780eb",
-    "local_artifact_signature": "IMPLEMENTED_RAW_ARTIFACT_ECDSA_SIGNING_AND_PUBLIC_KEY_ONLY_VERIFIER; FINAL_RECEIPT_PENDING",
-    "signed_artifact_sha256": "97edff4ea6f0559c25411d82342a80d4792a7236c2cc7fe1d019802d5ad91449",
-    "source_commit_signed": "9fab69b945fc5ecda8d83d34186a7de7dce38bdb",
-    "github_latest_run_id": 46451913426,
-    "github_latest_job_id": 141964420729,
-    "github_latest_commit": "c813a74c56665f7e3c0d03f28433ad7d9bd473f7"
+    "commit": "d405bdaa562b99548527d7832a9ce257269e74b8",
+    "local_artifact_signature": "SECURE_ENCLAVE_SIGNER_AND_PUBLIC_KEY_ONLY_VERIFIER_IMPLEMENTED_FINAL_RECEIPT_PENDING",
+    "github_latest_run_id": 46452266477,
+    "github_latest_job_id": 141965669539,
+    "github_latest_commit": "d405bdaa562b99548527d7832a9ce257269e74b8"
   },
   "founder_or_external_preconditions": [
     "A separately administered certifier/operator and human custodian.",

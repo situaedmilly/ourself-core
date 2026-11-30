@@ -66,7 +66,7 @@
     },
     {
       "work_package_id": "WP-GITHUB-PROVENANCE",
-      "status": "COMMITTED_PUSHED_GITHUB_JOB_BLOCKED_BEFORE_START_BILLING_LOCK",
+      "status": "COMMITTED_PUSHED_THREE_ATTEMPTS_BLOCKED_BEFORE_START_BILLING_LOCK",
       "artifacts": [
         "../.github/workflows/selftelligence-provenance-attestation.yml",
         "integrations/github/GITHUB-OIDC-PROVENANCE-WITNESS-CONTRACT-v0.1.md"
@@ -75,7 +75,7 @@
     },
     {
       "work_package_id": "WP-NEGATIVE-STATE-LEDGER",
-      "status": "COMPLETE_18_ITEMS_ACCOUNTED",
+      "status": "COMPLETE_21_ITEMS_ACCOUNTED",
       "artifacts": [
         "instances/SELFTELLIGENCE-NEGATIVE-STATE-REMEDIATION-20261130.json"
       ],
@@ -108,7 +108,7 @@
     },
     {
       "criterion": "JSON Schema instance validation",
-      "result": "5/5 PASS"
+      "result": "6/6 PASS"
     },
     {
       "criterion": "Existing OURPROCESSORSELF authority gate",
@@ -144,11 +144,11 @@
     },
     {
       "criterion": "GitHub OIDC/Sigstore workflow",
-      "result": "COMMITTED_AND_PUSHED; JOB_NOT_STARTED_DUE_TO_GITHUB_ACCOUNT_BILLING_LOCK"
+      "result": "COMMITTED_AND_PUSHED; THREE JOB START ATTEMPTS BLOCKED_BY_ACCOUNT_BILLING_LOCK"
     },
     {
       "criterion": "GitHub Actions check annotation",
-      "result": "EXPLICIT_BILLING_LOCK_MESSAGE_OBSERVED; ZERO_STEPS_EXECUTED"
+      "result": "THREE EXPLICIT BILLING-LOCK ANNOTATIONS; ZERO STEPS EXECUTED"
     },
     {
       "criterion": "Secure Enclave artifact signing and public-key-only verification",
@@ -156,7 +156,7 @@
     },
     {
       "criterion": "Source archive SHA-256 and Secure Enclave signature",
-      "result": "PASS; 97edff4ea6f0559c25411d82342a80d4792a7236c2cc7fe1d019802d5ad91449; PUBLIC-KEY-ONLY VERIFICATION PASS"
+      "result": "FINAL SOURCE SNAPSHOT SIGNATURE AND PUBLIC-KEY VERIFICATION RECEIPT PENDING REGENERATION"
     }
   ],
   "external_dependencies_remaining": [
@@ -166,7 +166,6 @@
     "Restored authorized Pi management channel.",
     "Independent runtime witness and canonical replay custody.",
     "Production binding of the verifier to the protected OURPROCESSORSELF actuation boundary.",
-    "GitHub account billing lock must be resolved before the OIDC/Sigstore workflow can obtain a runner and issue an attestation.",
     "GitHub account billing lock must be resolved before the OIDC/Sigstore workflow can obtain a runner and issue an attestation."
   ],
   "preservation": {
@@ -177,7 +176,7 @@
     "production_root_key_generated": false,
     "external_authority_decision_issued": false,
     "github_branch": "thirdeye/selftelligence-remediation-20261130",
-    "github_commit": "03df1c2d833082fa758cc8342fc427d3bc8780eb"
+    "github_commit": "d405bdaa562b99548527d7832a9ce257269e74b8"
   },
   "created_at": "2026-11-30T15:28:17Z"
 }
