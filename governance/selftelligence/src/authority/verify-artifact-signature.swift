@@ -29,9 +29,8 @@ do {
     let artifact = try Data(contentsOf: URL(fileURLWithPath: filePath))
     let publicKey = try P256.Signing.PublicKey(rawRepresentation: publicKeyData)
     let signature = try P256.Signing.ECDSASignature(derRepresentation: signatureData)
-    let digest = Data(SHA256.hash(data: artifact))
-    let verified = publicKey.isValidSignature(signature, for: digest)
-    let digestHex = digest.map { String(format: "%02x", $0) }.joined()
+    let verified = publicKey.isValidSignature(signature, for: artifact)
+    let digestHex = SHA256.hash(data: artifact).map { String(format: "%02x", $0) }.joined()
     let fingerprint = SHA256.hash(data: publicKeyData).map { String(format: "%02x", $0) }.joined()
 
     emit([

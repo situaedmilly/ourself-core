@@ -246,11 +246,14 @@
       "current_state": "SECURE_ENCLAVE_SIGNATURE_AND_PUBLIC_KEY_ONLY_VERIFICATION_AVAILABLE",
       "evidence": [
         "src/authority/secure-enclave-endpoint-identity.swift",
-        "src/authority/verify-artifact-signature.swift"
+        "src/authority/verify-artifact-signature.swift",
+        "receipts/SELFTELLIGENCE-ARTIFACT-SELF-WITNESS-20261130.json",
+        "receipts/SELFTELLIGENCE-SOURCE-ARTIFACT-aef1212.tar.gz"
       ],
       "action": "Extended the Mac Secure Enclave endpoint key to sign an archive digest and added a separate verifier that validates the signature using only the public key. Verified the archive signature successfully.",
       "why_remaining": "The signer is still the same founder-controlled Mac endpoint. This is a hardware-backed local self-witness, not independent third-party attestation, a root authority, or runtime execution witness.",
-      "next_action": "Retain as local provenance evidence and add GitHub OIDC/Sigstore attestation after the account billing lock is resolved."
+      "next_action": "Retain as local provenance evidence and add GitHub OIDC/Sigstore attestation after the account billing lock is resolved.",
+      "verification": "PASS; SECURE ENCLAVE SIGNED THE SOURCE ARCHIVE DIGEST; SEPARATE PUBLIC-KEY-ONLY VERIFIER CONFIRMED SIGNATURE VALIDITY."
     }
   ],
   "current_execution": {
@@ -262,7 +265,7 @@
     "authority_verifier_tests": "21/21_PASS",
     "nonce_registry_tests": "6/6_PASS",
     "research_runner_tests": "7/7_PASS",
-    "python_conformance_tests": "17/17_PASS",
+    "python_conformance_tests": "18/18_PASS",
     "schema_compilation": "6/6_PASS",
     "schema_instance_validation": "6/6_PASS",
     "existing_mcp_authority_gate": "4/4_PASS_FAIL_CLOSED",
@@ -272,7 +275,9 @@
     "github_sigstore_attestation": "NOT_CREATED_GITHUB_BILLING_LOCK",
     "branch": "thirdeye/selftelligence-remediation-20261130",
     "commit": "03df1c2d833082fa758cc8342fc427d3bc8780eb",
-    "local_artifact_signature": "SECURE_ENCLAVE_SIGNED_AND_PUBLIC_KEY_VERIFIED"
+    "local_artifact_signature": "IMPLEMENTED_RAW_ARTIFACT_ECDSA_SIGNING_AND_PUBLIC_KEY_ONLY_VERIFIER; FINAL_RECEIPT_PENDING",
+    "signed_artifact_sha256": "b538872751883b814831578dc6e5fc32353f564b00e03fc2daec2740383d650d",
+    "source_commit_signed": "aef1212a9a7ba4204fb73b82c584ee6b924e035c"
   },
   "founder_or_external_preconditions": [
     "A separately administered certifier/operator and human custodian.",

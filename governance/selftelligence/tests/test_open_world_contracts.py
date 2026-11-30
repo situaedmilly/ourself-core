@@ -56,6 +56,11 @@ class OpenWorldContractTests(unittest.TestCase):
         self.assertEqual(record["status"], "TESTED_PROTOTYPE_NOT_RUNTIME_BOUND")
         self.assertEqual(record["evaluation"][0]["result"], "21/21 PASS")
 
+    def test_local_artifact_witness_receipt_is_explicitly_non_independent(self):
+        record = self.load(Path(__file__).resolve().parents[1] / "receipts" / "SELFTELLIGENCE-ARTIFACT-SELF-WITNESS-20261130.json")
+        self.assertEqual(record["verification"]["result"], "PASS")
+        self.assertFalse(record["trust_boundary"]["independent_attestation"])
+
     def test_public_key_only_artifact_verifier_exists(self):
         verifier = ROOT / "src" / "authority" / "verify-artifact-signature.swift"
         self.assertTrue(verifier.exists())

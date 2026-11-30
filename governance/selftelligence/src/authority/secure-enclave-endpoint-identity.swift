@@ -76,8 +76,8 @@ do {
         let artifactPath = CommandLine.arguments[flagIndex + 1]
         let artifact = try Data(contentsOf: URL(fileURLWithPath: artifactPath))
         let artifactDigest = Data(SHA256.hash(data: artifact))
-        let artifactSignature = try privateKey.signature(for: artifactDigest)
-        let artifactVerified = privateKey.publicKey.isValidSignature(artifactSignature, for: artifactDigest)
+        let artifactSignature = try privateKey.signature(for: artifact)
+        let artifactVerified = privateKey.publicKey.isValidSignature(artifactSignature, for: artifact)
         let publicKey = privateKey.publicKey.rawRepresentation
         let fingerprint = SHA256.hash(data: publicKey).map { String(format: "%02x", $0) }.joined()
         output([

@@ -87,7 +87,9 @@
       "status": "IMPLEMENTED_AND_TESTED_LOCAL_SELF_WITNESS",
       "artifacts": [
         "src/authority/secure-enclave-endpoint-identity.swift",
-        "src/authority/verify-artifact-signature.swift"
+        "src/authority/verify-artifact-signature.swift",
+        "receipts/SELFTELLIGENCE-ARTIFACT-SELF-WITNESS-20261130.json",
+        "receipts/SELFTELLIGENCE-SOURCE-ARTIFACT-aef1212.tar.gz"
       ]
     }
   ],
@@ -137,12 +139,8 @@
       "result": "8 SOURCES; 6 CLAIMS; ALL EXTERNAL URLS PRESENT; ALL CLAIM REFERENCES RESOLVE; ALL CLAIMS HAVE EVIDENCE ASSESSMENTS"
     },
     {
-      "criterion": "Secure Enclave artifact signing and public-key-only verification",
-      "result": "PASS; SIGNATURE_VALID"
-    },
-    {
       "criterion": "Python conformance tests",
-      "result": "17/17 PASS"
+      "result": "18/18 PASS"
     },
     {
       "criterion": "GitHub OIDC/Sigstore workflow",
@@ -151,6 +149,14 @@
     {
       "criterion": "GitHub Actions check annotation",
       "result": "EXPLICIT_BILLING_LOCK_MESSAGE_OBSERVED; ZERO_STEPS_EXECUTED"
+    },
+    {
+      "criterion": "Source archive SHA-256 and Secure Enclave signature",
+      "result": "PASS; b538872751883b814831578dc6e5fc32353f564b00e03fc2daec2740383d650d"
+    },
+    {
+      "criterion": "Secure Enclave artifact signing and public-key-only verification",
+      "result": "PASS; P-256 ECDSA SIGNATURE VALIDATED FROM PUBLIC KEY ONLY"
     }
   ],
   "external_dependencies_remaining": [
