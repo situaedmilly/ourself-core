@@ -89,7 +89,8 @@
         "src/authority/secure-enclave-endpoint-identity.swift",
         "src/authority/verify-artifact-signature.swift",
         "receipts/SELFTELLIGENCE-ARTIFACT-SELF-WITNESS-20261130.json",
-        "receipts/SELFTELLIGENCE-SOURCE-ARTIFACT-aef1212.tar.gz"
+        "receipts/SELFTELLIGENCE-ARTIFACT-SELF-WITNESS-20261130.json",
+        "receipts/SELFTELLIGENCE-SOURCE-ARTIFACT-9fab69b.tar.gz"
       ]
     }
   ],
@@ -151,12 +152,12 @@
       "result": "EXPLICIT_BILLING_LOCK_MESSAGE_OBSERVED; ZERO_STEPS_EXECUTED"
     },
     {
-      "criterion": "Source archive SHA-256 and Secure Enclave signature",
-      "result": "PASS; b538872751883b814831578dc6e5fc32353f564b00e03fc2daec2740383d650d"
-    },
-    {
       "criterion": "Secure Enclave artifact signing and public-key-only verification",
       "result": "PASS; P-256 ECDSA SIGNATURE VALIDATED FROM PUBLIC KEY ONLY"
+    },
+    {
+      "criterion": "Source archive SHA-256 and Secure Enclave signature",
+      "result": "PASS; 97edff4ea6f0559c25411d82342a80d4792a7236c2cc7fe1d019802d5ad91449; PUBLIC-KEY-ONLY VERIFICATION PASS"
     }
   ],
   "external_dependencies_remaining": [
