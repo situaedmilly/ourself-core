@@ -107,11 +107,11 @@
       "evidence": [
         ".github/workflows/selftelligence-provenance-attestation.yml",
         "integrations/github/GITHUB-OIDC-PROVENANCE-WITNESS-CONTRACT-v0.1.md",
-        "GitHub Actions run 46452266477; job 141965669539; account billing-lock annotation confirmed a third time."
+        "Fourth workflow attempt: run 46452577224; job 141966764057; explicit billing-lock annotation; zero steps."
       ],
       "action": "Committed and pushed the pinned GitHub Actions OIDC/Sigstore workflow to the dedicated remediation branch. GitHub accepted the push but did not start the job.",
       "why_remaining": "GitHub check-run annotation states the account is locked due to a billing issue. No runner started, no OIDC token was issued, and no attestation was created.",
-      "next_action": "Resolve the account billing lock through the authorized billing administrator, then rerun workflow 46452266477."
+      "next_action": "Resolve the account billing lock through the authorized billing administrator, then rerun workflow 46452577224."
     },
     {
       "id": "NEG-011",
@@ -121,7 +121,7 @@
       "evidence": [
         ".github/workflows/selftelligence-provenance-attestation.yml",
         "instances/GITHUB-ACTIONS-BILLING-LOCK-20261130.json",
-        "GitHub Actions run 46452266477; job 141965669539; no runner steps executed."
+        "Fourth workflow attempt: run 46452577224; job 141966764057; explicit billing-lock annotation; zero steps."
       ],
       "action": "Created a pinned GitHub Actions OIDC/Sigstore workflow that runs all local tests, validates Draft 2020-12 schemas and instances, creates a deterministic evidence archive, attests it, and uploads both archive and attestation bundle.",
       "why_remaining": "GitHub billing lock prevented job initialization; no workflow step ran.",
@@ -232,11 +232,11 @@
       "id": "NEG-020",
       "subject": "GitHub Actions OIDC/Sigstore witness execution",
       "prior_state": "WORKFLOW_CANDIDATE_NOT_PUSHED",
-      "current_state": "REPRODUCED_ON_THREE_PUSHES_GITHUB_JOB_NOT_STARTED_BILLING_LOCK",
+      "current_state": "REPRODUCED_ON_FOUR_PUSHES_GITHUB_JOB_NOT_STARTED_BILLING_LOCK",
       "evidence": [
         "instances/GITHUB-ACTIONS-BILLING-LOCK-20261130.json",
         ".github/workflows/selftelligence-provenance-attestation.yml",
-        "Third attempt: run 46452266477; job 141965669539; explicit billing-lock annotation; zero steps."
+        "Fourth workflow attempt: run 46452577224; job 141966764057; explicit billing-lock annotation; zero steps."
       ],
       "action": "Pushed the workflow on the dedicated remediation branch and inspected the GitHub check-run annotation.",
       "why_remaining": "GitHub explicitly reports the account is locked due to a billing issue. The job has zero steps, so this is not a workflow code failure and no OIDC token or attestation exists.",
@@ -263,7 +263,7 @@
     "mac_secure_enclave_key": "PROVISIONED_AND_RELOAD_TESTED",
     "pi_lan_recontact": "ICMP_PASS_ADMIN_CHANNEL_UNAVAILABLE",
     "github_actions": "BILLING_LOCK_PREVENTED_JOB_START",
-    "github_oidc_workflow": "COMMITTED_PUSHED_THREE_RUNS_FAILED_BEFORE_START_GITHUB_ACCOUNT_BILLING_LOCK",
+    "github_oidc_workflow": "COMMITTED_PUSHED_FOUR_RUNS_FAILED_BEFORE_START_GITHUB_ACCOUNT_BILLING_LOCK",
     "research_intake_runner": "EXECUTED_PASS_8_SOURCES_6_CLAIMS_ABSTRACT_LEVEL_EVIDENCE_REVIEW",
     "authority_verifier_tests": "21/21_PASS",
     "nonce_registry_tests": "6/6_PASS",
@@ -277,11 +277,11 @@
     "node_tests_total": "34/34_PASS",
     "github_sigstore_attestation": "NOT_CREATED_NO_RUNNER_OR_OIDC_TOKEN",
     "branch": "thirdeye/selftelligence-remediation-20261130",
-    "commit": "d405bdaa562b99548527d7832a9ce257269e74b8",
+    "commit": "a5ee8b482d8879e2068f1c4b9b9146f3b1c02b6f",
     "local_artifact_signature": "SECURE_ENCLAVE_SIGNER_AND_PUBLIC_KEY_ONLY_VERIFIER_IMPLEMENTED_FINAL_RECEIPT_PENDING",
-    "github_latest_run_id": 46452266477,
-    "github_latest_job_id": 141965669539,
-    "github_latest_commit": "d405bdaa562b99548527d7832a9ce257269e74b8"
+    "github_latest_run_id": 46452577224,
+    "github_latest_job_id": 141966764057,
+    "github_latest_commit": "a5ee8b482d8879e2068f1c4b9b9146f3b1c02b6f"
   },
   "founder_or_external_preconditions": [
     "A separately administered certifier/operator and human custodian.",
