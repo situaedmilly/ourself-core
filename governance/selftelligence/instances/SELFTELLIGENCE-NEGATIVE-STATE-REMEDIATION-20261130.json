@@ -1,0 +1,251 @@
+{
+  "campaign_id": "SELFTELLIGENCE-NEGATIVE-STATE-REMEDIATION-20261130",
+  "status": "ACTIVE_REMEDIATION_WITH_EXPLICIT_EXTERNAL_TRUST_DEPENDENCIES",
+  "observed_at": "2026-11-30T15:25:00Z",
+  "governing_rule": "Every negative finding becomes a remediation work item. Resolve locally when admissible; replace an unnecessary dependency with a safer design when possible; preserve fail-closed behavior only for the exact transition whose required authority or external resource is absent.",
+  "remediations": [
+    {
+      "id": "NEG-001",
+      "subject": "Mac endpoint identity key",
+      "prior_state": "NOT_CREATED",
+      "current_state": "RESOLVED_FOR_LOCAL_ENDPOINT_KEY_POSSESSION",
+      "evidence": [
+        "instances/HW-OURSELFMAC-001-SECURE-ENCLAVE-IDENTITY-20261130.json",
+        "src/authority/secure-enclave-endpoint-identity.swift"
+      ],
+      "action": "Created a Secure Enclave P-256 key, persisted its opaque key representation in the ThisDeviceOnly Keychain, reloaded it in a second process, and verified a fresh signature.",
+      "boundary": "This is a hardware-backed endpoint key, not an independently attested device identity, trust root, or certifier."
+    },
+    {
+      "id": "NEG-002",
+      "subject": "Independent endpoint identity and jurisdiction attestation",
+      "prior_state": "NOT_AVAILABLE",
+      "current_state": "PARTIALLY_PREPARED_NOT_INDEPENDENTLY_ATTESTED",
+      "evidence": [
+        "instances/HW-OURSELFMAC-001-SECURE-ENCLAVE-IDENTITY-20261130.json",
+        "instances/OURSELFPIMAC-RECONTACT-20261130.json"
+      ],
+      "action": "Mac now has a hardware-backed public identity key. Pi was recontacted and responds to LAN ICMP.",
+      "why_remaining": "Neither device has an independently issued identity/jurisdiction binding. Self-reported hostname, hardware metadata, IP, and local key possession do not independently prove physical identity or jurisdiction.",
+      "next_action": "Bind each public key to a device identity and jurisdiction through a separately administered attestor or an admitted external attestation service."
+    },
+    {
+      "id": "NEG-003",
+      "subject": "Pi witness endpoint management",
+      "prior_state": "DIRECT_RECONTACT_NOT_AVAILABLE",
+      "current_state": "LAN_REACHABLE_MANAGEMENT_UNAVAILABLE",
+      "evidence": [
+        "instances/OURSELFPIMAC-RECONTACT-20261130.json"
+      ],
+      "action": "Re-resolved ourselfpimac.local, confirmed ICMP response, and tested SSH plus known service ports.",
+      "why_remaining": "SSH 22 and known service ports are closed or filtered; Pi is not present in the current Tailscale peer list or Desktop Commander device list.",
+      "next_action": "Restore the authorized Desktop Commander session or enable the intended management channel. No firewall or remote privilege boundary was bypassed."
+    },
+    {
+      "id": "NEG-004",
+      "subject": "Third independent certifier and operator",
+      "prior_state": "NOT_ESTABLISHED",
+      "current_state": "NOT_ESTABLISHED_EXTERNAL_CUSTODIAN_REQUIRED",
+      "why_remaining": "OURSELFMAC and OURSELFPIMAC are both within the same founder-controlled operational domain. A model cannot create a genuinely independent operator by declaring itself separate.",
+      "next_action": "A distinct operator or institution must accept the certifier role and provide independently attributable custody. Continue all non-dependent work meanwhile."
+    },
+    {
+      "id": "NEG-005",
+      "subject": "Independent human custodian",
+      "prior_state": "NOT_ESTABLISHED",
+      "current_state": "NOT_ESTABLISHED_FOUNDER_DESIGNATION_REQUIRED",
+      "why_remaining": "No second human custodian is identified in the evidence. Self-appointment by the founder or GPTSELF would defeat the independence requirement.",
+      "next_action": "Founder designates or engages a separate custodian when the trust ceremony is ready."
+    },
+    {
+      "id": "NEG-006",
+      "subject": "External HSM or independent signing provider",
+      "prior_state": "NOT_DETECTED",
+      "current_state": "LOCAL_SECURE_ENCLAVE_ENDPOINT_KEY_AVAILABLE_EXTERNAL_ROOT_SIGNER_ABSENT",
+      "evidence": [
+        "instances/HW-OURSELFMAC-001-SECURE-ENCLAVE-IDENTITY-20261130.json"
+      ],
+      "why_remaining": "The Mac Secure Enclave can protect an endpoint private key but is not an independent root signer because the host and operator share the same trust domain. No external HSM/provider is configured on the host.",
+      "next_action": "Use the independently selected certifier's own signing custody or an explicitly admitted external signing service. Do not repurpose the Mac endpoint key as a root."
+    },
+    {
+      "id": "NEG-007",
+      "subject": "Non-exportable independent root key",
+      "prior_state": "NOT_CREATED",
+      "current_state": "NOT_CREATED_BY_DESIGN_UNTIL_INDEPENDENT_CUSTODY_EXISTS",
+      "why_remaining": "Creating a root key under the founder's local endpoint would produce a self-signed local root, not the independent root required by the trust doctrine.",
+      "next_action": "Generate or enroll the root only within the independent certifier's witnessed key ceremony."
+    },
+    {
+      "id": "NEG-008",
+      "subject": "Root CA and signed trust bundle",
+      "prior_state": "NOT_CREATED",
+      "current_state": "SCHEMAS_AND_VERIFIER_READY_ROOT_SIGNATURE_ABSENT",
+      "evidence": [
+        "schemas/authority-proof-bundle.v1.schema.json",
+        "schemas/authority-decision.v1.schema.json",
+        "src/authority/decision-verifier.mjs"
+      ],
+      "action": "Implemented root public-key fingerprint pinning, signed trust-bundle verification, issuer-key fingerprint checks, and freshness-bound revocation validation.",
+      "why_remaining": "There is no independent root signer to issue a valid production trust bundle.",
+      "next_action": "Issue the first bundle from the independent trust ceremony; never self-sign it locally."
+    },
+    {
+      "id": "NEG-009",
+      "subject": "Endpoint CSRs and certificates",
+      "prior_state": "NOT_CREATED",
+      "current_state": "ALTERNATIVE_DIRECT_KEY_BINDING_MODEL_PREPARED_CERTIFICATION_ABSENT",
+      "action": "The verifier now supports direct issuer public-key distribution through a root-signed trust bundle with explicit fingerprints. This can avoid a separate X.509 chain for every issuer key.",
+      "why_remaining": "The root-signed bundle and independent endpoint identity attestations do not yet exist. Direct key pinning does not remove the need for an independent binding of hardware key to device and jurisdiction.",
+      "next_action": "Have the certifier attest the endpoint key bindings and include them in the signed trust bundle; use X.509 only if the certifier's chosen PKI requires it."
+    },
+    {
+      "id": "NEG-010",
+      "subject": "Dedicated GitHub App witness credential",
+      "prior_state": "NOT_PROVISIONED",
+      "current_state": "REPLACEMENT_CANDIDATE_CREATED_FOR_REPOSITORY_PROVENANCE_ONLY",
+      "evidence": [
+        ".github/workflows/selftelligence-provenance-attestation.yml",
+        "integrations/github/GITHUB-OIDC-PROVENANCE-WITNESS-CONTRACT-v0.1.md"
+      ],
+      "action": "Created a pinned GitHub Actions OIDC/Sigstore provenance workflow using short-lived workflow identity and the repository's artifact attestation service.",
+      "why_remaining": "Workflow is not committed, pushed, or executed. OIDC provenance is not a runtime witness or independent human custodian.",
+      "next_action": "Run the workflow on a dedicated branch and verify the attestation against the exact repository and workflow identity."
+    },
+    {
+      "id": "NEG-011",
+      "subject": "Independent repository artifact witness",
+      "prior_state": "NOT_PROVISIONED",
+      "current_state": "WORKFLOW_CANDIDATE_READY_NOT_YET_LIVE",
+      "evidence": [
+        ".github/workflows/selftelligence-provenance-attestation.yml"
+      ],
+      "action": "Created a pinned GitHub Actions OIDC/Sigstore workflow that runs all local tests, validates Draft 2020-12 schemas and instances, creates a deterministic evidence archive, attests it, and uploads both archive and attestation bundle.",
+      "why_remaining": "GitHub only issues the attestation after the workflow file and source are pushed and a run completes.",
+      "next_action": "Commit/push the scoped candidate branch, wait for the workflow, then verify the attestation with gh attestation verify."
+    },
+    {
+      "id": "NEG-012",
+      "subject": "Authority decision verifier",
+      "prior_state": "TESTED_PROTOTYPE_WITH_INCOMPLETE_POLICY",
+      "current_state": "HARDENED_TESTED_PROTOTYPE_NOT_RUNTIME_BOUND",
+      "evidence": [
+        "src/authority/decision-verifier.mjs",
+        "tests/authority/decision-verifier.test.mjs"
+      ],
+      "action": "Added strict canonical JSON, root fingerprint pinning, issuer fingerprint checks, request/purpose/constraint binding, issue-time checks, revocation freshness, grant policy conditions, delegation non-expansion, exact target/operation scope, and replay defense.",
+      "verification": "21/21 decision-verifier tests pass.",
+      "why_remaining": "The verifier has no production trust root and is not yet integrated at the protected MCP actuation boundary."
+    },
+    {
+      "id": "NEG-013",
+      "subject": "Policy-condition evaluation",
+      "prior_state": "BOUNDARIES_DECLARED_NOT_EVALUATED",
+      "current_state": "IMPLEMENTED_WITH_ALLOWLISTED_FIELDS_AND_OPERATORS",
+      "evidence": [
+        "src/authority/decision-verifier.mjs",
+        "tests/authority/decision-verifier.test.mjs"
+      ],
+      "action": "Implemented explicit field/operator evaluation; unknown fields and operators fail closed.",
+      "verification": "Positive, negative, and unsupported-field tests pass."
+    },
+    {
+      "id": "NEG-014",
+      "subject": "Delegation and revocation enforcement",
+      "prior_state": "SCOPE_FIELDS_PRESENT_WITH_INCOMPLETE_ENFORCEMENT",
+      "current_state": "IMPLEMENTED_IN_TESTABLE_VERIFIER",
+      "evidence": [
+        "src/authority/decision-verifier.mjs",
+        "tests/authority/decision-verifier.test.mjs"
+      ],
+      "action": "Enforced parent-grant issuer/grantee linkage, jurisdiction non-expansion, exact capability scope, active issuer/grant windows, revocation lists, and revocation freshness.",
+      "verification": "Adversarial tests cover expansion and stale/missing revocation state."
+    },
+    {
+      "id": "NEG-015",
+      "subject": "Local replay registry",
+      "prior_state": "IN_MEMORY_TEST_DOUBLE_ONLY",
+      "current_state": "HOST_LOCAL_APPEND_ONCE_REGISTRY_IMPLEMENTED_AND_AUDITABLE",
+      "evidence": [
+        "src/authority/file-nonce-registry.mjs",
+        "tests/authority/file-nonce-registry.test.mjs"
+      ],
+      "action": "Implemented exclusive file creation, restrictive directory permissions, fsync, cross-process replay persistence, concurrency tests, and read-only corruption audit.",
+      "verification": "6/6 nonce-registry tests pass.",
+      "why_remaining": "Host-local storage is not independent witness custody, canonical OURDATASELFBASE storage, cross-host replay prevention, or independently backed-up recovery."
+    },
+    {
+      "id": "NEG-016",
+      "subject": "THIRDEYE research runtime",
+      "prior_state": "INTAKE_CAPTURED_NO_EXECUTABLE_INTEGRITY_RUNNER",
+      "current_state": "LOCAL_RESEARCH_INTAKE_RUNNER_EXECUTED",
+      "evidence": [
+        "src/researchself/research-intake-runner.mjs",
+        "tests/researchself/research-intake-runner.test.mjs",
+        "receipts/THIRDEYE-INTAKE-THIRDEYE-001-ccf252c1-47a4-4902-89a3-5426962e3dbf.json",
+        "receipts/THIRDEYE-INTAKE-THIRDEYE-001-16ee6190-4c6d-4176-b515-c29a2b49a6ef.json"
+      ],
+      "action": "Executed source/claim lineage, external URL presence, source review-status, and claim evidence-assessment checks on THIRDEYE-001.",
+      "verification": "8 sources, 6 claims, 3 syntheses, 5 safety considerations; all external source URLs recorded; all claim references resolve; every claim has an evidence tier, basis, and limitations.",
+      "why_remaining": "This validates intake integrity, not external source resolution, independent scientific fact-checking, or canonical knowledge admission.",
+      "boundary": "Publisher metadata, PubMed abstracts, and the SEP reference entry were reviewed. Full-text systematic review and scientific admission remain separate."
+    },
+    {
+      "id": "NEG-017",
+      "subject": "OURPROCESSORSELF runtime adapter binding",
+      "prior_state": "TRUSTED_AUTHORITY_ADAPTER_NOT_BOUND",
+      "current_state": "NOT_BOUND_PROTECTED_OPERATIONS_REMAIN_FAIL_CLOSED",
+      "evidence": [
+        "instances/SELFAUTHORITY-TRUST-BINDING-PREFLIGHT-20261130.json"
+      ],
+      "why_remaining": "No independently pinned production root, signed trust bundle, or independent witness/replay custody is available. Wiring a local prototype into the live protected-operation path would create an untrusted bypass.",
+      "next_action": "Bind only after production trust preimages and exact actuation-boundary tests exist."
+    },
+    {
+      "id": "NEG-018",
+      "subject": "Canonical admission and runtime witness",
+      "prior_state": "NOT_ADMITTED",
+      "current_state": "LOCAL_RESEARCH_RECEIPT_AND_CI_WITNESS_CANDIDATE_ONLY",
+      "why_remaining": "Local hashes and local test receipts are not independent witness evidence. GitHub OIDC attestation can witness repository artifact provenance after execution, but not local runtime state.",
+      "next_action": "Complete GitHub artifact attestation, restore Pi witness management, and establish a distinct runtime witness/custody domain before canonical admission."
+    },
+    {
+      "id": "NEG-019",
+      "subject": "Full-text scientific review and formal evidence grading",
+      "prior_state": "NOT_PERFORMED",
+      "current_state": "ABSTRACT_AND_REFERENCE_LEVEL_REVIEW_COMPLETE_FULL_TEXT_REVIEW_PENDING",
+      "evidence": [
+        "instances/THIRDEYE-001-BREAKING-THE-HABIT-OF-BEING-YOURSELF.json",
+        "receipts/THIRDEYE-INTAKE-THIRDEYE-001-8d06f8de-9f41-4cf9-a0b3-1e5dd36ee2dd.json"
+      ],
+      "action": "Resolved publisher/PubMed/SEP locators and recorded claim-level evidence tiers, bases, and limitations.",
+      "why_remaining": "Full-text appraisal, risk-of-bias review, and independent scientific admission have not been performed for every source. The official book listing is not the complete primary text.",
+      "next_action": "Continue full-text appraisal for open-access studies and obtain the primary book text or a permitted copy before asserting chapter-level claims."
+    }
+  ],
+  "current_execution": {
+    "mac_secure_enclave_key": "PROVISIONED_AND_RELOAD_TESTED",
+    "pi_lan_recontact": "ICMP_PASS_ADMIN_CHANNEL_UNAVAILABLE",
+    "github_actions": "ENABLED",
+    "github_oidc_workflow": "CREATED_UNCOMMITTED",
+    "research_intake_runner": "EXECUTED_PASS_8_SOURCES_6_CLAIMS_ABSTRACT_LEVEL_EVIDENCE_REVIEW",
+    "authority_verifier_tests": "21/21_PASS",
+    "nonce_registry_tests": "6/6_PASS",
+    "research_runner_tests": "7/7_PASS",
+    "python_conformance_tests": "15/15_PASS",
+    "schema_compilation": "6/6_PASS",
+    "schema_instance_validation": "6/6_PASS",
+    "existing_mcp_authority_gate": "4/4_PASS_FAIL_CLOSED",
+    "production_adapter": "NOT_BOUND",
+    "canonical_admission": "NOT_PERFORMED",
+    "node_tests_total": "34/34_PASS"
+  },
+  "founder_or_external_preconditions": [
+    "A separately administered certifier/operator and human custodian.",
+    "An independently controlled root-signing custody or an explicitly admitted external signing service.",
+    "Independent identity and jurisdiction attestation for Mac and Pi.",
+    "Restored authorized Pi management channel for witness-runtime inspection.",
+    "Independent runtime witness/canonical replay custody."
+  ],
+  "continuation_rule": "These preconditions block only production authority binding and canonical runtime admission. Research, schema validation, policy development, local tests, repository provenance attestation, and recovery work continue independently."
+}

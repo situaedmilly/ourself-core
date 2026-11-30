@@ -1,0 +1,106 @@
+{
+  "preflight_id": "SELFAUTHORITY-TRUST-BINDING-PREFLIGHT-20261130",
+  "status": "BLOCKED_BY_MISSING_INDEPENDENT_TRUST_PREIMAGES",
+  "observed_at": "2026-11-30T15:25:00Z",
+  "scope": "OURSELF SELFAUTHORITY trusted runtime adapter prerequisites",
+  "current_authority_organ": {
+    "tool": "ourself_authority",
+    "operation": "EVALUATE_AUTHORITY",
+    "observed_response": "UNRESOLVED",
+    "reason": "TRUSTED_AUTHORITY_ADAPTER_NOT_BOUND",
+    "authorized": false
+  },
+  "mcp_gate_test": {
+    "test_file": "OURPROCESSORSELF/mcp/test/semantic-authority-gate.test.mjs",
+    "result": "4/4 PASS",
+    "meaning": "Protected operations fail closed; authority proposals remain unresolved; transition proposals remain pending admission."
+  },
+  "trust_material_inventory": {
+    "scope": [
+      "OURPROCESSORSELF",
+      ".ourself",
+      "governance",
+      "scripts",
+      "src"
+    ],
+    "file_extensions_and_patterns_checked": [
+      "*.pem",
+      "*.crt",
+      "*.cer",
+      "*.pub",
+      "*.key",
+      "*trust*bundle*",
+      "*root*cert*"
+    ],
+    "result": "NO_MATCHING_FILES_FOUND_IN_INSPECTED_PATHS"
+  },
+  "independent_trust_preimage": {
+    "third_certifier_device": "NOT_ESTABLISHED",
+    "independent_operator": "NOT_IDENTIFIED",
+    "independent_human_custodian": "NOT_ESTABLISHED",
+    "external_pkcs11_hsm_or_signing_provider": "NOT_DETECTED",
+    "non_exportable_root_key": "NOT_CREATED_BY_DESIGN_UNTIL_INDEPENDENT_CUSTODY",
+    "root_ca": "NOT_CREATED",
+    "endpoint_csrs": "NOT_CREATED",
+    "endpoint_certificates": "NOT_ISSUED",
+    "signed_inputselftrustself_bundle": "NOT_ISSUED",
+    "endpoint_identity_and_jurisdiction_attestations": "MAC_SECURE_ENCLAVE_KEY_PROVISIONED_SELF_ASSERTED_NOT_ATTESTED; PI_LAN_REACHABLE_MANAGEMENT_UNAVAILABLE",
+    "dedicated_read_only_witness_github_app": "NOT_PROVISIONED; OIDC_SIGSTORE_ARTIFACT_WITNESS_CANDIDATE_CREATED",
+    "durable_nonce_registry": "HOST_LOCAL_APPEND_ONCE_IMPLEMENTED_AND_AUDITABLE_NOT_CANONICAL_OR_INDEPENDENT"
+  },
+  "known_endpoints": [
+    {
+      "device": "OURSELFMAC.local",
+      "role": "PRIMARY_ENDPOINT_NOT_INDEPENDENT_CERTIFIER"
+    },
+    {
+      "device": "OURSELFPIMAC",
+      "role": "WITNESS_ENDPOINT_NOT_INDEPENDENT_CERTIFIER"
+    }
+  ],
+  "source_evidence": [
+    {
+      "path": "governance/cognitive-commons/receipts/C10-CERTIFIER-PREFLIGHT-20261112-001.json",
+      "status": "BLOCKED_BY_MISSING_INDEPENDENT_CUSTODY_AND_CREDENTIAL_PREIMAGES"
+    },
+    {
+      "path": "governance/cognitive-commons/reviews/C10-INDEPENDENT-CERTIFIER-REALIZATION-20261112-001.json",
+      "status": "THIRD_CERTIFIER_NOT_ESTABLISHED"
+    },
+    {
+      "path": "governance/cognitive-commons/reviews/COGCOM-INDEPENDENT-TRUST-PREIMAGE-DISCOVERY-20261111-001.json",
+      "status": "INDEPENDENT_TRUST_AND_CUSTODY_UNRESOLVED"
+    },
+    {
+      "path": "OURPROCESSORSELF/mcp/test/semantic-authority-gate.test.mjs",
+      "status": "4/4_PASS"
+    }
+  ],
+  "next_admissible_work": [
+    "Commit and push the scoped GitHub provenance workflow on a dedicated branch, run it, and verify its artifact attestation.",
+    "Continue policy-condition, delegation, and nonce recovery adversarial tests.",
+    "Restore authorized OURSELFPIMAC management and inspect witness runtime without assuming prior installation.",
+    "Prepare independent certifier and trust ceremony without self-certifying a root.",
+    "Bind the verifier to OURPROCESSORSELF only after independent trust preimages and enforcement tests are satisfied."
+  ],
+  "founder_or_external_preconditions": [
+    "Identify an independent certifier operator and separately administered trust domain.",
+    "Identify a distinct human custodian for the trust ceremony.",
+    "Provide independently controlled root signing custody or an explicitly admitted external signing service.",
+    "Provide independent endpoint identity and jurisdiction attestations for Mac and Pi.",
+    "Restore the authorized Pi management channel for witness inspection.",
+    "Establish independent runtime witness and canonical replay custody."
+  ],
+  "external_effects": false,
+  "root_key_generation": false,
+  "certificate_issuance": false,
+  "runtime_adapter_binding": false,
+  "local_prototypes": {
+    "mac_endpoint_secure_enclave_identity": "PROVISIONED_RELOAD_TESTED_NON_EXPORTABLE_P256_KEY",
+    "decision_verifier": "HARDENED_21_TESTS_PASS_NOT_RUNTIME_BOUND",
+    "file_nonce_registry": "6_TESTS_PASS_HOST_LOCAL_ONLY",
+    "research_intake_runner": "THIRDEYE_001_EXECUTED_7_SOURCES_5_CLAIMS_ZERO_UNRESOLVED_REFERENCES",
+    "github_oidc_sigstore_workflow": "CREATED_UNCOMMITTED_NOT_RUN",
+    "pi_recontact": "ICMP_PASS_SSH_AND_KNOWN_SERVICE_PORTS_CLOSED_OR_FILTERED"
+  }
+}

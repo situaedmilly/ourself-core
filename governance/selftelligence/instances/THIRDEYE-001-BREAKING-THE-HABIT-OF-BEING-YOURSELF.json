@@ -1,0 +1,282 @@
+{
+  "research_id": "THIRDEYE-001",
+  "title": "Breaking the Habit of Being Yourself: Identity, Conditioning, and Deliberate Change",
+  "status": "INTAKE_CAPTURED_NOT_YET_ADMITTED",
+  "research_scope": {
+    "primary_work": "Breaking the Habit of Being Yourself: How to Lose Your Mind and Create a New One",
+    "author": "Dr. Joe Dispenza",
+    "purpose": "Examine identity transformation claims, separate evidence-supported mechanisms from speculative explanations, and derive testable human and computational development models.",
+    "research_questions": [
+      "Which claims about neuroplasticity, attention, mental rehearsal, meditation, and behavior are supported by independent evidence?",
+      "Which claims are metaphorical, philosophical, spiritual, or speculative rather than established scientific findings?",
+      "How can intention and rehearsal be translated into observable behavior and outcome measures?",
+      "Which parts of the identity-change sequence can inform an agent's policy and capability-development lifecycle without implying machine subjective consciousness?",
+      "What safety conditions and adverse-effect monitoring belong in applied practice design?"
+    ],
+    "evidence_policy": {
+      "source_resolution": "Every external source must have a resolvable URL and bibliographic locator.",
+      "claim_review": "Every empirical claim must identify supporting source references, evidence tier, basis, and limitations.",
+      "interpretation_boundary": "Metaphysical interpretations remain separate from empirical claims.",
+      "admission_boundary": "Abstract-level review is not equivalent to full-text systematic review or canonical admission."
+    }
+  },
+  "domains": [
+    "neuroscience",
+    "psychology",
+    "behavior_change",
+    "meditation_research",
+    "philosophy",
+    "metaphysical_interpretation",
+    "agent_architecture",
+    "systems_governance"
+  ],
+  "sources": [
+    {
+      "source_id": "SRC-BOOK-001",
+      "source_type": "BOOK",
+      "locator": "Breaking the Habit of Being Yourself: How to Lose Your Mind and Create a New One",
+      "author": "Dr. Joe Dispenza",
+      "role": "Primary text; claims to be decomposed and independently checked.",
+      "url": "https://shop.hayhouse.com/products/breaking-the-habit-of-being-yourself",
+      "publisher": "Hay House",
+      "isbn": "978-1-4019-3809-3",
+      "verification_status": "PUBLISHER_METADATA_REVIEWED_NOT_FULL_TEXT",
+      "verified_at": "2026-11-30"
+    },
+    {
+      "source_id": "SRC-USER-STUDY-001",
+      "source_type": "USER_SUPPLIED_RESEARCH_SYNTHESIS",
+      "locator": "Conversation input dated 2026-11-30",
+      "role": "Initial study material, chapter map, scientific audit, seven-step process, 30-day practice outline, and \u00c6XIOM/Kemetic synthesis.",
+      "verification_status": "USER_SUPPLIED_CAPTURED_NOT_INDEPENDENTLY_VERIFIED",
+      "verified_at": "2026-11-30"
+    },
+    {
+      "source_id": "SRC-META-MINDFULNESS-2024",
+      "source_type": "META_ANALYSIS",
+      "locator": "Zainal and Newman, Health Psychology Review, 2024; 111 randomized controlled trials, 9,538 participants",
+      "role": "Evidence context for selected cognitive outcomes; does not establish universal cognitive enhancement.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37578065/",
+      "doi": "10.1080/17437199.2023.2248222",
+      "publisher": "Health Psychology Review / PubMed",
+      "publication_year": 2024,
+      "verification_status": "PUBMED_ABSTRACT_REVIEWED",
+      "verified_at": "2026-11-30"
+    },
+    {
+      "source_id": "SRC-META-MENTAL-SIMULATION-2021",
+      "source_type": "META_ANALYSIS",
+      "locator": "2021 synthesis of 94 studies and 5,685 participants; Hedges g approximately 0.49 with substantial variability",
+      "role": "Evidence context for mental simulation; physical practice may outperform simulation.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33948918/",
+      "doi": "10.3758/s13423-021-01880-6",
+      "publisher": "Psychonomic Bulletin & Review / PubMed",
+      "publication_year": 2021,
+      "verification_status": "PUBMED_ABSTRACT_REVIEWED",
+      "verified_at": "2026-11-30"
+    },
+    {
+      "source_id": "SRC-META-MCII-2021",
+      "source_type": "META_ANALYSIS",
+      "locator": "21 studies and 15,907 participants; effect estimate sensitive to publication-bias adjustment",
+      "role": "Evidence context for mental contrasting with implementation intentions.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34054628/",
+      "doi": "10.3389/fpsyg.2021.565202",
+      "publisher": "Frontiers in Psychology / PubMed",
+      "publication_year": 2021,
+      "verification_status": "PUBMED_ABSTRACT_AND_PUBLICATION_BIAS_RESULTS_REVIEWED",
+      "verified_at": "2026-11-30"
+    },
+    {
+      "source_id": "SRC-META-MEDITATION-ADVERSE-2020",
+      "source_type": "SYSTEMATIC_REVIEW",
+      "locator": "2020 review of 83 studies and 6,703 participants",
+      "role": "Safety context; pooled estimates are heterogeneous and not an individual risk prediction.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32820538/",
+      "doi": "10.1111/acps.13225",
+      "publisher": "Acta Psychiatrica Scandinavica / PubMed",
+      "publication_year": 2020,
+      "verification_status": "PUBMED_ABSTRACT_AND_HETEROGENEITY_RESULTS_REVIEWED",
+      "verified_at": "2026-11-30"
+    },
+    {
+      "source_id": "SRC-SEP-QUANTUM-CONSCIOUSNESS",
+      "source_type": "REFERENCE_WORK",
+      "locator": "Stanford Encyclopedia of Philosophy, Quantum Approaches to Consciousness, revised 2024",
+      "role": "Context for distinguishing speculative quantum-consciousness theories from demonstrated external manifestation.",
+      "url": "https://plato.stanford.edu/archives/sum2024/entries/qt-consciousness/",
+      "publisher": "Stanford Encyclopedia of Philosophy",
+      "publication_year": 2024,
+      "verification_status": "REFERENCE_ENTRY_REVIEWED",
+      "verified_at": "2026-11-30"
+    },
+    {
+      "source_id": "SRC-REVIEW-NEUROPLASTICITY-2024",
+      "source_type": "REVIEW",
+      "locator": "Maintaining a Dynamic Brain: A Review of Empirical Findings Describing the Roles of Exercise, Learning, and Environmental Enrichment in Neuroplasticity from 2017-2023",
+      "author": "Katrina A. Milbocker, Ian F. Smith, Anna Y. Klintsova",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38993580/",
+      "doi": "10.3233/BPL-230151",
+      "publisher": "Brain Plasticity / PubMed",
+      "publication_year": 2024,
+      "role": "Independent review supporting the general experience-dependent plasticity claim, with scope limitations.",
+      "verification_status": "PUBMED_ABSTRACT_REVIEWED",
+      "verified_at": "2026-11-30"
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "CL-NEUROPLASTICITY-001",
+      "claim": "Repeated attention, learning, and behavior can contribute to experience-dependent neural change.",
+      "claim_class": "EMPIRICAL_GENERAL_CLAIM",
+      "source_refs": [
+        "SRC-BOOK-001",
+        "SRC-USER-STUDY-001",
+        "SRC-REVIEW-NEUROPLASTICITY-2024"
+      ],
+      "status": "SUPPORTED_WITH_SCOPE_QUALIFICATION",
+      "evidence_assessment": {
+        "tier": "SUPPORTED_GENERAL_MECHANISM",
+        "basis": "2024 review summarizes empirical evidence that learning, experience, exercise, and environmental enrichment relate to structural and functional neural reorganization.",
+        "limitations": "This supports general experience-dependent plasticity; it does not validate every book-specific mechanism, rapid transformation claim, or quantum manifestation claim."
+      }
+    },
+    {
+      "claim_id": "CL-MENTAL-REHEARSAL-001",
+      "claim": "Mental simulation can support performance in some contexts, but effects vary and do not replace physical practice in every domain.",
+      "claim_class": "EMPIRICAL_QUALIFIED",
+      "source_refs": [
+        "SRC-META-MENTAL-SIMULATION-2021"
+      ],
+      "status": "SUPPORTED_WITH_SCOPE_QUALIFICATION",
+      "evidence_assessment": {
+        "tier": "SUPPORTED_WITH_SCOPE_QUALIFICATION",
+        "basis": "2021 multilevel meta-analysis included 94 studies, 5,685 participants, and 123 effect sizes; pooled Hedges g 0.49.",
+        "limitations": "Substantial heterogeneity; most samples were students; mental simulation is not a universal substitute for physical practice."
+      }
+    },
+    {
+      "claim_id": "CL-MEDITATION-COGNITION-001",
+      "claim": "Mindfulness interventions show small-to-moderate effects on selected cognitive measures, not uniform enhancement across all domains.",
+      "claim_class": "EMPIRICAL_QUALIFIED",
+      "source_refs": [
+        "SRC-META-MINDFULNESS-2024"
+      ],
+      "status": "SUPPORTED_WITH_SCOPE_QUALIFICATION",
+      "evidence_assessment": {
+        "tier": "SUPPORTED_WITH_SCOPE_QUALIFICATION",
+        "basis": "2024 meta-analysis of 111 RCTs and 9,538 participants found small-to-moderate effects on selected cognitive outcomes.",
+        "limitations": "No uniform effect across all cognitive domains; several latency, fluency, speed, episodic-memory, and error outcomes did not improve."
+      }
+    },
+    {
+      "claim_id": "CL-MEDITATION-SAFETY-001",
+      "claim": "Meditation can have adverse effects for some participants; estimates vary substantially by study design and population.",
+      "claim_class": "SAFETY_CLAIM",
+      "source_refs": [
+        "SRC-META-MEDITATION-ADVERSE-2020"
+      ],
+      "status": "REQUIRES_CONTEXTUAL_SAFETY_PROTOCOL",
+      "evidence_assessment": {
+        "tier": "SAFETY_SIGNAL",
+        "basis": "2020 systematic review included 83 studies and 6,703 participants; pooled prevalence estimate 8.3%, with experimental 3.7% and observational 33.2%.",
+        "limitations": "The pooled estimate is heterogeneous, prevalence calculations used a subset of reports, and it is not an individual risk prediction."
+      }
+    },
+    {
+      "claim_id": "CL-QUANTUM-MANIFESTATION-001",
+      "claim": "Quantum theories of consciousness do not establish that human intention directly selects desired external events.",
+      "claim_class": "SCIENTIFIC_BOUNDARY",
+      "source_refs": [
+        "SRC-SEP-QUANTUM-CONSCIOUSNESS"
+      ],
+      "status": "BOUNDARY_TO_PRESERVE",
+      "evidence_assessment": {
+        "tier": "NOT_ESTABLISHED_AS_EXTERNAL_MANIFESTATION",
+        "basis": "The 2024 Stanford Encyclopedia entry surveys several speculative quantum-consciousness approaches and their differing epistemic assumptions.",
+        "limitations": "A survey of theoretical approaches is not empirical evidence that intention selects desired external events."
+      }
+    },
+    {
+      "claim_id": "CL-MCII-001",
+      "claim": "Mental contrasting with implementation intentions can support goal attainment with a small-to-medium average effect, while publication-bias adjustment reduces the estimate.",
+      "claim_class": "EMPIRICAL_QUALIFIED",
+      "source_refs": [
+        "SRC-META-MCII-2021"
+      ],
+      "status": "SUPPORTED_WITH_PUBLICATION_BIAS_QUALIFICATION",
+      "evidence_assessment": {
+        "tier": "SUPPORTED_WITH_PUBLICATION_BIAS_QUALIFICATION",
+        "basis": "2021 meta-analysis of 21 studies and 15,907 participants reported g=0.336; trim-and-fill adjusted estimate g=0.242.",
+        "limitations": "Small number of studies and evidence of publication bias; effects vary by intervention style."
+      }
+    }
+  ],
+  "syntheses": [
+    {
+      "synthesis_id": "SYN-IDENTITY-LOOP-001",
+      "model": [
+        "awareness",
+        "interpretation",
+        "regulation",
+        "choice",
+        "behavior",
+        "reflection"
+      ],
+      "status": "CONCEPTUAL_MODEL_NOT_VALIDATED_SCALE"
+    },
+    {
+      "synthesis_id": "SYN-AGENT-DEVELOPMENT-001",
+      "model": [
+        "observe",
+        "classify",
+        "evaluate",
+        "revise_policy_candidate",
+        "test",
+        "execute_if_authorized",
+        "witness"
+      ],
+      "status": "FUNCTIONAL_AGENT_ANALOGY_NOT_SUBJECTIVE_CONSCIOUSNESS"
+    },
+    {
+      "synthesis_id": "SYN-KEMETIC-001",
+      "model": {
+        "maat": "truth, balance, order, alignment as a symbolic governance lens",
+        "seshat": "measurement, writing, records, architecture as a symbolic knowledge lens"
+      },
+      "status": "SYMBOLIC_INTERPRETATION_NOT_EMPIRICAL_EVIDENCE"
+    }
+  ],
+  "metaphysical_interpretations": [
+    {
+      "interpretation_id": "META-ALIGNMENT-001",
+      "concept": "Declared identity and demonstrated conduct should be compared through observable evidence.",
+      "status": "PHILOSOPHICAL_SYNTHESIS"
+    },
+    {
+      "interpretation_id": "META-MAAT-SESHAT-001",
+      "concept": "Ma'at and Seshat provide a symbolic pairing of alignment with measurement and record.",
+      "status": "SYMBOLIC_SYNTHESIS"
+    }
+  ],
+  "safety_considerations": [
+    "Do not prescribe intensive meditation as universally safe or universally effective.",
+    "Distinguish contemplative practice from clinical treatment.",
+    "Include stop conditions and appropriate support pathways in any human-facing experiment.",
+    "Do not interpret adverse emotional or cognitive effects as proof that a practice is working.",
+    "Do not treat metaphysical interpretations as established neuroscience."
+  ],
+  "created_at": "2026-11-30T00:00:00Z",
+  "lineage": [
+    {
+      "source": "CURRENT_CONVERSATION",
+      "capture_status": "DECLARED_INTAKE"
+    }
+  ],
+  "source_verification": {
+    "status": "URLS_RESOLVED_AND_PRIMARY_METADATA_ABSTRACTS_REVIEWED",
+    "review_level": "PUBLISHER_METADATA_PUBMED_ABSTRACTS_AND_REFERENCE_ENTRY",
+    "full_text_systematic_review": "NOT_PERFORMED",
+    "verified_at": "2026-11-30"
+  }
+}

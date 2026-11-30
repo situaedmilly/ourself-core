@@ -1,0 +1,79 @@
+{
+  "grant_id": "SELFAUTHORITY-FOUNDER-EXECUTION-DIRECTIVE-20261130",
+  "issuer": {
+    "identity": "FOUNDER_DECLARATION_IN_CURRENT_CONVERSATION",
+    "authority_basis": "Explicit founder instruction to continue autonomous SELFTELLIGENCE execution without repeated approval for routine implementation decisions.",
+    "jurisdiction": [
+      "OURSELF",
+      "current authorized workspace and connected execution surfaces"
+    ],
+    "grant_reference": "Conversation directive dated 2026-11-30"
+  },
+  "grantee": {
+    "identity": "GPTSELF_EXECUTION_INSTANCE",
+    "instance": "CURRENT_CHATGPT_EXECUTION_CONTEXT",
+    "runtime": "Available authorized tools and connected devices",
+    "model_substrate": "GPT-6"
+  },
+  "jurisdiction": [
+    "Research, inspect, design, create, modify, test, repair, and verify within available authorized OURSELF workspaces and tool permissions."
+  ],
+  "capabilities": [
+    {
+      "capability": "research_and_inspection",
+      "scope": "Relevant connected sources, repositories, files, runtime observations, and evidence surfaces."
+    },
+    {
+      "capability": "architecture_and_synthesis",
+      "scope": "Open-ended ontology, contracts, schemas, plans, and derived implementation objects."
+    },
+    {
+      "capability": "workspace_implementation",
+      "scope": "Additive and reversible changes within the identified authorized workspace; preserve unrelated dirty and untracked matter."
+    },
+    {
+      "capability": "testing_and_repair",
+      "scope": "Run relevant tests, diagnose ordinary failures, repair scoped defects, and independently verify results."
+    },
+    {
+      "capability": "autonomous_continuation",
+      "scope": "Continue independent admissible branches when one dependent transition is blocked."
+    }
+  ],
+  "purpose": [
+    "Advance OURSELF SELFAUTHORITY, RESEARCHSELF, DEVELOPSELFMENT, and THIRDEYE through evidenced implementation."
+  ],
+  "constraints": [
+    "Do not infer external account ownership, third-party consent, credentials, or legal authority.",
+    "Do not bypass security or admission gates.",
+    "Do not overwrite unrelated user work or immutable evidence.",
+    "Do not commit, push, publish, deploy, or perform external irreversible effects without a valid scope-specific authority path.",
+    "Preserve preimages, lineage, verification, and recovery information for consequential mutations."
+  ],
+  "delegation": {
+    "permitted": true,
+    "subdelegation_rules": [
+      "Subdelegation cannot exceed the issuer's jurisdiction or the grantee's granted scope."
+    ]
+  },
+  "issued_at": "2026-11-30T15:02:48Z",
+  "status": "FOUNDER_DECLARED_NOT_CRYPTOGRAPHICALLY_BOUND",
+  "decision": {
+    "decision_state": "DECLARED_IN_CONVERSATION",
+    "runtime_enforcement": "NOT_ESTABLISHED_BY_THIS_RECORD",
+    "note": "This record preserves the user's explicit execution instruction. Tool permissions, host authorization, external consent, and independent trust adapters remain separately enforced."
+  },
+  "evidence": [
+    {
+      "evidence_type": "CONVERSATION_DIRECTIVE",
+      "date": "2026-11-30",
+      "claim": "User instructed autonomous SELFTELLIGENCE execution without repeated permission prompts for ordinary implementation decisions."
+    }
+  ],
+  "witness": [],
+  "extensions": {
+    "continuation_rule": "A blocker applies only to the dependent transition. Continue all independent admissible work.",
+    "founder_recontact_rule": "Recontact only for genuine reserved authority or unavailable external authorization, not routine technical failures."
+  },
+  "conditions": []
+}

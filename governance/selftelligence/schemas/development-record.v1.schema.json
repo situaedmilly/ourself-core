@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ourself.invalid/schemas/development-record.v1.schema.json",
+  "title": "OURSELF DEVELOPSELFMENT Development Record",
+  "description": "Open-ended capability development, experiment and implementation record. Work packages and artifacts are not capped by the schema.",
+  "type": "object",
+  "required": ["development_id", "objective", "derived_from", "work_packages", "created_at", "status"],
+  "properties": {
+    "development_id": {"type": "string", "minLength": 1},
+    "objective": {"type": "object", "additionalProperties": true},
+    "derived_from": {"type": "array", "items": {}},
+    "work_packages": {"type": "array", "items": {"type": "object", "required": ["work_package_id", "objective", "status"], "properties": {"work_package_id": {"type": "string"}, "objective": {}, "dependencies": {"type": "array", "items": {}}, "authority_ref": {}, "implementation": {}, "artifacts": {"type": "array", "items": {}}, "tests": {"type": "array", "items": {}}, "observations": {"type": "array", "items": {}}, "status": {"type": "string"}, "rollback": {}, "witness": {"type": "array", "items": {}}}, "additionalProperties": true}},
+    "capabilities_created": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "experiments": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "mutations": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "artifacts": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "evaluation": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "outcomes": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "rollback_and_recovery": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "created_at": {"type": "string", "format": "date-time"},
+    "status": {"type": "string"},
+    "lineage": {"type": "array", "items": {}},
+    "witness": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "extensions": {"type": "object", "additionalProperties": true}
+  },
+  "additionalProperties": true
+}

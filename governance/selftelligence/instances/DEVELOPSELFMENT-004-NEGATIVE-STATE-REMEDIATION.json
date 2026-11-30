@@ -1,0 +1,152 @@
+{
+  "development_id": "DEVELOPSELFMENT-004-NEGATIVE-STATE-REMEDIATION",
+  "status": "LOCAL_REMEDIATION_EXECUTED_EXTERNAL_TRUST_LANES_REMAIN",
+  "objective": {
+    "statement": "Convert the unresolved items from the SELFTELLIGENCE foundation receipt into individually tracked remediation work and close every locally solvable branch.",
+    "success_criteria": [
+      "Provision a hardware-backed endpoint key without misrepresenting it as a root.",
+      "Recontact OURSELFPIMAC and record exact reachability and management status.",
+      "Harden the authority decision verifier and policy evaluator.",
+      "Implement auditable local replay custody.",
+      "Execute THIRDEYE-001 research intake integrity checks.",
+      "Create a GitHub OIDC/Sigstore artifact provenance workflow candidate.",
+      "Record every remaining external dependency with its exact reason and next action."
+    ]
+  },
+  "derived_from": [
+    "THIRDEYE-SELFTELLIGENCE-FOUNDATION-20261130-001",
+    "SELFAUTHORITY-TRUST-BINDING-PREFLIGHT-20261130",
+    "SELFTELLIGENCE-NEGATIVE-STATE-REMEDIATION-20261130"
+  ],
+  "work_packages": [
+    {
+      "work_package_id": "WP-MAC-SECURE-ENCLAVE",
+      "status": "COMPLETE_LOCAL_ENDPOINT_KEY",
+      "artifacts": [
+        "instances/HW-OURSELFMAC-001-SECURE-ENCLAVE-IDENTITY-20261130.json",
+        "src/authority/secure-enclave-endpoint-identity.swift"
+      ],
+      "objective": "Provision a persistent hardware-backed Mac endpoint identity key and verify possession after reload."
+    },
+    {
+      "work_package_id": "WP-PI-RECONTACT",
+      "status": "PARTIAL_HOST_REACHABLE_ADMIN_CHANNEL_UNAVAILABLE",
+      "artifacts": [
+        "instances/OURSELFPIMAC-RECONTACT-20261130.json"
+      ],
+      "objective": "Recontact OURSELFPIMAC and distinguish host reachability from administrative access."
+    },
+    {
+      "work_package_id": "WP-VERIFIER-HARDENING",
+      "status": "IMPLEMENTED_TESTED_NOT_RUNTIME_BOUND",
+      "artifacts": [
+        "src/authority/decision-verifier.mjs",
+        "tests/authority/decision-verifier.test.mjs"
+      ],
+      "objective": "Harden the authority decision verifier against substitution, stale trust, scope expansion, and malformed canonical inputs."
+    },
+    {
+      "work_package_id": "WP-REPLAY-CUSTODY",
+      "status": "LOCAL_IMPLEMENTATION_TESTED_NOT_INDEPENDENT",
+      "artifacts": [
+        "src/authority/file-nonce-registry.mjs",
+        "tests/authority/file-nonce-registry.test.mjs"
+      ],
+      "objective": "Implement and audit host-local append-once nonce custody."
+    },
+    {
+      "work_package_id": "WP-THIRDEYE-RESEARCH-RUNTIME",
+      "status": "EXECUTED_LOCAL_INTAKE_INTEGRITY_PASS",
+      "artifacts": [
+        "src/researchself/research-intake-runner.mjs",
+        "tests/researchself/research-intake-runner.test.mjs",
+        "receipts/THIRDEYE-INTAKE-THIRDEYE-001-ccf252c1-47a4-4902-89a3-5426962e3dbf.json"
+      ],
+      "objective": "Execute source/claim integrity evaluation for the first THIRDEYE research campaign."
+    },
+    {
+      "work_package_id": "WP-GITHUB-PROVENANCE",
+      "status": "WORKFLOW_CANDIDATE_CREATED_NOT_PUSHED_OR_RUN",
+      "artifacts": [
+        "../.github/workflows/selftelligence-provenance-attestation.yml",
+        "integrations/github/GITHUB-OIDC-PROVENANCE-WITNESS-CONTRACT-v0.1.md"
+      ],
+      "objective": "Prepare an OIDC/Sigstore CI attestation path for repository artifacts."
+    },
+    {
+      "work_package_id": "WP-NEGATIVE-STATE-LEDGER",
+      "status": "COMPLETE_18_ITEMS_ACCOUNTED",
+      "artifacts": [
+        "instances/SELFTELLIGENCE-NEGATIVE-STATE-REMEDIATION-20261130.json"
+      ],
+      "objective": "Track all unresolved negative findings with status, cause, evidence, and next action."
+    }
+  ],
+  "evaluation": [
+    {
+      "criterion": "Authority verifier adversarial tests",
+      "result": "21/21 PASS"
+    },
+    {
+      "criterion": "Local nonce registry tests",
+      "result": "6/6 PASS"
+    },
+    {
+      "criterion": "JSON Schema Draft 2020-12 compilation",
+      "result": "6/6 PASS"
+    },
+    {
+      "criterion": "JSON Schema instance validation",
+      "result": "5/5 PASS"
+    },
+    {
+      "criterion": "Existing OURPROCESSORSELF authority gate",
+      "result": "4/4 PASS_FAIL_CLOSED"
+    },
+    {
+      "criterion": "Mac Secure Enclave endpoint key reload and signature test",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Pi LAN recontact",
+      "result": "ICMP PASS; MANAGEMENT CHANNEL UNAVAILABLE"
+    },
+    {
+      "criterion": "GitHub OIDC workflow",
+      "result": "CREATED; NOT YET EXECUTED"
+    },
+    {
+      "criterion": "Research intake runner tests",
+      "result": "7/7 PASS"
+    },
+    {
+      "criterion": "Python conformance tests",
+      "result": "15/15 PASS"
+    },
+    {
+      "criterion": "Node tests across authority, nonce, and research runners",
+      "result": "34/34 PASS"
+    },
+    {
+      "criterion": "THIRDEYE-001 source/claim reference integrity",
+      "result": "8 SOURCES; 6 CLAIMS; ALL EXTERNAL URLS PRESENT; ALL CLAIM REFERENCES RESOLVE; ALL CLAIMS HAVE EVIDENCE ASSESSMENTS"
+    }
+  ],
+  "external_dependencies_remaining": [
+    "Independent certifier/operator and distinct human custodian.",
+    "Independently controlled root signing custody or admitted external signing service.",
+    "Independent Mac and Pi identity/jurisdiction attestation.",
+    "Restored authorized Pi management channel.",
+    "Independent runtime witness and canonical replay custody.",
+    "Production binding of the verifier to the protected OURPROCESSORSELF actuation boundary."
+  ],
+  "preservation": {
+    "repository_head_before_commit": "d16f562cd621e80111474d8210d723788818161b",
+    "preexisting_worktree_changes": "PRESERVED",
+    "existing_OURPROCESSORSELF_source": "NOT_MODIFIED",
+    "production_authority_gate": "UNCHANGED_FAIL_CLOSED",
+    "production_root_key_generated": false,
+    "external_authority_decision_issued": false
+  },
+  "created_at": "2026-11-30T15:28:17Z"
+}

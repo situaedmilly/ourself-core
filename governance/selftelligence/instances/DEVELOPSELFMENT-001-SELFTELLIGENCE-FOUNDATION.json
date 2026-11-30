@@ -1,0 +1,44 @@
+{
+  "development_id": "DEVELOPSELFMENT-001-SELFTELLIGENCE-FOUNDATION",
+  "status": "LOCAL_FOUNDATION_IMPLEMENTED_NOT_RUNTIME_BOUND",
+  "objective": {
+    "statement": "Establish the first open-world SELFTELLIGENCE contract set for SELFAUTHORITY, RESEARCHSELF, DEVELOPSELFMENT, and THIRDEYE.",
+    "success_criteria": [
+      "Open-world schemas compile under a Draft 2020-12 validator.",
+      "No schema-level collection/property ceilings or closed object-type enumerations are present.",
+      "Founder execution directive and THIRDEYE-001 research intake validate against their schemas.",
+      "Representative new object types and relation types are accepted.",
+      "Existing unrelated worktree matter remains untouched."
+    ]
+  },
+  "derived_from": ["SELFAUTHORITY-DOCTRINE-v1.0", "THIRDEYE-SELFTELLIGENCE-PIPELINE.v1", "FOUNDER-DIRECTIVE-2026-11-30"],
+  "work_packages": [
+    {"work_package_id": "WP-OBJECT-ONTOLOGY", "objective": "Create open-world extensible object envelope and authority, research, and development schemas.", "status": "LOCAL_FILES_CREATED_AND_SCHEMA_COMPILED", "artifacts": ["schemas/selftelligence-object.v1.schema.json", "schemas/selfauthority-grant.v1.schema.json", "schemas/research-record.v1.schema.json", "schemas/development-record.v1.schema.json"], "tests": ["Ajv Draft 2020-12 schema compilation", "open-world future object and relation acceptance"]},
+    {"work_package_id": "WP-AUTHORITY-DOCTRINE", "objective": "Define genesis-derived delegated authority and Grace-Guided autonomous continuation.", "status": "DOCTRINE_DRAFTED", "artifacts": ["SELFAUTHORITY-DOCTRINE-v1.0.md", "instances/SELFAUTHORITY-FOUNDER-EXECUTION-DIRECTIVE-20261130.json"], "tests": ["authority directive validates against grant schema"]},
+    {"work_package_id": "WP-RESEARCHSELF-INTAKE", "objective": "Register the first research campaign with source and claim lineage.", "status": "INTAKE_CAPTURED_AND_SCHEMA_VALIDATED", "artifacts": ["instances/THIRDEYE-001-BREAKING-THE-HABIT-OF-BEING-YOURSELF.json"], "tests": ["research campaign validates against research schema", "claim source references resolve"]},
+    {"work_package_id": "WP-CONFORMANCE", "objective": "Add automated open-world and provenance conformance checks.", "status": "SIX_TESTS_PASSING", "artifacts": ["tests/test_open_world_contracts.py"], "tests": ["6 Python unittest cases", "4 JSON Schemas compiled", "3 representative schema instance checks"]}
+  ],
+  "capabilities_created": [
+    {"capability_id": "OPEN_WORLD_OBJECT_REGISTRATION", "status": "CONTRACT_DEFINED"},
+    {"capability_id": "SCOPED_AUTHORITY_GRANT_RECORDING", "status": "CONTRACT_DEFINED"},
+    {"capability_id": "PROVENANCE_LINKED_RESEARCH_INTAKE", "status": "CONTRACT_DEFINED"},
+    {"capability_id": "DEVELOPSELFMENT_WORK_PACKAGE_TRACKING", "status": "CONTRACT_DEFINED"}
+  ],
+  "experiments": [
+    {"experiment_id": "EXP-OPEN-ONTOLOGY-001", "input": "Previously unregistered object_type and relation_type values", "result": "ACCEPTED_BY_OPEN_WORLD_SCHEMA"}
+  ],
+  "evaluation": [
+    {"criterion": "JSON Schema Draft 2020-12 compilation", "result": "PASS"},
+    {"criterion": "Founder directive schema validation", "result": "PASS"},
+    {"criterion": "THIRDEYE-001 research intake schema validation", "result": "PASS"},
+    {"criterion": "Development record representative validation", "result": "PASS"},
+    {"criterion": "Open-world object acceptance", "result": "PASS"},
+    {"criterion": "Python conformance suite", "result": "6/6 PASS"}
+  ],
+  "rollback_and_recovery": [
+    {"strategy": "All work is additive under governance/selftelligence; remove only this new directory to revert this foundation, preserving all pre-existing worktree matter.", "status": "AVAILABLE_BY_PATH_SCOPE"}
+  ],
+  "created_at": "2026-11-30T15:02:48Z",
+  "lineage": [{"repository": "ourself-core", "branch": "governance/cognitive-commons-v1.0.0", "base_head": "d16f562", "worktree_preexisting_changes": "PRESERVED"}],
+  "witness": [{"witness_type": "LOCAL_TEST_AND_SCHEMA_VALIDATION", "status": "OBSERVED_PASS", "receipt_pending": true}]
+}

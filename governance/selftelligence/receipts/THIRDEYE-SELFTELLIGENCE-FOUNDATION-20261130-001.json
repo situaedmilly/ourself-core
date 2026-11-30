@@ -1,0 +1,83 @@
+{
+  "receipt_id": "THIRDEYE-SELFTELLIGENCE-FOUNDATION-20261130-001",
+  "created_at": "2026-11-30T15:11:06.829921+00:00",
+  "target": "OURSELF / governance/selftelligence",
+  "status": "LOCAL_FOUNDATION_AND_TESTABLE_AUTHORITY_AND_REPLAY_PROTOTYPES_CREATED_VERIFIED_NOT_CANONICALLY_ADMITTED",
+  "repository": {
+    "path": "/Users/millysituated/Projects/ourself-core",
+    "branch": "governance/cognitive-commons-v1.0.0",
+    "head_unchanged": "d16f562cd621e80111474d8210d723788818161b",
+    "ourprocessorself_submodule_head": "de5cbceac8351dedfa4659fd86697ea5a1e2e251",
+    "commit_created": false,
+    "push_performed": false
+  },
+  "scope": {
+    "mutation": "Additive new directory only: governance/selftelligence",
+    "preexisting_worktree_changes": "PRESERVED",
+    "no_existing_files_overwritten": true,
+    "submodule_source_mutated": false
+  },
+  "artifacts": {
+    "governance/selftelligence/README.md": "87f138a6ca6cc006543f4190193c1ad10fc98de377fe3ca7a006a7134f5ef80b",
+    "governance/selftelligence/SELFAUTHORITY-DOCTRINE-v1.0.md": "3aba3f9bfc7f36c916a03467edbca09794fc4f52bb0a85154e0481f7e1db2d8e",
+    "governance/selftelligence/SELFAUTHORITY-TRUSTED-ADAPTER-CONTRACT-v0.1.md": "3f44b2521c90dfeefd4deb1a7f8af30cbd46d62e9287220b73e6a4d1ce6cb080",
+    "governance/selftelligence/THIRDEYE-SELFTELLIGENCE-PIPELINE.v1.json": "ae4c71282fc175117ebb6ae296078e3b56138c50dda92e7a512db9e6e6a4f92b",
+    "governance/selftelligence/instances/DEVELOPSELFMENT-001-SELFTELLIGENCE-FOUNDATION.json": "de263b91930c93fbaeda4423d525ec5a085e43fe52327572bf39ae7ef76c3bc7",
+    "governance/selftelligence/instances/DEVELOPSELFMENT-002-TRUSTED-DECISION-VERIFIER-PROTOTYPE.json": "298c065263ac06fddfb806a8b9f2105444441dcda9e18cf7687238cecedafdec",
+    "governance/selftelligence/instances/DEVELOPSELFMENT-003-LOCAL-NONCE-CUSTODY-PROTOTYPE.json": "a19ae803e6e426f6eca662b5c25c4f2f99e107c51f9a6eb7e51ee689e68cccde",
+    "governance/selftelligence/instances/SELFAUTHORITY-FOUNDER-EXECUTION-DIRECTIVE-20261130.json": "89c2f9f2d5b2fc62967b18985c7583b8c1b1f506dae5a59746a89314ebd258aa",
+    "governance/selftelligence/instances/SELFAUTHORITY-TRUST-BINDING-PREFLIGHT-20261130.json": "a1c82945c5f9db6536c673e7b52183351729e41020651ee8de402096f33edd45",
+    "governance/selftelligence/instances/THIRDEYE-001-BREAKING-THE-HABIT-OF-BEING-YOURSELF.json": "356f950bed752cb15145554ef9235e08d23e1fc37a5db774849e5d1cae502934",
+    "governance/selftelligence/schemas/authority-decision.v1.schema.json": "521772c1bc713c764f25993050dc990dfde3a74f232544122d6787d69179abd4",
+    "governance/selftelligence/schemas/authority-proof-bundle.v1.schema.json": "a7c4eee1b47292269cc02b4530b27363696ede57f0d7b1fa479ebc127c8d78d1",
+    "governance/selftelligence/schemas/development-record.v1.schema.json": "57377a5428e3a903d59164da46302e4b5f35de82662bba72176d13284f6c95dc",
+    "governance/selftelligence/schemas/research-record.v1.schema.json": "e0761ab9a00461eb309981d15f9b5d7bc7bbd6ac45a592e0bcd4aefc226566a5",
+    "governance/selftelligence/schemas/selfauthority-grant.v1.schema.json": "7c697d3284ec62be6d8900209d0ee0903b3be4686a4776a73b6bc424accb0465",
+    "governance/selftelligence/schemas/selftelligence-object.v1.schema.json": "aba7faee2d718406729885a9db4572708e5936b740b76d6a48375440427cb951",
+    "governance/selftelligence/src/authority/decision-verifier.mjs": "e3efc87a91967aa6679c498cc614efa0f7fa107357e64eca7a3ae151ec05e944",
+    "governance/selftelligence/src/authority/file-nonce-registry.mjs": "60dffb3b8571d5053d01575d2698614a079950b0017fd6a73347234c5f29b98e",
+    "governance/selftelligence/tests/authority/decision-verifier.test.mjs": "ab98fdd4f270b6011c0693819ecbf2d5ba018fe14f95b5f52fbe287c0323fe86",
+    "governance/selftelligence/tests/authority/file-nonce-registry.test.mjs": "19dfe9f414012d2368dbdb0d92c1f15b6deeaa2073f17229b4ea0dedd3308256",
+    "governance/selftelligence/tests/test_open_world_contracts.py": "041cef7aeeb21b7b3e74bfc80429f283ceab5c466e70c7f4eac94c7acb69eedf"
+  },
+  "verification": {
+    "python_unittest": "10/10 PASS",
+    "authority_and_nonce_node_tests": "16/16 PASS",
+    "existing_ourprocessorself_authority_gate_tests": "4/4 PASS",
+    "json_schema_draft": "2020-12",
+    "schema_compilation": "6/6 PASS",
+    "schema_instance_validation": "5/5 PASS",
+    "open_world_object_model": "PASS",
+    "schema_ceiling_audit": "PASS; no maxItems, maxProperties, or closed enum in six schemas",
+    "cryptographic_cases": "root-signed trust bundle, issuer-signed decision, request and trust-bundle digests, grant revocation, identity binding, target scope, nonce replay, missing-root fail-closed",
+    "file_nonce_registry": "PASS; exclusive create, fsync, persistence across registry instances, invalid input rejection, symlink-root rejection",
+    "node_syntax_checks": "PASS",
+    "runtime_adapter_binding": "NOT_PERFORMED",
+    "canonical_admission": "NOT_PERFORMED"
+  },
+  "authority_preflight": {
+    "mcp_authority_organ": "UNRESOLVED",
+    "reason": "TRUSTED_AUTHORITY_ADAPTER_NOT_BOUND",
+    "independent_certifier": "NOT_ESTABLISHED",
+    "independent_operator_and_custodian": "NOT_IDENTIFIED",
+    "external_hsm_or_signing_provider": "NOT_DETECTED",
+    "root_key_and_certificates": "NOT_CREATED",
+    "signed_trust_bundle": "NOT_ISSUED",
+    "endpoint_identity_and_jurisdiction_attestations": "NOT_AVAILABLE",
+    "local_file_nonce_registry": "IMPLEMENTED_AND_TESTED_HOST_LOCAL_ONLY",
+    "canonical_or_independent_nonce_custody": "NOT_ADMITTED"
+  },
+  "limits": [
+    "The founder directive is recorded as a conversation-declared grant, not a cryptographically bound runtime authority token.",
+    "The decision verifier and file nonce registry are prototypes and are not wired into OURPROCESSORSELF or protected MCP operations.",
+    "Tests use ephemeral keys and temporary registries; no production root key was generated.",
+    "The prototype does not yet implement a full certificate-chain policy, independent endpoint attestation, or independent durable nonce custody.",
+    "ALCHEMY THIRDEYE remains governed by its existing cognitive-only profile and operation-level MCP admission gates.",
+    "No deployment, commit, push, publication, key generation, certificate issuance, or external side effect was performed."
+  ],
+  "next_admissible_transitions": [
+    "Continue hardening certificate-chain policy, policy-condition evaluation, nonce recovery, and independent witness protocols.",
+    "Prepare independent certifier and trust ceremony implementation without self-certifying a root.",
+    "Bind the verifier to OURPROCESSORSELF only after independent trust preimages and enforcement tests are satisfied."
+  ]
+}

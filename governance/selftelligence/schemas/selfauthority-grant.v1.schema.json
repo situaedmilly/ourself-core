@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ourself.invalid/schemas/selfauthority-grant.v1.schema.json",
+  "title": "OURSELF SELFAUTHORITY Grant and Delegation",
+  "description": "A scoped, attributable and revocable authority grant derived from an established constitutional source. A grant cannot create authority beyond its issuer's jurisdiction.",
+  "type": "object",
+  "required": [
+    "capabilities",
+    "conditions",
+    "constraints",
+    "evidence",
+    "grant_id",
+    "grantee",
+    "issued_at",
+    "issuer",
+    "jurisdiction",
+    "purpose",
+    "status"
+  ],
+  "properties": {
+    "grant_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "issuer": {
+      "type": "object",
+      "required": [
+        "identity",
+        "authority_basis"
+      ],
+      "properties": {
+        "identity": {},
+        "authority_basis": {},
+        "jurisdiction": {},
+        "grant_reference": {}
+      },
+      "additionalProperties": true
+    },
+    "grantee": {
+      "type": "object",
+      "required": [
+        "identity"
+      ],
+      "properties": {
+        "identity": {},
+        "instance": {},
+        "runtime": {},
+        "model_substrate": {}
+      },
+      "additionalProperties": true
+    },
+    "jurisdiction": {
+      "type": "array",
+      "items": {}
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "capability"
+        ],
+        "properties": {
+          "capability": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {},
+          "conditions": {
+            "type": "array",
+            "items": {}
+          },
+          "resource_budget": {},
+          "effect_class": {},
+          "reversibility": {}
+        },
+        "additionalProperties": true
+      }
+    },
+    "purpose": {
+      "type": "array",
+      "items": {}
+    },
+    "constraints": {
+      "type": "array",
+      "items": {}
+    },
+    "delegation": {
+      "type": "object",
+      "properties": {
+        "permitted": {
+          "type": "boolean"
+        },
+        "subdelegation_rules": {
+          "type": "array",
+          "items": {}
+        },
+        "inheritance": {},
+        "depth_policy": {}
+      },
+      "additionalProperties": true
+    },
+    "validity": {
+      "type": "object",
+      "properties": {
+        "not_before": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "renewal_policy": {},
+        "revocation_conditions": {
+          "type": "array",
+          "items": {}
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "not_before",
+        "expires_at"
+      ]
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "type": "string",
+      "minLength": 1
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "witness": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "revocation": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "extensions": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "field",
+          "operator"
+        ],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "operator": {
+            "type": "string"
+          },
+          "value": {}
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,104 @@
+{
+  "development_id": "DEVELOPSELFMENT-002-TRUSTED-DECISION-VERIFIER-PROTOTYPE",
+  "status": "TESTED_PROTOTYPE_NOT_RUNTIME_BOUND",
+  "objective": {
+    "statement": "Implement a testable cryptographic decision-envelope verifier that fails closed unless an independently pinned root, signed trust bundle, scoped grant, identity bindings, jurisdiction bindings, and atomic nonce registry validate.",
+    "success_criteria": [
+      "Canonical request digest prevents target or operation substitution.",
+      "Ed25519 root signature authenticates the trust bundle.",
+      "Ed25519 issuer signature authenticates the scoped decision.",
+      "Identity, instance, jurisdiction, grant, capability, target, validity, and revocation are checked.",
+      "Nonce replay is rejected through an injected atomic registry contract.",
+      "Verifier returns verified-scoped-decision-not-executed and is not wired to protected runtime operations."
+    ]
+  },
+  "derived_from": [
+    "SELFAUTHORITY-TRUSTED-ADAPTER-CONTRACT-v0.1",
+    "SELFAUTHORITY-TRUST-BINDING-PREFLIGHT-20261130"
+  ],
+  "work_packages": [
+    {
+      "work_package_id": "WP-CANONICAL-DIGEST",
+      "objective": "Canonicalize JSON and compute deterministic request digests.",
+      "status": "IMPLEMENTED_AND_TESTED"
+    },
+    {
+      "work_package_id": "WP-ROOT-AND-ISSUER-SIGNATURES",
+      "objective": "Verify root-signed trust bundle and issuer-signed decision envelope using Ed25519.",
+      "status": "IMPLEMENTED_AND_TESTED"
+    },
+    {
+      "work_package_id": "WP-SCOPE-AND-REVOCATION",
+      "objective": "Bind principal, instance, operation, target, jurisdiction, grant, validity, and revocation state.",
+      "status": "IMPLEMENTED_AND_TESTED"
+    },
+    {
+      "work_package_id": "WP-REPLAY-DEFENSE",
+      "objective": "Require an injected atomic durable nonce-consumption interface.",
+      "status": "INTERFACE_DEFINED_AND_REPLAY_TESTED_WITH_TEST_REGISTRY"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "src/authority/decision-verifier.mjs",
+      "role": "Testable verifier prototype"
+    },
+    {
+      "path": "tests/authority/decision-verifier.test.mjs",
+      "role": "Cryptographic and adversarial test suite"
+    },
+    {
+      "path": "schemas/authority-decision.v1.schema.json",
+      "role": "Signed decision envelope schema"
+    },
+    {
+      "path": "schemas/authority-proof-bundle.v1.schema.json",
+      "role": "Trust proof bundle schema"
+    }
+  ],
+  "evaluation": [
+    {
+      "criterion": "Node test suite",
+      "result": "21/21 PASS"
+    },
+    {
+      "criterion": "Trust bundle tamper detection",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Request/target substitution detection",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Grant revocation",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Nonce replay rejection",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Missing root fail-closed behavior",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Identity and target scope binding",
+      "result": "PASS"
+    }
+  ],
+  "limitations": [
+    "The test suite uses ephemeral keys generated inside the test process only; no production root key or certificate was generated.",
+    "The prototype trusts issuer key material inside a root-signed bundle; full certificate-chain policy and independent identity attestation remain future work.",
+    "The verifier is not wired into OURPROCESSORSELF or any protected MCP operation.",
+    "A verified scoped decision is not proof that an operation was executed or effective.",
+    "A local append-once nonce registry is available, but it is not independent witness custody or canonical OURDATASELFBASE storage."
+  ],
+  "created_at": "2026-11-30T15:03:32Z",
+  "witness": [
+    {
+      "witness_type": "NODE_CRYPTO_TESTS",
+      "result": "12/12 PASS",
+      "status": "OBSERVED_PASS"
+    }
+  ]
+}

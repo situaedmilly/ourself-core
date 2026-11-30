@@ -1,0 +1,410 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ourself.invalid/schemas/authority-proof-bundle.v1.schema.json",
+  "title": "OURSELF SELFAUTHORITY Trust Proof Bundle",
+  "description": "Open-ended trust material and evidence bundle for independent authority verification.",
+  "type": "object",
+  "required": [
+    "bundle_id",
+    "root_identity",
+    "root_verification_material",
+    "issuer_material",
+    "identity_bindings",
+    "jurisdiction_bindings",
+    "grants",
+    "revocation_state",
+    "custody",
+    "witness",
+    "issued_at",
+    "signature"
+  ],
+  "properties": {
+    "bundle_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "root_identity": {
+      "type": "object",
+      "required": [
+        "key_id",
+        "identity"
+      ],
+      "properties": {
+        "key_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "identity": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": true
+    },
+    "root_verification_material": {
+      "type": "object",
+      "required": [
+        "algorithm",
+        "public_key",
+        "fingerprint"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "Ed25519"
+        },
+        "public_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "additionalProperties": true
+    },
+    "issuer_material": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "key_id",
+          "identity",
+          "status",
+          "validity",
+          "public_key",
+          "public_key_fingerprint"
+        ],
+        "properties": {
+          "key_id": {
+            "type": "string"
+          },
+          "identity": {},
+          "status": {
+            "type": "string"
+          },
+          "validity": {
+            "type": "object",
+            "required": [
+              "not_before",
+              "expires_at"
+            ],
+            "properties": {
+              "not_before": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "expires_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "additionalProperties": true
+          },
+          "public_key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "public_key_fingerprint": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "identity_bindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "principal_identity",
+          "instance_identity",
+          "status",
+          "validity"
+        ],
+        "properties": {
+          "principal_identity": {},
+          "instance_identity": {},
+          "status": {
+            "type": "string"
+          },
+          "validity": {
+            "type": "object",
+            "required": [
+              "not_before",
+              "expires_at"
+            ],
+            "properties": {
+              "not_before": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "expires_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "jurisdiction_bindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "jurisdiction",
+          "status",
+          "validity"
+        ],
+        "properties": {
+          "jurisdiction": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "validity": {
+            "type": "object",
+            "required": [
+              "not_before",
+              "expires_at"
+            ],
+            "properties": {
+              "not_before": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "expires_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "grants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "grant_id",
+          "status",
+          "validity",
+          "grantee",
+          "issuer",
+          "jurisdiction",
+          "capabilities",
+          "conditions"
+        ],
+        "properties": {
+          "grant_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "validity": {
+            "type": "object",
+            "required": [
+              "not_before",
+              "expires_at"
+            ],
+            "properties": {
+              "not_before": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "expires_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "additionalProperties": true
+          },
+          "grantee": {
+            "type": "object",
+            "required": [
+              "identity"
+            ],
+            "properties": {
+              "identity": {}
+            },
+            "additionalProperties": true
+          },
+          "issuer": {
+            "type": "object",
+            "required": [
+              "identity"
+            ],
+            "properties": {
+              "identity": {}
+            },
+            "additionalProperties": true
+          },
+          "jurisdiction": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "capability",
+                "scope"
+              ],
+              "properties": {
+                "capability": {
+                  "type": "string"
+                },
+                "scope": {
+                  "type": "object",
+                  "required": [
+                    "target",
+                    "operation_id"
+                  ],
+                  "properties": {
+                    "target": {
+                      "type": "object"
+                    },
+                    "operation_id": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "field",
+                "operator"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "operator": {
+                  "type": "string"
+                },
+                "value": {}
+              },
+              "additionalProperties": true
+            }
+          },
+          "parent_grant_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "revocation_state": {
+      "type": "object",
+      "required": [
+        "revoked_grant_ids",
+        "revoked_key_ids",
+        "checked_at",
+        "valid_until"
+      ],
+      "properties": {
+        "revoked_grant_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "revoked_key_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "valid_until": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": true
+    },
+    "custody": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "witness": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "attestations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "certificate_chain": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "validity": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "not_before",
+        "expires_at"
+      ]
+    },
+    "signature": {
+      "type": "object",
+      "required": [
+        "algorithm",
+        "value"
+      ],
+      "properties": {
+        "algorithm": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "key_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "extensions": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,42 @@
+{
+  "observation_id": "OURSELFPIMAC-RECONTACT-20261130",
+  "status": "LAN_HOST_REACHABLE_MANAGEMENT_CHANNEL_UNAVAILABLE",
+  "observed_at": "2026-11-30T15:14:00Z",
+  "device": {
+    "hostname": "ourselfpimac.local",
+    "ipv4": "10.0.0.108",
+    "previously_registered_identity": "OURSELFPIMAC"
+  },
+  "observations": {
+    "icmp_ping": "PASS; 1 packet received",
+    "ssh_tcp_22": "TIMEOUT",
+    "known_service_ports": {
+      "22": "CLOSED_OR_FILTERED",
+      "80": "CLOSED_OR_FILTERED",
+      "443": "CLOSED_OR_FILTERED",
+      "3000": "CLOSED_OR_FILTERED",
+      "3001": "CLOSED_OR_FILTERED",
+      "8080": "CLOSED_OR_FILTERED",
+      "8787": "CLOSED_OR_FILTERED",
+      "11434": "CLOSED_OR_FILTERED",
+      "49320": "CLOSED_OR_FILTERED",
+      "49321": "CLOSED_OR_FILTERED",
+      "9090": "CLOSED_OR_FILTERED"
+    },
+    "tailscale_peer": "NOT_PRESENT_IN_CURRENT_TAILSCALE_STATUS",
+    "desktop_commander_device": "NOT_ONLINE_IN_CURRENT_DEVICE_REGISTRY"
+  },
+  "interpretation": {
+    "host_power_and_lan_stack": "OBSERVED_RESPONDING",
+    "remote_management": "NOT_AVAILABLE_FROM_OURSELFMAC",
+    "witness_runtime": "NOT_REOBSERVED",
+    "independent_certifier": "NOT_ESTABLISHED",
+    "jurisdiction": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  "next_recovery": [
+    "Re-establish the Pi Desktop Commander session or enable the authorized management channel.",
+    "Once access is restored, inspect current witness services, filesystem, key custody, and runtime state before changing anything.",
+    "Do not assume the prior C10 source-only successor is installed or running."
+  ],
+  "external_mutations": false
+}

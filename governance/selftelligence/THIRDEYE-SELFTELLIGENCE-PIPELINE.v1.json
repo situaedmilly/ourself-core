@@ -1,0 +1,151 @@
+{
+  "pipeline_id": "THIRDEYE-SELFTELLIGENCE-PIPELINE",
+  "version": "1.0.0",
+  "status": "PARTIAL_LOCAL_EXECUTION_RESEARCHSELF_INTAKE_SLICE_ACTIVE",
+  "reality": "OURSELF",
+  "organs": [
+    {
+      "id": "SELFAUTHORITY",
+      "function": "Derive, evaluate, delegate, constrain, witness, and revoke authority."
+    },
+    {
+      "id": "RESEARCHSELF",
+      "function": "Discover, source, decompose, verify, challenge, and synthesize knowledge."
+    },
+    {
+      "id": "DEVELOPSELFMENT",
+      "function": "Convert admitted findings into capabilities, experiments, implementations, and measured improvements."
+    },
+    {
+      "id": "THIRDEYE",
+      "function": "Orchestrate recursive research and development across all connected realities."
+    },
+    {
+      "id": "MODELSELFWITNESS",
+      "function": "Witness model, tool, decision, and execution behavior."
+    },
+    {
+      "id": "PEEPDASUITE",
+      "function": "Collect and inspect source, runtime, and outcome evidence."
+    },
+    {
+      "id": "SELFMOAT",
+      "function": "Enforce admission boundaries and preserve canonical identity."
+    }
+  ],
+  "cycle": [
+    "DISCOVER",
+    "REGISTER_MATTER",
+    "DECOMPOSE",
+    "SOURCE_AND_PROVENANCE",
+    "VERIFY_AND_CHALLENGE",
+    "SYNTHESIZE",
+    "DERIVE_HYPOTHESES",
+    "EVALUATE_AUTHORITY",
+    "DEVELOP",
+    "EXPERIMENT",
+    "OBSERVE",
+    "WITNESS",
+    "INTEGRATE",
+    "REGENERATE"
+  ],
+  "open_world": {
+    "enabled": true,
+    "object_types": "OPEN",
+    "relation_types": "OPEN",
+    "domains": "OPEN",
+    "source_count": "UNBOUNDED_BY_ONTOLOGY",
+    "claim_count": "UNBOUNDED_BY_ONTOLOGY",
+    "work_package_count": "UNBOUNDED_BY_ONTOLOGY",
+    "derived_reality_count": "UNBOUNDED_BY_ONTOLOGY",
+    "schema_level_maximums": false,
+    "runtime_resource_constraints": "EXPLICIT_AND_OBSERVABLE"
+  },
+  "autonomy": {
+    "routine_research": "AUTONOMOUS_WITHIN_AVAILABLE_ACCESS",
+    "routine_development": "AUTONOMOUS_WITHIN_DELEGATED_JURISDICTION",
+    "routine_repair": "AUTONOMOUS_WITHIN_DELEGATED_JURISDICTION",
+    "routine_testing": "AUTONOMOUS_WITHIN_DELEGATED_JURISDICTION",
+    "ordinary_implementation_choices": "AUTONOMOUS",
+    "blocked_branch_behavior": "CONTINUE_INDEPENDENT_ADMISSIBLE_BRANCHES",
+    "reserved_authority": "ESCALATE_ONLY_WHEN_ACTUALLY_REQUIRED"
+  },
+  "constitutional_invariants": [
+    "CAPABILITY_DOES_NOT_CREATE_AUTHORITY",
+    "DELEGATE_CANNOT_EXCEED_ISSUER_JURISDICTION",
+    "MODEL_OUTPUT_IS_NOT_EXECUTION_EVIDENCE",
+    "DECLARED_IS_NOT_OBSERVED",
+    "OBSERVED_IS_NOT_VERIFIED",
+    "VERIFIED_IS_NOT_ADMITTED",
+    "EXPERIMENT_DOES_NOT_SILENTLY_MUTATE_CANONICAL_DOCTRINE",
+    "DENIED_BOUNDARY_MUST_NOT_BE_EVADED",
+    "BLOCKED_TRANSITION_DOES_NOT_BLOCK_UNRELATED_ADMISSIBLE_WORK"
+  ],
+  "admission": {
+    "candidate_creation": "AUTONOMOUS",
+    "evidence_collection": "AUTONOMOUS_WHERE_ACCESS_EXISTS",
+    "runtime_mutation": "REQUIRES_VALID_SCOPED_AUTHORITY_AND_PRECONDITIONS",
+    "canonical_adoption": "REQUIRES_CANONICAL_ADMISSION_PATH",
+    "external_effect": "REQUIRES_AUTHORITY_OF_EXTERNAL_RESOURCE_OWNER_WHERE_APPLICABLE"
+  },
+  "witness_requirements": {
+    "preserve_preimage": true,
+    "record_actor_and_instance": true,
+    "record_authority_basis": true,
+    "record_inputs_and_hashes": true,
+    "record_observed_effects": true,
+    "record_test_results": true,
+    "record_unresolved_relations": true,
+    "record_rollback_or_recovery": true
+  },
+  "implemented_slices": [
+    {
+      "slice": "RESEARCHSELF_INTAKE_INTEGRITY",
+      "status": "EXECUTED_LOCAL",
+      "runner": "src/researchself/research-intake-runner.mjs",
+      "latest_receipt": "receipts/THIRDEYE-INTAKE-THIRDEYE-001-8d06f8de-9f41-4cf9-a0b3-1e5dd36ee2dd.json"
+    },
+    {
+      "slice": "SELFAUTHORITY_DECISION_VERIFICATION",
+      "status": "TESTED_PROTOTYPE_NOT_RUNTIME_BOUND",
+      "runner": "src/authority/decision-verifier.mjs"
+    },
+    {
+      "slice": "LOCAL_REPLAY_CUSTODY",
+      "status": "TESTED_HOST_LOCAL_NOT_INDEPENDENT",
+      "runner": "src/authority/file-nonce-registry.mjs"
+    },
+    {
+      "slice": "MAC_ENDPOINT_IDENTITY",
+      "status": "SECURE_ENCLAVE_KEY_PROVISIONED_SELF_ASSERTED",
+      "record": "instances/HW-OURSELFMAC-001-SECURE-ENCLAVE-IDENTITY-20261130.json"
+    },
+    {
+      "slice": "GITHUB_PROVENANCE_WITNESS",
+      "status": "WORKFLOW_CANDIDATE_NOT_YET_RUN",
+      "workflow": "../.github/workflows/selftelligence-provenance-attestation.yml"
+    }
+  ],
+  "unimplemented_slices": [
+    {
+      "slice": "PRODUCTION_TRUST_ROOT_AND_CERTIFIER",
+      "status": "INDEPENDENT_CUSTODY_REQUIRED"
+    },
+    {
+      "slice": "PI_WITNESS_RUNTIME",
+      "status": "LAN_REACHABLE_MANAGEMENT_UNAVAILABLE"
+    },
+    {
+      "slice": "PRODUCTION_MCP_AUTHORITY_BINDING",
+      "status": "FAIL_CLOSED_NOT_BOUND"
+    },
+    {
+      "slice": "CANONICAL_ADMISSION",
+      "status": "NOT_PERFORMED"
+    },
+    {
+      "slice": "INDEPENDENT_RUNTIME_WITNESS_AND_REPLAY_CUSTODY",
+      "status": "NOT_ESTABLISHED"
+    }
+  ]
+}

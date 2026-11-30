@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ourself.invalid/schemas/selftelligence-object.v1.schema.json",
+  "title": "OURSELF Open-World SELFTELLIGENCE Object",
+  "description": "An extensible object envelope. Object types, relations, attributes, provenance and evidence are intentionally open-ended.",
+  "type": "object",
+  "required": ["object_id", "object_type", "reality", "status", "created_at", "provenance"],
+  "properties": {
+    "object_id": {"type": "string", "minLength": 1},
+    "object_type": {"type": "string", "minLength": 1, "description": "Open identifier. No closed type enumeration."},
+    "reality": {"type": "string", "minLength": 1},
+    "status": {"type": "string", "minLength": 1},
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "version": {"type": ["string", "integer"]},
+    "identity": {"type": "object", "additionalProperties": true},
+    "attributes": {"type": "object", "additionalProperties": true},
+    "relations": {"type": "array", "items": {"type": "object", "required": ["relation_type", "target"], "properties": {"relation_type": {"type": "string", "minLength": 1}, "target": {}, "direction": {"type": "string"}, "qualifiers": {"type": "object", "additionalProperties": true}, "provenance": {"type": "array", "items": {}}, "evidence": {"type": "array", "items": {}}}, "additionalProperties": true}},
+    "provenance": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "evidence": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "lineage": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "uncertainty": {"type": "object", "additionalProperties": true},
+    "authority_context": {"type": "object", "additionalProperties": true},
+    "witness": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "extensions": {"type": "object", "additionalProperties": true}
+  },
+  "additionalProperties": true
+}

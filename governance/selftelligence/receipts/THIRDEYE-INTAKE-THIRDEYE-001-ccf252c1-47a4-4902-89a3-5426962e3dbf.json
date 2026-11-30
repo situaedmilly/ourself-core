@@ -1,0 +1,32 @@
+{
+  "receipt_id": "THIRDEYE-INTAKE-THIRDEYE-001-ccf252c1-47a4-4902-89a3-5426962e3dbf",
+  "observed_at": "2026-11-30T15:23:28.195Z",
+  "source_digest": "356f950bed752cb15145554ef9235e08d23e1fc37a5db774849e5d1cae502934",
+  "evaluation_digest": "3e1f4d3c244c36abbd367beb32ba4a60884ff297c403a6be1c5db5ff3ad66f4b",
+  "evaluation": {
+    "research_id": "THIRDEYE-001",
+    "title": "Breaking the Habit of Being Yourself: Identity, Conditioning, and Deliberate Change",
+    "status": "INTAKE_INTEGRITY_VALIDATED_NOT_FACTUALLY_ADMITTED",
+    "integrity": "PASS",
+    "counts": {
+      "sources": 7,
+      "claims": 5,
+      "syntheses": 3,
+      "safety_considerations": 5
+    },
+    "duplicate_source_ids": [],
+    "duplicate_claim_ids": [],
+    "unresolved_source_references": [],
+    "errors": [],
+    "boundaries": {
+      "source_locator_resolution": "NOT_PERFORMED",
+      "external_source_verification": "NOT_PERFORMED",
+      "claim_level_fact_check": "NOT_PERFORMED",
+      "scientific_admission": "NOT_PERFORMED",
+      "metaphysical_interpretations": "KEPT_SEPARATE_FROM_EMPIRICAL_CLAIMS",
+      "canonical_admission": "NOT_PERFORMED"
+    }
+  },
+  "authority": "LOCAL_INTEGRITY_EVALUATION_ONLY",
+  "execution": "NO_EXTERNAL_EFFECTS"
+}

@@ -1,0 +1,42 @@
+{
+  "endpoint_id": "HW-OURSELFMAC-001",
+  "status": "HARDWARE_KEY_CREATED_AND_SELF_TESTED",
+  "observed_at": "2026-11-30T15:14:00Z",
+  "device": {
+    "hostname": "OURSELFMAC.local",
+    "model": "Mac16,10",
+    "chip": "Apple M4",
+    "os": "macOS 27.0.1",
+    "overlay_ipv4": "100.65.238.53"
+  },
+  "key": {
+    "algorithm": "P-256 ECDSA",
+    "provider": "CryptoKit SecureEnclave",
+    "secure_enclave_available": true,
+    "private_key_persisted": true,
+    "private_key_exportable": false,
+    "storage": "macOS login Keychain; ThisDeviceOnly accessibility",
+    "service": "online.ourself.self.endpoint-identity",
+    "account": "HW-OURSELFMAC-001",
+    "public_key_raw_base64": "R4eggTHMlwxkmWZwxqqegh3fgD6GWW8JN6iw2cJZpVIcmYhrlaXI93T9ZAEmfsDGU+2ojbRL3DWSE5KN3eGLpw==",
+    "public_key_sha256": "fffae29d22e716e89b33e4ae8ae32e80d2f5a2273a92275b2c8928468b4908aa"
+  },
+  "proof_of_possession": {
+    "challenge_base64": "T1VSU0VMRi1TRUxGQVVUSE9SSVRZLUVORFBPSU5ULUlERU5USVRZLUNIQUxMRU5HRS12MaPeR8KSts6LDXS6h2TDCyKFVpsKQV7OJ0+WS+Lo+ZFY",
+    "signature_der_base64": "MEYCIQCy5qmDM/hMv9gCWdUFedbfc09c8XOvCHngItdIy+NtvgIhANO46+FHatSFev1McRUsBLtnrai3VfG3vAy7ztQSZ1b7",
+    "verified_by_generated_public_key": true,
+    "key_reload_test": "PASS; second process loaded the existing key and signed a fresh challenge"
+  },
+  "authority": {
+    "device_identity": "SELF_ASSERTED_HARDWARE_BACKED_KEY",
+    "independent_attestation": "NOT_ESTABLISHED",
+    "jurisdiction": "DECLARED_NOT_INDEPENDENTLY_VERIFIED",
+    "trust_root": "NOT_A_TRUST_ROOT",
+    "certifier": "NOT_A_CERTIFIER"
+  },
+  "limitations": [
+    "The Secure Enclave key proves local key possession and provides hardware-protected signing material; this macOS path does not itself provide an independent third-party device attestation.",
+    "The key is an endpoint identity key, not a root signing key or authority issuer.",
+    "The private key blob is held in the local Keychain and was not written into the repository."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ourself.invalid/schemas/research-record.v1.schema.json",
+  "title": "OURSELF RESEARCHSELF Research Record",
+  "description": "Open-ended research matter with traceable sources, claims, evidence, counterevidence, synthesis and uncertainty.",
+  "type": "object",
+  "required": ["research_id", "title", "research_scope", "sources", "claims", "created_at", "status"],
+  "properties": {
+    "research_id": {"type": "string", "minLength": 1},
+    "title": {"type": "string", "minLength": 1},
+    "research_scope": {"type": "object", "additionalProperties": true},
+    "domains": {"type": "array", "items": {}},
+    "questions": {"type": "array", "items": {}},
+    "sources": {"type": "array", "items": {"type": "object", "required": ["source_id", "source_type", "locator"], "properties": {"source_id": {"type": "string"}, "source_type": {"type": "string"}, "locator": {}, "publisher": {}, "author": {}, "published_at": {}, "retrieved_at": {}, "content_hash": {}, "rights": {}, "reliability_assessment": {}, "source_lineage": {"type": "array", "items": {}}}, "additionalProperties": true}},
+    "claims": {"type": "array", "items": {"type": "object", "required": ["claim_id", "claim", "claim_class", "source_refs"], "properties": {"claim_id": {"type": "string"}, "claim": {}, "claim_class": {"type": "string"}, "source_refs": {"type": "array", "items": {}}, "evidence_refs": {"type": "array", "items": {}}, "confidence": {}, "scope_conditions": {}, "counterclaims": {"type": "array", "items": {}}, "status": {}}, "additionalProperties": true}},
+    "evidence": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "methods": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "hypotheses": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "counterevidence": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "syntheses": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "metaphysical_interpretations": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "limitations": {"type": "array", "items": {}},
+    "safety_considerations": {"type": "array", "items": {}},
+    "created_at": {"type": "string", "format": "date-time"},
+    "status": {"type": "string"},
+    "lineage": {"type": "array", "items": {}},
+    "witness": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "extensions": {"type": "object", "additionalProperties": true}
+  },
+  "additionalProperties": true
+}

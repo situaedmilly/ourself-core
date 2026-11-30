@@ -1,0 +1,80 @@
+{
+  "development_id": "DEVELOPSELFMENT-003-LOCAL-NONCE-CUSTODY-PROTOTYPE",
+  "status": "LOCAL_DURABLE_PROTOTYPE_TESTED_NOT_CANONICAL_OR_INDEPENDENT",
+  "objective": {
+    "statement": "Provide an append-once local nonce registry implementation for replay protection, with exclusive file creation and fsync.",
+    "success_criteria": [
+      "A nonce can be consumed only once.",
+      "Consumption remains recorded across registry object reconstruction.",
+      "Concurrent duplicate creation is protected by exclusive file creation.",
+      "Malformed records and symlink registry roots fail closed.",
+      "The implementation is explicitly not represented as independent witness custody or canonical OURDATASELFBASE storage."
+    ]
+  },
+  "derived_from": [
+    "SELFAUTHORITY-TRUSTED-ADAPTER-CONTRACT-v0.1",
+    "DEVELOPSELFMENT-002-TRUSTED-DECISION-VERIFIER-PROTOTYPE"
+  ],
+  "artifacts": [
+    {
+      "path": "src/authority/file-nonce-registry.mjs",
+      "role": "Local append-once nonce registry prototype"
+    },
+    {
+      "path": "tests/authority/file-nonce-registry.test.mjs",
+      "role": "Nonce uniqueness, restart, validation, and symlink-root tests"
+    }
+  ],
+  "evaluation": [
+    {
+      "criterion": "Nonce consumed once",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Replay rejected across registry instances",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Distinct nonces independently consumable",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Malformed input rejected before write",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Absolute non-symlink registry root required",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Concurrent duplicate nonce has exactly one winner",
+      "result": "PASS"
+    },
+    {
+      "criterion": "Registry audit detects corruption without mutation",
+      "result": "PASS"
+    }
+  ],
+  "limitations": [
+    "This is local host custody only, not an independent trust domain or witness.",
+    "The registry is not bound to OURDATASELFBASE or a canonical append-only custody service.",
+    "Operational retention, backup, corruption recovery, and cross-host consistency are not yet admitted.",
+    "The production authority adapter remains unbound.",
+    "Local audit can identify malformed records but does not reconstruct lost data or establish independent backup custody."
+  ],
+  "created_at": "2026-11-30T15:09:13Z",
+  "witness": [
+    {
+      "witness_type": "NODE_TEST_RUN",
+      "result": "6/6 PASS",
+      "status": "OBSERVED_PASS"
+    }
+  ],
+  "work_packages": [
+    {
+      "work_package_id": "WP-ATOMIC-NONCE-CLAIM",
+      "objective": "Implement exclusive file creation and fsync for local one-time nonce consumption.",
+      "status": "IMPLEMENTED_AND_TESTED"
+    }
+  ]
+}
