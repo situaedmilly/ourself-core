@@ -6,7 +6,6 @@ on:
       - "governance/selftelligence/README.md"
       - "governance/selftelligence/*.md"
       - "governance/selftelligence/THIRDEYE-SELFTELLIGENCE-PIPELINE.v1.json"
-      - "governance/selftelligence/integrations/**"
       - "governance/selftelligence/schemas/**"
       - "governance/selftelligence/src/**"
       - "governance/selftelligence/tests/**"
