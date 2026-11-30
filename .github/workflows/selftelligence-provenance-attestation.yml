@@ -3,9 +3,15 @@ name: SELFTELLIGENCE Provenance Witness
 on:
   push:
     paths:
-      - "governance/selftelligence/**"
+      - "governance/selftelligence/README.md"
+      - "governance/selftelligence/*.md"
+      - "governance/selftelligence/THIRDEYE-SELFTELLIGENCE-PIPELINE.v1.json"
+      - "governance/selftelligence/instances/**"
+      - "governance/selftelligence/integrations/**"
+      - "governance/selftelligence/schemas/**"
+      - "governance/selftelligence/src/**"
+      - "governance/selftelligence/tests/**"
       - "tests/validate_selftelligence_schemas.py"
-      - "governance/selftelligence/tests/researchself/**"
       - ".github/workflows/selftelligence-provenance-attestation.yml"
   workflow_dispatch:
 

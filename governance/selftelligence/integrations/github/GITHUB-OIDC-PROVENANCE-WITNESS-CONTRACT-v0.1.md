@@ -22,7 +22,7 @@ Replace a dedicated GitHub App credential for the narrow task of independently a
 
 ## Workflow behavior
 
-1. Runs on a push affecting the SELFTELLIGENCE reality or by workflow dispatch.
+1. Runs on a push affecting source, schemas, research/authority instances, documentation, tests, or by workflow dispatch. Receipt-only changes are excluded to prevent recursive evidence-only runs.
 2. Runs Node verifier/replay tests.
 3. Runs Python conformance tests.
 4. Compiles Draft 2020-12 schemas and validates research/authority/development instances.
@@ -36,6 +36,6 @@ This is a service-independent witness of repository workflow identity and artifa
 
 It does not require a long-lived GitHub App private key or a manually stored GitHub token. GitHub issues the workflow identity and short-lived token at runtime.
 
-The workflow was committed and pushed to branch `thirdeye/selftelligence-remediation-20261130` at commit `03df1c2d833082fa758cc8342fc427d3bc8780eb`. GitHub created run `46450866446`, but its job did not start. The check-run annotation explicitly states: `The job was not started because your account is locked due to a billing issue.` The job has zero steps; no runner started, no OIDC token was issued, and no attestation was created.
+The workflow was committed and pushed to branch `thirdeye/selftelligence-remediation-20261130` at commit `03df1c2d833082fa758cc8342fc427d3bc8780eb`. GitHub created runs `46450866446` and `46451913426`, but neither job started. The check-run annotation explicitly states: `The job was not started because your account is locked due to a billing issue.` Both jobs have zero steps; no runner started, no OIDC token was issued, and no attestation was created. The second check-run annotation repeated the same billing-lock message.
 
-After an authorized billing administrator resolves the lock, rerun workflow `46450866446`. A successful attestation can satisfy the repository-artifact provenance/witness lane. It cannot satisfy the independent certifier, physical endpoint identity, jurisdiction, human custody, or runtime decision-signing lanes.
+After an authorized billing administrator resolves the lock, rerun the latest workflow after unlock (currently `46451913426`). A successful attestation can satisfy the repository-artifact provenance/witness lane. It cannot satisfy the independent certifier, physical endpoint identity, jurisdiction, human custody, or runtime decision-signing lanes.

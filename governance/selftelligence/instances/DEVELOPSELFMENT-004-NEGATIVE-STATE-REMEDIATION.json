@@ -89,8 +89,7 @@
         "src/authority/secure-enclave-endpoint-identity.swift",
         "src/authority/verify-artifact-signature.swift",
         "receipts/SELFTELLIGENCE-ARTIFACT-SELF-WITNESS-20261130.json",
-        "receipts/SELFTELLIGENCE-ARTIFACT-SELF-WITNESS-20261130.json",
-        "receipts/SELFTELLIGENCE-SOURCE-ARTIFACT-9fab69b.tar.gz"
+        "receipts/SELFTELLIGENCE-SOURCE-ARTIFACT-LATEST.tar.gz"
       ]
     }
   ],
