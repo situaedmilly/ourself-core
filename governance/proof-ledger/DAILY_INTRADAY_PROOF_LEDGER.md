@@ -722,3 +722,201 @@ Preserve this failed acquisition attempt as an evidence record. If a later appro
 
 No declaration without execution. No execution without evidence. No evidence without provenance.
 
+
+
+
+# 2026-12-03 · Delta-622
+
+**Stable ID:** SELF-DELTA-01M8Y2DDV2K4N7Q2P5R8T1W6XF  
+**Display ID:** Delta-622  
+**Operation:** METAPISELF-SELFPI-BOOT-READINESS-001  
+**Observed:** 2026-12-03 · active execution session  
+**Execution host:** OURSELFMAC.local · macOS 27.2.0 · Apple Silicon arm64
+
+## Session Delta
+
+The founder directed continuation until MetaSelfPi was ready to boot. The existing METAPISELF 0.3.1-morph-candidate application was inspected, qualified on the Mac execution seat, corrected for a systemd filesystem-sandbox omission affecting RECOVERYSELF checkpoint writes, and packaged as a reproducible Pi deployment release.
+
+The operation did NOT install or boot the Pi. The Pi was not available as a live network host during this session, and its microSD remained attached to the Mac. This Delta records application-package readiness and Mac-side execution evidence only.
+
+## New Distinctions
+
+### D-1744 · Application Bootability Is Not Hardware Bootability
+
+**Stable ID:** SELF-DIST-01M8Y2DDV2A4N7Q2P5R8T1W6XG
+
+A successful application process boot and local endpoint readback prove that the application can compose on the observed host. They do not prove target OS compatibility, target systemd activation, Pi firmware boot, hardware identity, or Pi runtime operation.
+
+**Tier:** Verified as a distinction from the successful Mac loopback boot and absent Pi observation.
+
+### D-1745 · Degraded Boot Is Not Cognitive Readiness
+
+**Stable ID:** SELF-DIST-01M8Y2DDV2B4N7Q2P5R8T1W6XH
+
+METAPISELF can start its API, identity, graph, lifecycle and event-ledger organs while reporting DEGRADED. Cognition remains fail-closed until the exact configured model name and full digest are observed. Application boot does not imply model readiness, OSOS admission, or actuation authority.
+
+**Tier:** Verified by live Mac health output and exact model identity comparison.
+
+### D-1746 · Recovery Writes Must Be Included in the Service Sandbox
+
+**Stable ID:** SELF-DIST-01M8Y2DDV2C4N7Q2P5R8T1W6XI
+
+RECOVERYSELF writes to /METAPISELF/recovery/checkpoints. The original metapiself.service unit only granted writable access to state and evidence, while ProtectSystem=strict would deny the recovery destination. The unit and degraded activation runbook now explicitly grant the checkpoint directory and create it with selfadmin ownership.
+
+**Tier:** Verified by source-path inspection and targeted deployment correction; Pi systemd enforcement remains unobserved.
+
+### D-1747 · Service Re-manifestation Is Not Historical Key or Data Continuity
+
+**Stable ID:** SELF-DIST-01M8Y2DDV2D4N7Q2P5R8T1W6XJ
+
+A replacement SELFSERVE service built with new private keys or empty object stores is a new service generation. Reusing historical service IDs without matching original signer keys, pinned public keys, contracts and memory-object bytes would falsely imply cryptographic and data continuity.
+
+**Tier:** Verified as a custody distinction from the recovered contracts and missing Pi-side server source, private receipt keys and object-store bytes on the Mac.
+
+## Artifacts Created or Changed
+
+1. METAPISELF/systemd/metapiself.service — ReadWritePaths now includes /METAPISELF/recovery/checkpoints.
+2. METAPISELF/systemd/metapiself.env.example — explicit target application instance/reality labels; model identity remains pinned to the canonical model name and digest; candidate admission test mode false.
+3. METAPISELF/deploy/activate-degraded.sh — explicit degraded boot path; generates an application API bearer token if absent; forces candidate admission test mode and executor test mode false; disables/stops the candidate executor; creates the recovery checkpoint directory and systemd write-path drop-in; enables and restarts metapiself.service; reads back health.
+4. METAPISELF/deploy/BOOT-ON-SELFPI.md — target prerequisites, install steps, degraded activation, canonical model promotion, health checks and rollback.
+5. METAPISELF/deploy/SELFSERVE-REBUILD-REGISTER.md — separate v0.1 and v0.2 service identity, ports, key bindings, object-store contracts, historical evidence and rebuild constraints.
+6. Mac prepatch backup: OURSELF/FORENSIC-ARCHIVES/METAPISELF-BOOT-PREP-20261203/systemd/metapiself.service.prepatch.
+7. Release directory: OURSELF/ARTIFACTS/METAPISELF-PI-BOOT-20261203.
+8. Release archive: METAPISELF-PI-BOOT-20261203.tar.gz.
+9. Release manifest: RELEASE-MANIFEST.json.
+
+### Release integrity
+
+- Application files: 94.
+- Total application-file bytes: 367,189.
+- Archive size: 116,676 bytes.
+- Archive SHA-256: c278f15b43a9e697487b0938b9f0091ecfb56c471af95230b58de8afb8f7e076.
+- Manifest SHA-256: 38eee4eb40311d9a76ec470203d92efecc11362ef12d0ee22748f198f1168535.
+- Archive member reconciliation: PASS.
+- Secret-pattern scan: zero findings.
+- Symlinks in source tree: zero.
+- Excluded: Git metadata and repository-only data; no private key material was added to the package.
+
+## Validation and Command Proofs
+
+### Verified on OURSELFMAC.local
+
+- Node.js v22.23.0; Python 3.15.2.
+- Ollama version 0.40.19.
+- Mac-local qwen3.5:4b fallback digest: d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04.
+- Every METAPISELF .mjs module passed node --check.
+- Every deploy/*.sh file passed sh -n.
+- All JSON files under contracts and evidence parsed with python3 -m json.tool.
+- git diff --check passed.
+- node --test tests/*.test.mjs: 64 passed, 0 failed.
+
+### Live Mac loopback boot
+
+METAPISELF runtime was started on 127.0.0.1:49400 with a temporary application root and the explicitly classified NONCANONICAL_FALLBACK model. Startup emitted METAPISELF_LISTENING, kernel METAkernelSELF, lifecycle DEGRADED and SELFGRAPH revision 35.
+
+Direct HTTP readbacks returned valid JSON for:
+- /health — HTTP 200, status DEGRADED, model NONCANONICAL_FALLBACK_OBSERVED with exact digest match, OSOS admission not configured, candidate admission test mode false, host identity binding UNVERIFIED and founder lineage UNBOUND.
+- /v1/kernel — content-addressed kernel manifest.
+- /v1/kernel/boot — verified lifecycle record, DEGRADED.
+- /v1/identity — identity digest verified; host binding remains UNVERIFIED.
+- /v1/graph — SELFGRAPH revision 35.
+- /v1/graph/dependency-order — deterministic dependency ordering.
+- /v1/data/ledger — verified DATASELF ledger.
+
+SIGTERM was sent to the test process. The persisted boot record reached STOPPED, and DATASELF contained INSTANCE_IDENTITY_CREATED, KERNEL_BOOTED and KERNEL_STOPPED. Temporary boot-check state was isolated under /tmp/METAPISELF-BOOTCHECK-20261203.
+
+### Source control
+
+Local METAPISELF commit: ac5257cb89b22aa5b3c2785ef68cad7af83959e9.  
+Local worktree: clean after commit.  
+Git remote: none configured; no GitHub push is claimed.
+
+### Cloud and connector observations
+
+- GitHub: canonical OURSELF proof ledger is being updated with this Delta.
+- Dropbox: namespace ns:14199590865//OURSELF was listed; its only direct child was SELFPI-PRESERVATION. No METAPISELF destination folder was present, and no release upload occurred.
+- TinyFish: no browser action was needed for this local source/package qualification pass.
+- No Claude Code invocation or Claude Code command transcript was observed.
+
+## Evidence Tiers
+
+### Verified
+
+- Mac host architecture and Node/Python versions from direct terminal output.
+- 64/64 METAPISELF test suite.
+- JavaScript, shell and JSON static validation.
+- Mac-local METAPISELF degraded boot and HTTP endpoint readbacks.
+- Verified identity, SELFGRAPH and DATASELF ledger readbacks.
+- Graceful shutdown with persisted STOPPED lifecycle and KERNEL_STOPPED event.
+- Local Git commit and clean worktree.
+- Release archive creation, manifest generation, archive member reconciliation, file count, file bytes and SHA-256.
+- The two SELFSERVE service identities and historical contracts as represented in the local evidence files.
+
+### Probable
+
+- The release should install on a matching Debian 13 ARM64 Pi if the target passes the included preflight and required systemd, Node, disk-space and account conditions.
+- The explicit degraded boot path should allow the MetaSelf API to start without the Pi-local model while leaving cognition unavailable and execution disabled. This must be proven on target systemd.
+
+### Unwitnessed
+
+- Pi SSH reachability, live host key, current IP, board variant, RAM, EEPROM, boot firmware and live operating-system state.
+- Pi-side Node version, systemd unit behavior, package installation and actual boot.
+- Presence and exact digest of the canonical model ourmodelselfgenesis:latest on the Pi.
+- Canonical OSOS gateway, root, trust bundle, signer chain, authenticated revocation, durable canonical nonce registry, independent custodian and independent reviewer.
+- Pi-originated SELFCOMM transport and Mac-off availability.
+- Original Pi-side SELFSERVE server source files, private Ed25519 receipt-signing keys, and v0.1/v0.2 object-store bytes on the Mac.
+- Deployment or re-manifestation of either SELFSERVE service.
+- Dropbox upload or remote content-hash verification of this MetaSelf release.
+- Any Claude Code command.
+
+### Symbolic
+
+- METAPISELF-PI-INSTANCE-001 and METAPISELF-PI-REALITY-001 are target application labels in the example configuration; they are not proof of a hardware identity binding.
+- A degraded first boot is the intended application boot state while external dependencies remain unbound.
+
+### Speculative
+
+- That a freshly re-manifested SELFSERVE generation can reproduce historical key identity or all previous memory-object contents without access to the original Pi private keys and object stores.
+
+## Refused / Withheld Mutations
+
+- No format, repartition, reimage, wipe, filesystem repair, or source-card write.
+- No Pi install, SSH attempt, boot activation, or claim of hardware boot.
+- No OSOS root key creation, canonical verifier substitution, or policy-root promotion.
+- No enabling of OURPROCESSORSELF candidate executor.
+- No reuse of the prior SELFSERVE IDs with new key material.
+- No destructive replacement of existing SELFSERVE object stores.
+- No upload to the unrelated SELFPI-PRESERVATION Dropbox folder.
+- No fabricated GitHub push or Claude Code command.
+
+## Rollback Paths
+
+- Source unit rollback copy: FORENSIC-ARCHIVES/METAPISELF-BOOT-PREP-20261203/systemd/metapiself.service.prepatch.
+- Source code rollback: revert local commit ac5257cb89b22aa5b3c2785ef68cad7af83959e9.
+- Target deployment rollback: the installer creates /var/backups/metapiself/<timestamp>/ and deploy/rollback.sh restores the prior package, service unit and environment.
+- Release rollback: remove or quarantine the separate release directory/archive; the source METAPISELF repository and current card are not overwritten.
+- No target rollback was executed because no Pi deployment occurred.
+
+## Next Executable Action
+
+1. Restore the physical microSD to the Pi and power the Pi, or establish another authorized route to the Pi. Reconcile live SSH host key SHA256:JRneJPb/DoqXUBQcHXd+lGjkr5uuDPh25J5uJ+X72Y0 before remote mutation.
+2. Run the Pi preflight and install the release. Start MetaSelf using activate-degraded.sh; then verify systemd state, health, boot lifecycle, identity, SELFGRAPH, DATASELF and recovery checkpoint write access.
+3. Inspect and verify the Pi-local canonical model name and full digest before declaring cognition READY.
+4. Re-manifest SELFSERVE v0.1 and v0.2 as separate services. Preserve old key identities and object data if continuity is required; otherwise issue new service generations, new key IDs and new manifests, and classify old memory continuity as retired.
+5. Complete OSOS trust and independent observer work before any production execution is enabled.
+6. Only after the two SELFSERVE services and memory/data disposition are resolved should the founder decide whether the original microSD can be wiped or retired.
+
+## Admission Decision
+
+**METAPISELF source tests:** VERIFIED · 64/64.  
+**Mac application boot and graceful stop:** VERIFIED · DEGRADED.  
+**Pi application release package:** VERIFIED · archive and manifest hashes recorded.  
+**Pi installation:** NOT RUN.  
+**Pi boot:** NOT WITNESSED.  
+**Canonical cognition on Pi:** NOT ESTABLISHED.  
+**Canonical OSOS authority:** NOT ESTABLISHED.  
+**SELFSERVE v0.1/v0.2 source, private keys and memory-data rebuild:** NOT COMPLETE.  
+**Full MetaSelfPi ecosystem readiness:** NOT ADMITTED.  
+**MicroSD wipe:** WITHHELD.
+
+No declaration without execution. No execution without evidence. No evidence without provenance.
