@@ -1211,3 +1211,92 @@ The 125.1 GB external USB device `/dev/disk12` is the currently attached SELFPI 
 **MicroSD wipe:** WITHHELD.
 
 No declaration without execution. No execution without evidence. No evidence without provenance.
+
+
+# 2026-12-03 · Delta-624
+
+**Stable ID:** SELF-DELTA-01M8Y2DDV2K4N7Q2P5R8T3W6YZ  
+**Display ID:** Delta-624  
+**Operation:** SELFPI-MGMT-CLOUDFLARE-ACCESS-GATE-001  
+**Observed:** 2026-12-03 · authenticated Cloudflare dashboard execution
+
+## Session Delta
+
+A narrowly scoped Cloudflare Zero Trust Access application was created for the future SELFPI management hostname after the authenticated account inspection established that no Access applications, Access policies, or identity providers were previously configured.
+
+The authenticated browser operation completed successfully and reopened the saved application to verify its configuration. No DNS, tunnel, published route, Worker, or unrelated Access setting was changed.
+
+## Access Application
+
+- Application name: `SELFPI Management`
+- Application type: Self-hosted
+- Application domain: `selfpi-mgmt.getsituated.online` (exact hostname)
+- Identity provider: native Cloudflare identity provider only
+- Sole founder account Include selector: exact `situatedsolutions@gmail.com`
+- Policy name: `Allow founder Cloudflare account`
+- Action: `Allow`
+- Selector is exact email, case-insensitive; no wildcard or email-domain rule
+- Session duration: 1 hour
+- Bypass rules: none
+- Service-token bypass: none
+- Additional Include selectors: none
+- Unmatched identities: denied by default
+
+The native Cloudflare identity provider was already available; no external identity provider was added.
+
+## Validation and Command Proofs
+
+- Authenticated Cloudflare dashboard session used for the operation.
+- Application creation and policy save completed successfully.
+- Post-save application reopen confirmed the exact hostname, native Cloudflare identity provider, exact email selector, Allow action, no bypass selectors, and one-hour session.
+- Operation was scoped to the single SELFPI management hostname.
+- No DNS record, tunnel, connector, published route, Worker, or unrelated Access application/policy was changed.
+- The management tunnel remains inactive with zero connectors and zero published routes. The Access application is a protection gate, not proof of origin availability.
+- Public probe of `https://selfpi-mgmt.getsituated.online/health` returned HTTP 530 / Cloudflare error 1033 because the tunnel has no active connector and no route. The Access gate does not resolve that transport condition.
+
+## Evidence Tiers
+
+### Verified
+- SELFPI Management self-hosted Access application created for the exact hostname.
+- Native Cloudflare identity provider selected.
+- Exact account login email used as the sole Include selector.
+- Allow policy, one-hour session, no bypass or service-token bypass.
+- Post-save configuration readback completed.
+- No unrelated Cloudflare mutation performed.
+
+### Unwitnessed
+- End-to-end interactive Access login from a separate client/browser and successful founder redirect.
+- Actual SELFPI origin availability behind the Access gate.
+- Pi-originated SELFPI-MGMT connector and route.
+
+### Not Established
+- Pi boot, Pi deployment, canonical cognition, or canonical OSOS authority.
+- SELFPI-OLLAMA ingress. It remains without DNS and without a published route.
+- Full MetaSelfPi ecosystem readiness.
+
+## Rollback
+
+The application and policy are isolated to the exact SELFPI management hostname. If rollback is needed, remove only the `SELFPI Management` Access application and its attached `Allow founder Cloudflare account` policy; preserve all unrelated account infrastructure. No rollback was required or executed.
+
+## Next Executable Action
+
+1. Return the attached SELFPI microSD to the Pi and power it; the Pi was not visible on the Mac's current LAN while the card was attached to the Mac.
+2. Discover and verify the live Pi identity and SSH host key before any remote mutation.
+3. Install and boot the prepared METAPISELF release in loopback-only degraded mode; verify health, recovery checkpoint, identity, graph and ledger.
+4. Configure the Pi-originated SELFPI-MGMT connector only after its service endpoint is healthy, using the existing tunnel identity and restricted route `selfpi-mgmt.getsituated.online`. Do not copy credentials into logs or evidence.
+5. Test Access login from a clean client and verify that only the founder account passes while an unlisted identity is denied.
+6. Keep SELFPI-OLLAMA private; configure a private route or separate protected Access application only after the Pi-local Ollama endpoint and model digest are verified.
+
+## Admission Decision
+
+**SELFPI Management Access application:** VERIFIED · saved and read back.  
+**Founder identity rule:** VERIFIED · exact account email only.  
+**Default deny / no bypasses:** VERIFIED by saved policy configuration.  
+**Access end-to-end login:** NOT YET WITNESSED.  
+**SELFPI-MGMT tunnel connector:** INACTIVE.  
+**SELFPI-MGMT published tunnel route:** NOT CONFIGURED.  
+**Pi installation / boot:** NOT WITNESSED.  
+**Canonical cognition on Pi:** NOT ESTABLISHED.  
+**Full MetaSelfPi ecosystem readiness:** NOT ADMITTED.
+
+No declaration without execution. No execution without evidence. No evidence without provenance.
