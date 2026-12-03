@@ -1853,3 +1853,25 @@ Mac-local continuation evidence:
 **Full SELFPI/SELFSERVE matter estate:** NOT ADMITTED.
 
 No declaration without execution. No execution without evidence. No evidence without provenance.
+
+
+---
+
+# 2026-12-03 · Delta-627 · Polling Test-Harness Clarification
+
+**Stable ID:** `SELF-DELTA-01M8Y2F6C4R9T3V7W1K5N8Q2PZ6`  
+**Operation:** `METASELFPI-R3.2-EXECUTOR-POLL-TEST-CORRECTION-004`  
+**Supersedes:** Delta-626 polling adjudication wording only; all other Delta-626 evidence remains in force.
+
+## Exact correction
+
+The local R3 worktree already contains a targeted correction in `tests/executor.integration.test.mjs`: the fixed 120 ms readiness delay was replaced with a bounded readiness poll (5-second ceiling) and a fresh single-use nonce per poll. This is an **ARM64 test-harness timing correction**, not a runtime executor source patch. The runtime executor implementation was not modified in this correction, and no production polling defect is asserted as proven.
+
+- Test file delta: 38 additions / 29 deletions.
+- Test diff SHA-256: `8f9c5031af48ffab5be76edbcb8392ce48bfec18db6155ae9dba8fca1f142f88`.
+- Pi stress evidence: 10/10 targeted passes, 0 failures; one name-filtered skip per run.
+- Full Pi suite: 83/83 PASS as recorded in Delta-625.
+
+Updated local continuation receipt SHA-256: `50d2ebb1a4a6f00c4127f9bd439a5058cb4eb2e3b8c59650db5fbb1f05424163`. Checksum manifest: `METAPISELF/evidence/selfpi-r3-continuation/SHA256SUMS`.
+
+**Final polling status:** TEST-HARNESS RACE CORRECTED AND STRESS-VERIFIED; RUNTIME EXECUTOR CODE UNCHANGED; CANDIDATE EXECUTOR STILL DISABLED.
