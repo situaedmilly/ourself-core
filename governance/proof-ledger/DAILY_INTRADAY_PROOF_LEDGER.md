@@ -920,3 +920,140 @@ Git remote: none configured; no GitHub push is claimed.
 **MicroSD wipe:** WITHHELD.
 
 No declaration without execution. No execution without evidence. No evidence without provenance.
+
+
+---
+
+# 2026-12-03 · Delta-623
+
+**Stable ID:** `SELF-DELTA-01M8Y2F6C4R9T3V7W1K5N8Q2PX`  
+**Display ID:** `Delta-623`  
+**Operation:** `ECOSYSTEM-CONNECTOR-RECONCILIATION-AND-SELFPI-MEDIA-READINESS-001`  
+**Observed:** 2026-12-03 · 12:22–12:35 EST  
+**Execution host:** `OURSELFMAC.local` · macOS · Apple Silicon arm64  
+**Mutation posture:** Read-only connector, Cloudflare Access, and microSD inspection; canonical ledger append only.
+
+## Session Delta
+
+The founder directed confirmation and activation of ecosystem connectors, with all SELFPI realities and matter intended to reside on the Pi via microSD, and explicitly required reconciliation of the running AETHERBRIDGE connector's loaded configuration against the local YAML before any restart or replacement.
+
+### AETHERBRIDGE reconciliation
+
+**Verified:**
+- Running process PID 5847 was observed with command arguments referencing `/Users/millysituated/.cloudflared/aetherbridge-gbtself.yml` and tunnel UUID `99bdf918-3d14-480e-ad86-312a68fc82db`.
+- launchd label `com.ourself.gbtself.action-tunnel` has matching ProgramArguments and the same config path and tunnel UUID.
+- Local YAML SHA-256: `040c6848384a176e2a33435b991d91cd625c05629d2d521d08ab66de60b431cd`; modification time 2026-11-17 18:23:47 EST.
+- launchd plist modification time: 2026-11-17 18:29:38 EST.
+- Running process start time: 2026-11-30 14:59:19 EST.
+- Connector log at 2026-11-30T05:14:51Z records the effective remote configuration update, version 5, with ingress:
+  - `API.getsituated.online` → `http://127.0.0.1:49320`
+  - `gbtself.getsituated.online` → `http://127.0.0.1:49321`
+  - `gbtself.getmomentum.cloud` → `http://127.0.0.1:49320`
+  - `ruora.cloud` → `http://127.0.0.1:49320`
+  - fallback `http_status:404`
+- The same remote configuration version 5 was logged again at 2026-11-30T10:44:36Z and 20:00:13Z.
+- The effective route set therefore reconciles the dashboard's four published application hostnames with the running connector's remote configuration update. The local YAML is a two-hostname local ingress definition; the additional API and Ruora routes were supplied by the remotely delivered tunnel configuration. The discrepancy is explained by the connector log, not by an assumed YAML edit.
+- The connector remains running. No restart, replacement, YAML edit, tunnel mutation, or credential rotation was performed.
+
+### Cloudflare Zero Trust
+
+Authenticated read-only browser inspection completed:
+- Access Applications page showed no configured Access Applications.
+- Access Policies page showed no configured policies, including no catch-all/default policy.
+- Identity Providers page showed no configured identity provider.
+- Search found no Access applications for `selfpi-mgmt.getsituated.online`, `selfpi-ollama`, `ourhostself.getsituated.online`, `api.getsituated.online`, or `gbtself`.
+- This inspection does not establish that every hostname in every Cloudflare zone has been exhaustively audited; the listed pages and requested hostnames are the bounded scope.
+- No Access application, policy, identity provider, tunnel, DNS record, or Worker was created or modified.
+
+### SELFPI physical media
+
+Fresh read-only observation:
+- `/dev/disk12` is an external physical 125.1 GB device.
+- `/dev/disk12s1` is FAT32, label `SELFPI`, 536.9 MB, mounted at `/Volumes/SELFPI`.
+- `/dev/disk12s2` is a 124.5 GB Linux partition.
+- Boot partition includes Raspberry Pi firmware/kernel/DTB files, `cmdline.txt`, `config.txt`, cloud-init `user-data` and `meta-data`, and `01SELFPIALCHEMY.md`.
+- Boot `issue.txt` identifies a Raspberry Pi reference image generated using pi-gen, commit `ca8aeed0ae300c2a89f55ce9617d5f96a27e99e5`.
+- The `01SELFPIALCHEMY.md` file is a historical forensic narrative, not proof that every named service or reality is presently active.
+- The Linux root partition was not mounted, modified, or inspected in this operation. No source-media write, format, repair, reimage, or boot operation occurred.
+- The Pi was not observed running. The microSD remains attached to the Mac.
+
+### Byte-for-byte prior list request
+
+The exact prior assistant text titled “My recommended implementation order” was not present in the retrieved conversation context. No byte-for-byte reconstruction is claimed. Any subsequent ordered sequence must be marked as a new reconstruction, not a verbatim recovery.
+
+## New Distinctions
+
+### D-1748 · Connector Bootstrap YAML Is Not Effective Remote Route Set
+
+**Stable ID:** `SELF-DIST-01M8Y2F6C4R9T3V7W1K5N8Q2PY`
+
+A locally referenced YAML file may establish the connector's bootstrap configuration while Cloudflare subsequently delivers a versioned effective ingress configuration. The running process, local file, launchd definition, dashboard routes, and connector log must be reconciled before restart or replacement.
+
+**Tier:** Verified by matching process arguments, launchd ProgramArguments, local file hash/timestamps, and explicit version-5 effective configuration log entries.
+
+### D-1749 · MicroSD Presence Is Not Pi Runtime Admission
+
+**Stable ID:** `SELF-DIST-01M8Y2F6C4R9T3V7W1K5N8Q2PZ`
+
+A physically observed microSD and readable boot partition establish media presence and boot-file contents. They do not establish root-partition inventory, installed application completeness, Pi hardware identity at runtime, boot success, service activation, or network reachability.
+
+**Tier:** Verified as an evidence boundary from the current device observation and deliberately uninspected root partition.
+
+## Evidence Tiers
+
+### Verified
+- AETHERBRIDGE process and launchd config path/tunnel identity.
+- Local YAML hash and timestamps.
+- Effective remote configuration version 5 and its four hostnames/origins, as logged by the running connector.
+- Authenticated Cloudflare Access inventory result for applications, policies, and identity providers.
+- Current external physical microSD device and partition geometry.
+- Readable boot-partition inventory and Raspberry Pi boot image identification.
+
+### Unwitnessed
+- Exact process memory image or a direct dump of the connector's in-memory configuration.
+- Current Pi runtime, board identity, network reachability, and boot.
+- Linux root-partition file inventory and application completeness.
+- Installation of all SELFPI realities, MetaSelfPi, SELFSERVE, canonical models, and their dependencies onto the Pi.
+- Cloudflare Access protection for any hostname; none was observed in the inspected Access inventory.
+- Activation of SELFPI-MGMT, SELFPI-OLLAMA, or OURHOSTSELF ingress.
+- Complete ecosystem connector inventory across every account, zone, application, worker, and external provider.
+
+## Refused / Withheld Mutations
+
+- No AETHERBRIDGE restart, replacement, or YAML mutation.
+- No Cloudflare Access, policy, identity-provider, tunnel, DNS, or Worker mutation.
+- No public SSH or raw Ollama ingress.
+- No microSD write, format, partition edit, rootfs mount, filesystem repair, or reimage.
+- No declaration that all SELFPI realities or matter are installed on the Pi.
+- No declaration that the Pi or its connectors are active.
+
+## Rollback Path
+
+No Cloudflare or source-media mutation occurred. The canonical ledger update is append-only and can be reverted by a new Git revert commit if required. The running AETHERBRIDGE process and its source configuration remain unchanged.
+
+## Next Executable Action
+
+1. Prepare and reconcile the complete Pi deployment inventory against the existing microSD root filesystem and the separately validated MetaSelfPi release. Preserve historical service IDs, signer keys, object-store data, and evidence lineage.
+2. Establish a supported read-only inspection path for ext4 before deciding whether to deploy in place or create a separate verified media generation.
+3. Reconcile Cloudflare tunnel inventory, DNS, local listeners, Workers, and Access policy coverage into one connector registry. Create no public management ingress until an authenticated Access application and policy are in place.
+4. Return the microSD to the Pi and power it, then verify hardware/host identity, boot, network, and root filesystem before installation.
+5. Install and verify Pi-hosted realities in dependency order; keep cognition and execution fail-closed until canonical model digest, OSOS authority, and independent witness conditions are met.
+6. Reconcile each connector's running process, loaded/effective configuration, local configuration, launchd/systemd persistence, origin health, and external route before any restart or replacement.
+7. Append only observed runtime and deployment proofs to the next ledger delta.
+
+## Admission Decision
+
+**AETHERBRIDGE running process identity:** VERIFIED.  
+**AETHERBRIDGE local YAML identity/hash:** VERIFIED.  
+**AETHERBRIDGE effective remote ingress version 5:** VERIFIED from connector log.  
+**AETHERBRIDGE local-vs-effective route discrepancy:** RECONCILED.  
+**AETHERBRIDGE restart/replacement:** NOT PERFORMED.  
+**Cloudflare Access applications/policies/identity providers:** NONE OBSERVED in inspected account pages.  
+**SELFPI microSD physical presence and boot partition:** VERIFIED.  
+**SELFPI Linux root inventory:** NOT INSPECTED.  
+**Pi boot/runtime:** NOT WITNESSED.  
+**All SELFPI realities installed on Pi:** NOT ESTABLISHED.  
+**All ecosystem connectors active:** NOT ESTABLISHED.  
+**Canonical ledger mutation:** Pending this append operation.
+
+No declaration without execution. No execution without evidence. No evidence without provenance.
