@@ -1875,3 +1875,183 @@ The local R3 worktree already contains a targeted correction in `tests/executor.
 Updated local continuation receipt SHA-256: `50d2ebb1a4a6f00c4127f9bd439a5058cb4eb2e3b8c59650db5fbb1f05424163`. Checksum manifest: `METAPISELF/evidence/selfpi-r3-continuation/SHA256SUMS`.
 
 **Final polling status:** TEST-HARNESS RACE CORRECTED AND STRESS-VERIFIED; RUNTIME EXECUTOR CODE UNCHANGED; CANDIDATE EXECUTOR STILL DISABLED.
+
+
+# 2026-12-03 · Delta-628 · GPTSELF-to-OURSELF Local Bridge Boot
+
+**Stable ID:** `SELF-DELTA-01M8Y2G7B4C9N2P5R8T1W6X3QZ`  
+**Operation:** `GPTSELF-OURSELF-LOCAL-BRIDGE-BOOT-001`  
+**Predecessor:** Delta-627 · polling test-harness clarification  
+**Observed:** 2026-12-03 · Mac runtime deployment and public Cloudflare ingress verification  
+**Execution host:** `OURSELFMAC.local`
+
+## Session Delta
+
+Implemented and booted the three-operation GPTSELF-to-OURSELF Local Bridge on the existing authenticated GBTSELF Action Bridge. The existing AETHERBRIDGE tunnel and Cloudflare DNS configuration were preserved. The existing LaunchAgent was backed up at the file level, updated in place, restarted, and independently recontacted.
+
+The three screenshot operations are now backed by working HTTP endpoints:
+
+1. Inspect — bounded, fixed-target, read-only local runtime observation.
+2. Check — current GPTSELF preflight evidence recontact; no dispatch.
+3. Research — pinned local Apple Docs MCP search tool.
+
+The new public OpenAPI schema is served from the same authenticated GBTSELF origin. This provides a stable schema URL for the ChatGPT GPT editor.
+
+## New Distinctions
+
+### D-1754 · GPT Surface Availability Is Not Saved-GPT Invocation Proof
+
+**Stable ID:** `SELF-DIST-01M8Y2G7B4D9N2P5R8T1W6X3QA`
+
+A live authenticated HTTP action endpoint and an importable OpenAPI schema establish backend readiness, not that a specific saved ChatGPT GPT has imported the schema, saved the bearer credential, or successfully invoked it. GPT-to-origin pairing remains unwitnessed until an actual GPT transcript request ID is correlated with the local append-only origin receipt.
+
+**Tier:** Verified distinction; saved GPT action configuration remains unwitnessed.
+
+### D-1755 · Local Apple Docs MCP Transport Is Available; Search Results Remain Source-Determined
+
+**Stable ID:** `SELF-DIST-01M8Y2G7B4E9N2P5R8T1W6X3QB`
+
+The local `@kimsungwhee/apple-docs-mcp@1.0.26` server starts, advertises its tools, accepts a `search_apple_docs` call, and returns a valid MCP result through the GPTSELF HTTP bridge. The tested common API queries returned zero results from the MCP search tool. The bridge reports that result without manufacturing documentation or claiming a successful content retrieval.
+
+**Tier:** Verified transport; search coverage for the tested terms returned zero results.
+
+## Implemented Surface
+
+Source root: `OURSELF/.worktrees/morph-thirdeye-six-primitives/runtime/gbtself-action-bridge`  
+Deployed copy: `/Users/millysituated/RUORA-worktrees/gbtself-action-bridge-001`
+
+### 1. Inspect
+
+- `GET /v1/inspect`
+- Probes only fixed loopback endpoints: PipePortal `127.0.0.1:49320/healthz`, GBTSELF `127.0.0.1:49321/health`, ÆTHERNET Agent Bridge `127.0.0.1:3002/health`, Third Eye `127.0.0.1:49322/health`, and MetaSelfPi `127.0.0.1:49400/health`.
+- Does not accept caller-supplied URL, host, port, path, command, or file.
+- Observed four reachable services; MetaSelfPi was unreachable on the Mac.
+- Returns an append-only origin receipt.
+
+### 2. Check
+
+- `POST /v1/check`
+- Exact request body: `{"mode":"preflight"}`
+- Reuses `observePreflightDependencies` and the existing third-eye Reverself gate evaluation.
+- Observed result: `BLOCKED_BY_MISSING_RUNTIME_PREIMAGE`.
+- `dispatch=false`; `externalEffect=false`.
+- Returns an append-only origin receipt.
+
+### 3. Research
+
+- `POST /v1/research`
+- Accepts only `query` and optional `type` (`documentation`, `sample`, `all`).
+- Uses only the pinned local MCP tool `search_apple_docs`; no arbitrary MCP tool or command selection is exposed.
+- Query is length-limited and hashed in the audit receipt rather than stored in plaintext.
+- Returns the MCP's result text and an append-only origin receipt.
+- Tested query `UIViewController` returned zero results from the upstream MCP search parser; this is recorded as zero results, not success-by-assertion.
+
+## Public Schema and Authentication
+
+- Canonical public origin: `https://gbtself.getsituated.online`
+- OpenAPI URL: `https://gbtself.getsituated.online/openapi.local-bridge.yaml`
+- Schema operations:
+  - `inspectOurselfRuntime`
+  - `checkGptselfBridgePreflight`
+  - `researchAppleDeveloperDocumentation`
+- Existing GBTSELF Bearer authentication is required for all three operations.
+- `GET /health` and the credential-free OpenAPI schema are public.
+- The API key is not included in the schema, source, response body, or evidence.
+- `ChatGPT-User/1.0`, `OpenAI-GPTBot/1.0`, `GPTBot`, and browser-like user agents all passed the public health check. An authenticated `ChatGPT-User/1.0` inspection request returned HTTP 200 with a persisted receipt.
+
+## Validation and Command Proofs
+
+- Node tests: **20 passed, 0 failed**.
+- JavaScript syntax checks: PASS.
+- OpenAPI YAML parse: PASS.
+- Local integration:
+  - `GET /health`: HTTP 200.
+  - `GET /openapi.local-bridge.yaml`: HTTP 200.
+  - Authenticated `GET /v1/inspect`: HTTP 200, five observations, four reachable, one unavailable.
+  - Authenticated `POST /v1/check`: HTTP 200, blocked by missing runtime preimage, no dispatch.
+  - Authenticated `POST /v1/research`: HTTP 200, source `LOCAL_APPLE_DOCS_MCP`.
+  - Missing bearer credential: HTTP 401.
+  - Out-of-contract research fields: HTTP 400.
+- Public Cloudflare integration through existing AETHERBRIDGE:
+  - Health, schema, inspect, check and research: HTTP 200.
+  - Authenticated ChatGPT-style user-agent inspect: HTTP 200.
+- LaunchAgent `com.ourself.gbtself.action-bridge` restarted and active at `127.0.0.1:49321`, PID observed as `65012`.
+- Existing tunnel route remains `gbtself.getsituated.online` → `127.0.0.1:49321`.
+- No Cloudflare tunnel, DNS, WAF, or PipePortal admission mutation was performed.
+
+## Source Commit and Backup
+
+Repository: `situaedmilly/ourself-agent-bridge-kernel`  
+Branch: `morph/persist-thirdeye-launchd-20261202`  
+Commit: `43b5a21f486e26ca0d99d09c52a79ec4946c0271`  
+Commit was pushed successfully to the existing branch.
+
+Seven source, schema, test, documentation and evidence files were committed. The deployed files were copied from the tested worktree after a per-file backup was created at:
+
+`OURSELF/FORENSIC-ARCHIVES/GPTSELF-LOCAL-BRIDGE-20261203/`
+
+The previous deployment files are retained there for rollback.
+
+## Evidence Tiers
+
+### Verified
+
+- Existing GBTSELF Action Bridge process now serves the three new routes.
+- Public OpenAPI schema is available through AETHERBRIDGE.
+- Bearer authentication, fixed probe targets, request contracts and no-dispatch boundaries.
+- Apple Docs MCP stdio connection, tool discovery, tool call and result return.
+- 20/20 tests and local/public integration probes.
+- Existing LaunchAgent restarted and remains active.
+- Source commit pushed to the existing GitHub branch.
+- Deployed pre-change files preserved in the forensic backup directory.
+
+### Unwitnessed
+
+- The ChatGPT profile sign-in/save step is pending.
+- The saved `SELFΤELLIGENCE Local Bridge` GPT has not yet been opened in the authenticated browser context.
+- Import/save of `openapi.local-bridge.yaml` into the saved GPT is not witnessed.
+- The existing GPT Action credential has not been re-entered or reverified for this schema.
+- No actual GPT transcript invocation has yet been correlated to an origin receipt.
+
+### Known Blockers
+
+- MetaSelfPi port `49400` is unreachable on the Mac host; Inspect reports this accurately.
+- GPTSELF preflight remains `BLOCKED_BY_MISSING_RUNTIME_PREIMAGE`; no execution authority or execution agent is promoted.
+- Apple Docs MCP search returned zero results for the tested common API term.
+- GPT-to-origin invocation proof requires the saved GPT action schema and authentication configuration to be updated and tested.
+
+## Refused / Withheld Mutations
+
+- No arbitrary shell or host command operation added.
+- No filesystem mutation endpoint exposed.
+- No dispatch, processor actuation, or external effect enabled.
+- No PipePortal admission bypass.
+- No Cloudflare DNS, tunnel, WAF, or Access policy change.
+- No secret copied into source, schema, logs, or receipts.
+- No claim that the saved GPT is connected until its transcript request ID is correlated with the origin receipt.
+
+## Next Executable Action
+
+1. Complete the ChatGPT sign-in/save card already presented in this conversation.
+2. Open the saved `SELFΤELLIGENCE Local Bridge` GPT editor and import `https://gbtself.getsituated.online/openapi.local-bridge.yaml` (or the local schema file).
+3. Set its Action authentication to API Key → Bearer using the existing GBTSELF ingress credential in the credential field only.
+4. Save the GPT and run Inspect, Check and Research from Preview.
+5. Correlate each returned `originReceipt.requestId` with `evidence/action-invocations.jsonl`; only then admit the GPT surface as end-to-end paired.
+6. Resolve the actual preflight runtime preimage before considering any execution-capable operation.
+
+## Admission Decision
+
+**Local GPTSELF-to-OURSELF backend:** VERIFIED · booted on Mac.  
+**Inspect / Check / Research endpoints:** VERIFIED · local and public.  
+**OpenAPI schema:** VERIFIED · publicly served and YAML-parsed.  
+**Bearer authentication:** VERIFIED.  
+**No-dispatch boundary:** VERIFIED.  
+**Apple Docs MCP transport:** VERIFIED · tested query returned zero results.  
+**Existing AETHERBRIDGE tunnel:** VERIFIED · unchanged.  
+**Saved ChatGPT GPT schema import:** NOT YET WITNESSED.  
+**Saved GPT credential binding:** NOT YET WITNESSED.  
+**GPT transcript-to-origin receipt correlation:** NOT YET WITNESSED.  
+**Execution authority / host command dispatch:** NOT ESTABLISHED / NOT EXPOSED.  
+**Full GPTSELF-to-OURSELF end-to-end control pairing:** NOT YET ADMITTED.
+
+No declaration without execution. No execution without evidence. No evidence without provenance.
