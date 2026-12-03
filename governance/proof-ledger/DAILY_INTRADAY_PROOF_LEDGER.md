@@ -1443,3 +1443,232 @@ The file has not been transferred to the Pi or included in the release artifact.
 **Full MetaSelfPi ecosystem readiness:** NOT ADMITTED.
 
 No declaration without execution. No execution without evidence. No evidence without provenance.
+
+
+---
+
+# 2026-12-03 · Delta-624
+
+**Stable ID:** `SELF-DELTA-01M8Y2F6C4R9T3V7W1K5N8Q2PXA`  
+**Operation:** `METASELFPI-R3-PHYSICAL-BOOT-AND-DEGRADED-ACTIVATION-001`  
+**Observed:** 2026-12-03 · 13:53–14:02 EST  
+**Execution host:** `OURSELFMAC.local` → Raspberry Pi 5 `ourselfpimac`  
+**Mutation posture:** R3 image booted; firstboot installer repaired; MetaSelfPi installed and degraded service activated. Candidate executor, OSOS admission, and public ingress remain disabled/unbound.
+
+## Founder Direction
+
+Founder confirmed the R3 image was written to the microSD and returned to the Raspberry Pi. Objective: boot fresh THIRDEYE execution CBR, establish the Pi as the physical SELFPI substrate, and continue runtime verification.
+
+## R3 Artifact Identity
+
+Direct Mac filesystem verification:
+- Image: `/Users/millysituated/OURSELF/ARTIFACTS/METAPISELF-SELFPI-IMAGE-20261203-R3/2026-12-03-raspios-trixie-arm64-lite-METAPISELF-R3.img`
+- Image SHA-256: `797c8574461423fd11f450db602397073f3e8660f64a39e38062b767f50928ef`
+- Release archive: `METAPISELF-PI-BOOT-20261203-R3.tar.gz`
+- Archive SHA-256: `7a379c79ebdc86c034df08fb4772035459931b7b6bb9095e6cc8283912a4f957`
+- Image receipt: `SELFPI-R3-IMAGE-RECEIPT.json`
+- Build receipt reports 83 passed, 0 failed, 0 skipped in the release tree. This is build-host evidence, not Pi-side test evidence.
+- Image is a 2.9 GB raw image with MBR partition table and 536.9 MB boot partition plus Linux root partition.
+
+## Physical Boot and Host Identity
+
+**Verified by authenticated live SSH observation:**
+- `ourselfpimac.local` resolved to `10.0.0.108`; Mac itself remained `OURSELFMAC.local` at `10.0.0.230`.
+- Pi endpoint answered ping and TCP/22.
+- New SSH ED25519 host fingerprint: `SHA256:iqcGyN+oMTCFZgiak09hBHRLPJhAYwqrv7dpGVBdLhk`.
+- First-contact host key was accepted into a temporary per-command known_hosts file, not the Mac's persistent known_hosts.
+- SSH authentication succeeded as `selfadmin` using `~/.ssh/ourself_ollama_rawmac_pimac`.
+- The public-key fingerprint in R3 boot-partition `user-data` exactly matches local key `ourself_ollama_rawmac_pimac.pub`: `SHA256:Yzw2XRzycPv/8PpqTkr8Tbdr1USRo/0nVlnNu/gCYrg`.
+- Remote `hostnamectl`/hostname: `ourselfpimac`.
+- `/etc/os-release`: Debian GNU/Linux 13 (trixie), version 13.8.
+- Kernel: `6.18.65+rpt-rpi-2712`, ARM64.
+- `/proc/device-tree/model`: Raspberry Pi 5 Model B Rev 1.1.
+- Boot time observed: `2026-12-03 13:53:52` local.
+- Root device: `/dev/mmcblk0p2`, ext4, 116 GB; boot: `/dev/mmcblk0p1`, FAT32, 512 MB. Root filesystem initially showed 2.2 GB used and 108 GB available.
+- Network: `eth0` DHCP address `10.0.0.108/24`, gateway `10.0.0.1`.
+
+This establishes the R3 image physically booted on a Raspberry Pi 5 and the Pi accepted the image-authorized SSH key. The new host fingerprint is a new R3-generated identity and does not match the historical pre-reimage SSH fingerprint. The old fingerprint is not treated as a continuity proof for the new image.
+
+## Firstboot Failure and Repair
+
+**Initial firstboot outcome: FAILED.**
+- `cloud-init status --long` returned `error`.
+- Failure was in `scripts_user` / `runcmd`.
+- Firstboot installed Node.js from Debian Trixie repositories: actual version `v20.19.2`.
+- Release archive hash on Pi matched the pinned SHA-256 exactly.
+- Initial release preflight passed.
+- Installer then failed at `deploy/install.sh:25` with `Permission denied` because extracted `deploy/preflight.sh` lacked its executable bit. Archive extraction occurred under firstboot `umask 077`, leaving script mode `0600`.
+- Original firstboot script SHA-256 before repair: `ca96967acfea9aba5109d49554618de057fa55250856a76b874b1735834d900a`.
+- Original firstboot script preserved at `/var/backups/metapiself-firstboot/METAPISELF-FIRSTBOOT.sh.pre-permission-fix`.
+- Patched firstboot script to set `chmod 0700 "$STAGE/METAPISELF/deploy/preflight.sh"` after extraction and before invoking install.
+- Patched script passed `bash -n`.
+- Patched firstboot script SHA-256: `876e07a9ca9394d9b1e851f7bcb64472e26cc4c3b3648e7f8d551a197986a74b`.
+- The SHA-pinned release archive was not changed.
+
+## Installation and Degraded Activation
+
+Second manual firstboot invocation:
+- Release archive hash check passed.
+- Preflight passed before and during install.
+- Installer reported `INSTALLED_DISABLED_NOT_STARTED`, then degraded activation installed its systemd drop-in, enabled `metapiself.service`, and restarted the service.
+- Immediate first health probe raced service startup and returned `ECONNREFUSED 127.0.0.1:49400`, causing the firstboot shell to exit nonzero before writing its normal `receipt.json` and `complete` marker.
+- Subsequent independent observation confirmed `metapiself.service` is `active` and `enabled`.
+- `curl http://127.0.0.1:49400/health` returned HTTP 200 and valid JSON.
+- Journal records `METAPISELF_LISTENING`, bind `127.0.0.1`, port `49400`, instance `METAPISELF-PI-INSTANCE-001`, reality `METAPISELF-PI-REALITY-001`, kernel `METAkernelSELF`, lifecycle `DEGRADED`.
+- Listening socket verified as `127.0.0.1:49400`, not a LAN/public bind.
+- Node.js runtime: `v20.19.2`; the firstboot script's hardcoded receipt value `v22.23.0` does not match observed runtime and must not be copied into a receipt.
+- The normal firstboot `/var/lib/metapiself-bootstrap/receipt.json` was not created by the script. No manual receipt or complete marker is claimed in this delta.
+- Cloud-init status remains `error` from the failed runcmd; no `cloud-init clean` or semaphore reset was performed.
+
+## Runtime Health Readback
+
+HTTP 200 health payload:
+- service `METAPISELF`, version `0.4.0`.
+- `METAkernelSELF` status `APPLICATION_KERNEL_INITIALIZED`.
+- kernel readiness `DEGRADED_EXTERNAL_DEPENDENCIES_UNBOUND`.
+- overall status `DEGRADED`.
+- reality blockers: `REQUIRED_ORGANS_NOT_IMPLEMENTED:IDENTITYSELF,OSOS,METASELF` and `SUBSTRATE_EVIDENCE_INCOMPLETE`.
+- model state `PROVIDER_UNREACHABLE`; model authority `NONE`.
+- OSOS admission not configured; class `CANDIDATE_ONLY_NOT_CANONICAL`; OSOS public key absent.
+- candidate admission test mode `false`.
+- executor configuration present, but systemd `ourprocessor-executor.service` is `inactive` and `disabled`.
+- identity digest is present, but host identity binding `UNVERIFIED` and founder lineage `UNBOUND`.
+- DATASELF local ledger reports verified sequence 2 and head hash `sha256:41c4f0374da6844a8f143600608264b8932376753200cb6d09cb9885a1a605ef`.
+
+This proves the MetaSelfPi application runtime is active in degraded mode. It does not prove canonical OSOS admission, canonical cognition, executor authority, or complete SELFPI ecosystem realization.
+
+## Pi-Side Test Evidence
+
+Executed on the Pi under Node `v20.19.2`:
+`node --test tests/*.test.mjs tests/meta/*.test.mjs`
+
+Result:
+- 83 tests total.
+- 82 passed.
+- 1 failed.
+- 0 skipped.
+
+Failure:
+- `candidate executor runs admitted shell, persists receipt, and rejects replay/tampering`
+- `tests/executor.integration.test.mjs:264`
+- Assertion: `managedPollReceipt.process_stdout_bytes > 0`.
+- Isolated rerun of `node --test tests/executor.integration.test.mjs` reproduced the failure: 1 passed, 1 failed.
+- This is a candidate-executor managed-process output observation test. It does not mean the degraded MetaSelfPi service health endpoint failed. It is an unresolved Pi-side compatibility/behavior defect and must not be hidden by the build-host 83/83 result.
+- The candidate executor service remains disabled; no production executor activation occurred.
+
+## Commands Actually Run (Material Proof Set)
+
+Mac-side:
+- `nmap -sn -T4 10.0.0.0/24`
+- `dscacheutil -q host -a name ourselfpimac.local`
+- `ping -c 1 -W 1000 10.0.0.108`
+- `nc -G 2 -vz 10.0.0.108 22`
+- `ssh-keyscan -T 3 -t ed25519 10.0.0.108`
+- `ssh-keygen -lf ... -E sha256`
+- `shasum -a 256` on R3 image and archive.
+- `diskutil list external physical`
+- `hdiutil attach -readonly -nomount <R3 image>`
+- `diskutil mount readOnly disk14s1`
+- Read-only inspection of R3 boot partition `meta-data`, `user-data`, `network-config`, and `cmdline.txt`.
+
+Pi-side over authenticated SSH:
+- `hostnamectl --static`, `hostname -f`, `cat /etc/os-release`, `uname -a`, `tr -d '\000' </proc/device-tree/model`, `uptime -s`.
+- `cloud-init status --long`.
+- `lsblk -o NAME,SIZE,TYPE,FSTYPE,LABEL,MOUNTPOINTS`, `df -h /`, `ip -br addr`, `ip route`.
+- `sudo sha256sum /boot/firmware/METAPISELF-PI-BOOT-20261203-R3.tar.gz`.
+- `sudo sha256sum /boot/firmware/METAPISELF-FIRSTBOOT.sh`.
+- `sudo bash -n /boot/firmware/METAPISELF-FIRSTBOOT.sh`.
+- `sudo diff -u` against preserved original firstboot script.
+- `sudo bash /boot/firmware/METAPISELF-FIRSTBOOT.sh`.
+- `sudo systemctl status metapiself.service --no-pager -l`.
+- `sudo journalctl -u metapiself.service -b --no-pager -n 120`.
+- `sudo ss -lntup`.
+- `curl --fail --silent --show-error http://127.0.0.1:49400/health`.
+- Full 83-test suite and isolated executor integration test.
+
+A malformed SSH shell-quoting attempt and a typo in one SSH option were rejected before running their intended remote inspection/test; neither is treated as an executed application command.
+
+## Evidence Tiers
+
+### Verified
+- R3 image and archive hashes match their build receipt.
+- R3 image booted on Raspberry Pi 5 Model B Rev 1.1.
+- SSH key from R3 cloud-init is the same key used successfully for SSH authentication.
+- Debian 13 ARM64 runtime and actual boot/root partitions observed.
+- Firstboot permission defect identified and repaired on Pi boot partition.
+- R3 archive SHA-256 verified on Pi.
+- MetaSelfPi 0.4.0 installed, enabled, active, loopback-bound, and HTTP health 200.
+- Candidate executor systemd service remains disabled.
+- OSOS admission is unconfigured; canonical authority is not claimed.
+- Pi-side suite result 82/83 and repeated isolated failure are direct output witnesses.
+
+### Probable
+- The new ED25519 host key belongs to this R3 Pi because the configured hostname resolves to the non-Mac LAN host, the R3-authorized client key authenticates, and remote board model is Raspberry Pi 5. The new key is a first-boot identity and has not been independently signed by a hardware root.
+
+### Unwitnessed
+- Normal firstboot receipt and complete marker.
+- Cloud-init clean/successful completion.
+- Node.js 22.23.0; actual observed runtime is 20.19.2.
+- Pi-local Ollama/model availability.
+- Canonical OSOS root, external verifier, durable nonce custody, and founder lineage.
+- All SELFPI realities and all historical matter installed on this Pi.
+- SELFSERVE v0.1/v0.2 state and continuity.
+- Pi-originated Cloudflare tunnels and protected management Access.
+- Independent hardware-root attestation of the new SSH host key.
+
+### Symbolic
+- THIRDEYE fresh boot / CBR admission language as architectural framing; it is not a substitute for the runtime evidence above.
+
+### Speculative
+- None admitted.
+
+## Refused / Withheld Mutations
+
+- No Cloudflare DNS/tunnel/Access changes.
+- No public SSH or raw Ollama ingress.
+- No canonical OSOS key or admission fabricated.
+- No candidate executor enabled.
+- No attempt to mask cloud-init error by clearing cloud-init state or deleting semaphores.
+- No declaration that all SELFPI realities/matter have been transferred to the Pi.
+- No test failure suppressed or rewritten as a pass.
+
+## Rollback / Recovery Paths
+
+- Original firstboot script backup: `/var/backups/metapiself-firstboot/METAPISELF-FIRSTBOOT.sh.pre-permission-fix`.
+- Patched firstboot script remains on the boot partition; its SHA-256 is recorded above.
+- R3 release archive remains unchanged and hash-pinned.
+- `metapiself.service` is enabled and active in degraded mode. Candidate executor remains disabled.
+- The installer's deployment backup directory is `/var/backups/metapiself/20261203T185758Z`; this was a fresh install, so no prior `/METAPISELF` tree existed to archive.
+- No rollback was executed.
+
+## Next Executable Action
+
+1. Inspect and fix the Pi-side executor managed-poll output defect under Node 20.19.2; preserve the R3 source and record any patch as a new revision rather than silently altering the signed release archive.
+2. Repair firstboot finalization semantics: wait for the loopback health endpoint with a bounded retry; record actual `node --version`; write receipt and complete marker only after successful health validation. Preserve current cloud-init error evidence.
+3. Verify runtime health, service persistence across a controlled reboot, DATASELF sequence continuity, and recovery checkpoint creation.
+4. Inventory the Pi root filesystem against the full SELFPI reality/matter manifest. The R3 archive currently establishes MetaSelfPi v0.4.0 deployment, not the entire SELFPI ecosystem.
+5. Configure and verify Pi-local Ollama only after selecting an exact model identity and digest; do not bind canonical model authority without OSOS admission.
+6. Provision SELFPI-MGMT only after the Cloudflare Access application, identity provider, and policy are actually established; keep Ollama private.
+7. Rebuild SELFSERVE generations with preserved identity, data custody, and independent round-trip evidence.
+8. Append only direct boot/runtime/connector evidence to the next ledger delta.
+
+## Admission Decision
+
+**R3 physical Pi boot:** VERIFIED.  
+**Raspberry Pi 5 identity and Debian 13 ARM64:** VERIFIED.  
+**SSH key authentication:** VERIFIED.  
+**R3 archive hash on Pi:** VERIFIED.  
+**Firstboot installer initial execution:** FAILED, cause identified.  
+**Permission repair and second installation:** VERIFIED.  
+**MetaSelfPi service:** ACTIVE + ENABLED.  
+**Loopback health:** HTTP 200 VERIFIED.  
+**Normal firstboot receipt:** NOT CREATED.  
+**Cloud-init status:** ERROR remains recorded.  
+**Pi-side tests:** 82/83; one repeatable candidate-executor managed-poll failure.  
+**Candidate executor:** DISABLED.  
+**Canonical OSOS admission:** NOT ESTABLISHED.  
+**Canonical cognition:** NOT ESTABLISHED.  
+**All SELFPI realities/matter on Pi:** NOT ESTABLISHED.  
+**All ecosystem connectors active:** NOT ESTABLISHED.
+
+No declaration without execution. No execution without evidence. No evidence without provenance.
