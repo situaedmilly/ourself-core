@@ -2055,3 +2055,141 @@ The previous deployment files are retained there for rollback.
 **Full GPTSELF-to-OURSELF end-to-end control pairing:** NOT YET ADMITTED.
 
 No declaration without execution. No execution without evidence. No evidence without provenance.
+
+
+---
+
+# 2026-12-03 · Delta-629 · R3.1 Checkpoint Reboot and Cognition Power Gate
+
+**Stable ID:** `SELF-DELTA-01M8Y2F6C4R9T3V7W1K5N8Q2PXC`  
+**Operation:** `METAPISELF-R3.1-CHECKPOINT-REBOOT-COGNITION-POWER-GATE-005`  
+**Predecessor:** Delta-628 · GPTSELF-to-OURSELF Local Bridge Boot  
+**Observed:** 2026-12-03 · 17:33–17:44 EST  
+**Execution host:** `OURSELFMAC.local` → Raspberry Pi 5 `ourselfpimac` (`10.0.0.108`)  
+**Mutation posture:** Runtime configuration tuned with rollback copy; recovery checkpoint created and verified; controlled Pi reboot completed; model inference stopped after live undervoltage indication. No source files, OSOS authority, executor activation, or public ingress changed.
+
+## R3.1 Release and Firstboot Receipt
+
+- Boot-partition release archive: `METAPISELF-PI-BOOT-20261203-R3.1.tar.gz`.
+- Archive SHA-256: `83649f93693ffed6bb6ba68b203a6f6d22776b8753c0bfe61aa77deba0649fec`.
+- `/var/lib/metapiself-bootstrap/receipt.json` SHA-256: `41367dbaae0c8ae60a1e1f8afcd33609a2fc6ae23f013274de7f556686ad2424`.
+- Receipt records release R3.1, actual Node `v20.19.2`, ARM64, kernel `6.18.65+rpt-rpi-2712`, `metapiself.service` active, HTTP 200, degraded readiness, candidate executor disabled, and OSOS unbound.
+- `complete` and `installation-complete` markers exist with mode 0600.
+- Firstboot receipt boot ID `7eb9df54-15f4-4632-a1c1-be312f975702` is the initial firstboot session, not the later controlled reboot's Linux boot ID.
+- Installed R3.1 source hashes exactly match the corresponding archive members:
+  - `runtime/ourprocessor-executor.mjs`: `15fd50fdbff00c091935fa0e9bd40178b8d6129cb77e1759987181bcf88d3a34`.
+  - `runtime/process-supervisor.mjs`: `a5212204486517cdb21000fb88abca8ede0308fee480c9e52d9cc6874bd2738c`.
+  - `tests/executor.integration.test.mjs`: `0eb04e96139e9d1cb87f62dba570d14b9e98149c3300414c8127635f42509fb6`.
+- No source file was edited in this pass. The bounded ARM64 readiness-poll test harness was already present in the R3.1 archive; runtime executor source remains unchanged, consistent with Delta-627.
+
+## Pi-Side Conformance
+
+Executed on the physical Pi under Node `v20.19.2`:
+
+`node --test tests/*.test.mjs tests/meta/*.test.mjs`
+
+**83 passed · 0 failed · 0 skipped · exit 0** (duration approximately 4.6 seconds).
+
+Isolated `tests/executor.integration.test.mjs`: **2 passed · 0 failed**. The managed-process polling test passed with bounded readiness polling and fresh single-use nonces. This is candidate/test-mode conformance only; it does not enable the candidate executor or establish canonical admission.
+
+## Recovery Checkpoint and Persistence Across Controlled Reboot
+
+Authenticated local API call created:
+- Checkpoint ID: `CHECKPOINT-bc196a48-ae0d-43d6-950a-6c79680c9bb5`.
+- Manifest digest: `sha256:7ba4a831e11b029671be942f20bca82a727b36bada64a1a22b6b102ac89cdaf6`.
+- File count: 21.
+- Total bytes: 49,743.
+- Verification: `verified=true`.
+- Restore mode: `PLAN_ONLY`.
+
+The checkpoint was independently verified before and after a controlled `systemctl reboot`. After reboot, the same checkpoint ID, manifest digest, file count, and byte count were returned with `verified=true`. No restore was executed.
+
+Controlled reboot proof:
+- Previous Pi boot ID before reboot: `9debf757-79a6-40d8-b37e-2b256c25079a`.
+- New Linux boot ID: `dda93b39-30c5-41df-8e31-47836d0862f9`.
+- New boot time: `2026-12-03 17:43:18`.
+- SSH returned at `10.0.0.108`; hostname remained `ourselfpimac`.
+- `metapiself.service`: ACTIVE + ENABLED.
+- `ollama.service`: ACTIVE + ENABLED.
+- `ourprocessor-executor.service`: INACTIVE + DISABLED.
+- `127.0.0.1:49400/health`: HTTP 200, status `DEGRADED`.
+- DATASELF ledger after reboot: sequence **27**, `verified=true`, head `sha256:328b4e004a8617987bc3ce13f3df076d1dcf85bfdeba8c8dd46e0927e502c78d`.
+- Sequence 24 recorded checkpoint creation; subsequent STOPPED / IDENTITY_CREATED / KERNEL_BOOTED events preserved sequence continuity through sequence 27.
+- Idle `vcgencmd get_throttled` after reboot: `0x50000` (historical undervoltage/throttling flags; no current undervoltage bit asserted).
+
+This verifies service persistence, DATASELF continuity, and checkpoint integrity across a controlled physical reboot. It does not establish an independent external witness or canonical host identity.
+
+## Pi-Local Model Observation and Cognition Attempt
+
+Current configured model:
+- Exact name: `hf.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF:IQ3_XXS`.
+- Ollama digest: `bc668e40e5c802d2d106bee2b2bffa6906759f2913bb9c063534e27c601c186a`.
+- Model class: `NONCANONICAL_FALLBACK`.
+- Health reported `NONCANONICAL_FALLBACK_OBSERVED` and exact digest match before the controlled reboot.
+- Model remains noncanonical; `model_authority=NONE`.
+
+First cognition attempt:
+- Original runtime timeout was 120,000 ms.
+- Cold-start load reached the vision projector stage after the 120-second caller timeout; Ollama logged `client connection closed before llama-server finished loading, aborting load` and `POST /api/chat` returned 499. The MetaSelfPi endpoint surfaced HTTP 502.
+- This establishes that the original timeout was shorter than the observed cold-start load, not a model-digest mismatch.
+
+Rollback-preserved runtime tuning:
+- Original `/etc/ourself/metapiself.env` copied to `/var/backups/metapiself-firstboot/metapiself.env.pre-cognition-tuning-20261203`.
+- Backup SHA-256: `ac85aa046572b34cc21c6802c6c33e43767ed105a54358f932636603767d7d2b`.
+- Updated runtime values: `METAPISELF_CONTEXT=2048`, `METAPISELF_MAX_OUTPUT=160`, `METAPISELF_TIMEOUT_MS=600000`.
+- Updated environment file SHA-256: `7d88703572ca9527f7bd4694390fa54af5daeb49d1da98638db9fa98806c63d8`.
+- MetaSelfPi service restarted and health returned HTTP 200.
+
+Second cognition attempt:
+- Ollama completed cold model initialization in **132.78 seconds** and began processing a 127-token prompt at context 2048.
+- During inference, `vcgencmd get_throttled` returned `0x50005`, including the current undervoltage flag. The model runner was consuming approximately 11 GiB RSS and sustained CPU.
+- The inference request was stopped and the MetaSelfPi service restarted to terminate the active request and unload the model runner. Ollama returned to idle; MetaSelfPi health returned HTTP 200.
+- No successful cognition response, SELFTHOUGHT artifact, or `COGNITION_EVENT_PERSISTED` event is claimed.
+- Idle PMIC readback after the attempt reported `EXT5V_V=5.00624 V`; idle temperature was 40.0°C. Historical undervoltage/throttling flags remained set. Power supply make/model and cable rating were not observed.
+- After reboot, Ollama API tags again reported the configured 27B model and exact digest. The model is installed and observable; successful Pi inference remains unestablished.
+
+## Current Runtime Boundary
+
+- MetaSelfPi v0.4.0 is active and loopback-bound.
+- METAkernelSELF remains `DEGRADED_EXTERNAL_DEPENDENCIES_UNBOUND`.
+- Pi-local model is an exact-digest-matched noncanonical fallback; canonical model authority is NONE.
+- OSOS public key and canonical admission remain absent/unbound.
+- Candidate executor test mode is false; executor service remains disabled.
+- Cloudflare management connector is not active; no public Pi ingress is claimed.
+- The R3.1 inventory artifact `SELFPI-MATTER-ESTATE-20261203-R31.json` is a captured runtime inventory, not proof that the complete historical SELFPI matter estate has been reconciled or admitted.
+
+## Refused / Withheld Mutations
+
+- No candidate executor activation.
+- No canonical OSOS key, trust bundle, admission, or founder lineage fabricated.
+- No public SSH, public Ollama route, Cloudflare DNS, tunnel, or Access policy change.
+- No repeated 27B inference after current undervoltage was observed.
+- No cloud-init state clearing or marker deletion.
+- No source file or signed R3.1 archive modification.
+- No checkpoint restore or overwrite.
+
+## Next Executable Action
+
+1. Establish the Pi's power source and cable rating; require a stable supply under sustained CPU/model load before repeating cognition.
+2. Once power integrity is verified, perform one bounded cognition request with the existing 600-second timeout and low output cap; verify SELFTHOUGHT bytes, output digest, persisted event, and DATASELF append.
+3. Reconcile the captured R3.1 inventory against the canonical SELFPI matter manifest; classify each item as present, absent, changed, or unverified.
+4. Continue protected management ingress only after the existing Cloudflare Access application, policy, and connector preconditions are observed.
+5. Keep OSOS admission and candidate executor disabled until canonical trust, revocation, nonce custody, and founder-lineage evidence are established.
+
+## Admission Decision
+
+**R3.1 archive and firstboot receipt:** VERIFIED.  
+**Pi-side conformance:** 83/83 PASS.  
+**Installed source vs R3.1 archive:** HASH MATCH for executor, supervisor, and executor integration test.  
+**Recovery checkpoint:** VERIFIED before and after reboot.  
+**Controlled Pi reboot and service persistence:** VERIFIED.  
+**DATASELF continuity:** VERIFIED through sequence 27.  
+**Pi-local Ollama model presence and exact digest:** VERIFIED.  
+**Successful Pi cognition / SELFTHOUGHT persistence:** NOT ESTABLISHED.  
+**Power integrity under sustained inference:** BLOCKED by observed current undervoltage during inference; PSU/cable identity unknown.  
+**Canonical OSOS admission:** NOT ESTABLISHED.  
+**Candidate executor:** DISABLED.  
+**Full SELFPI matter-estate reconciliation:** NOT ESTABLISHED.  
+**Pi management public ingress:** NOT ACTIVE.
+
+No declaration without execution. No execution without evidence. No evidence without provenance.
