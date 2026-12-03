@@ -718,7 +718,7 @@ Preserve this failed acquisition attempt as an evidence record. If a later appro
 **Full 125.1 GB image:** NOT ACQUIRED.  
 **Linux root partition:** NOT ACQUIRED.  
 **Claude Code commands:** NONE WITNESSED.  
-**Canonical ledger mutation:** Pending this append's returned GitHub commit SHA.
+**Canonical ledger mutation:** VERIFIED · append commit `99b74814ffe097afa8cd77e2349258f24cf0e79d`.
 
 No declaration without execution. No execution without evidence. No evidence without provenance.
 
