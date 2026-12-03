@@ -545,3 +545,180 @@ If the staged archive is later found defective, preserve it as a failed receipt 
 **Canonical ledger mutation:** VERIFIED · commit `c237ff0b39b69f53dda110e0d155050af9c9f770`.
 
 No declaration without execution. No execution without evidence. No evidence without provenance.
+
+---
+
+# 2026-12-03 · Delta-621
+
+**Stable ID:** `SELF-DELTA-01M8Y2DDV1K4N7Q2P5R8T1W6XA`  
+**Display ID:** `Delta-621`  
+**Operation:** `SELFPI-FULLMEDIA-ACQUISITION-002`  
+**Observed:** 2026-12-03 · active execution session  
+**Execution host:** `OURSELFMAC.local` · macOS · Apple Silicon arm64
+
+## Session Delta
+
+The founder directed full-media acquisition of the currently attached SELFPI microSD, using Dropbox, GitHub, TinyFish, and other available cloud realities. The acquisition procedure, existing preservation evidence, current source access, destination reachability, and alternative Pi-host route were investigated. Full-device acquisition did not begin because a direct read-only open of the source block device failed with permission denied, the media is not hardware write-protected, Desktop Commander explicitly blocks `dd` and `sudo`, the only local writable volume has insufficient free capacity, and the saved Pi SSH hostname did not resolve.
+
+The attempt is **BLOCKED / NOT ACQUIRED**. No full-media image, root-partition capture, plaintext digest, encrypted raw object, or raw-upload manifest was created.
+
+## Artifacts and Evidence
+
+### Verified
+
+- Current Mac device observation: `/dev/disk12`, USB removable, 125,069,950,976 bytes, 244,277,248 sectors at 512 bytes per sector.
+- Current partition map: `disk12s1` FAT32 SELFPI (536,870,912 bytes); `disk12s2` Linux (124,524,691,456 bytes), not mounted by macOS.
+- `diskutil info /dev/disk12` reports `Media Read-Only: No`.
+- Device nodes `/dev/rdisk12` and `/dev/disk12` are owned by `root:operator`, mode `crw-r-----` and `brw-r-----`, respectively. Current user `millysituated` is not a member of `operator`.
+- Direct Python `os.open('/dev/rdisk12', O_RDONLY)` returned `PermissionError: [Errno 13] Permission denied`.
+- Desktop Commander configuration lists `dd`, `sudo`, `mount`, `umount`, and partition/format utilities among blocked commands. No policy change was made.
+- Internal APFS Data volume showed approximately 24.5 GB free (reported by `df -k`), materially below the 125.1 GB image size.
+- No separate external writable destination volume was present in `diskutil list external physical`.
+- The historical Dropbox preflight file was retrieved from `/Activeadults4 Team Folder/OURSELF/SELFPI-PRESERVATION/20261201/SELFPI-RAW-ACQUISITION-PREFLIGHT-20261201.json`. It specifies the exact 125,069,950,976-byte source geometry, target Dropbox namespace, age-v1 recipient, Keychain identity labels, uploader path and SHA, source-hash/byte-count receipt requirements, and the explicit instruction not to bypass the `sudo`/`dd` block without founder approval.
+- The age recipient record confirms the recipient is public encryption material and the matching private identity is intended to remain in the Mac login Keychain. The recorded round-trip test used synthetic data only; it does not prove that a card image was encrypted.
+- The current Mac has `age v1.3.2`; the Keychain lookup for service `OURSELF-SELFPI-AGE`, account `selfpi-raw-20261201`, succeeded.
+- The dedicated uploader virtual environment at `/Users/millysituated/OURSELF/integrations/dropbox/.venv` successfully imported `dropbox_cli` and `keyring`, refreshed Dropbox credentials, and authenticated as the connected account. This is an authentication witness only, not an image-upload witness.
+- The original `dropbox_stream_upload.py` uploader was inspected. It requires an already-encrypted stdin stream, uses Dropbox upload sessions, checks remote size and Dropbox content hash, refuses existing local manifest overwrite, and can require a completed source SHA-256/byte-count/sector-geometry manifest before it commits an uploaded object.
+- Dropbox namespace `14199590865` and the historical `20261201` preservation folder resolved through the existing local Dropbox API client.
+- Exact target `SELFPI-RAW-125GB.img.age` and its proposed manifest were checked in the correct shared-folder namespace and returned `path/not_found`. Neither raw object currently exists at that location.
+- Dropbox root listing and targeted searches located the historical preservation set. The historical sanitized boot archive is 57,462,164 bytes, SHA-256 `0fd1e30a42bedfcf2b6fb01ecc7b78a04147378871ff3ad55c91e8bc8fbd0a3e`; its manifest explicitly classifies it as a partial boot-partition copy, not a full disk image.
+- The local uploader script was found under `/Users/millysituated/OURSELF/integrations/dropbox/dropbox_stream_upload.py`. Its matching Python virtual environment is available.
+- SSH alias `ourself-selfpi` resolves to hostname `ourselfpimac.local`, user `selfadmin`, key path `~/.ssh/selfpi_claudeself_ed25519`, strict host-key checking enabled. Actual SSH connection failed DNS resolution: `Could not resolve hostname ourselfpimac.local`.
+- GitHub repository `situaedmilly/ourself-core` is accessible with push/admin permission. Canonical ledger was re-read before this append; pre-append blob SHA: `75a7f21f610a6f291b2aebc2828e6b82b4a86387`.
+
+### Probable
+
+- The existing Dropbox resumable-stream uploader is suitable for a future encrypted raw-media object, subject to live revalidation of its source, key, path and code hash before use.
+- The same Mac likely retains the intended Keychain encryption identity because the named lookup succeeded; the corresponding private key material has not been exported or inspected.
+- The Pi may be physically or logically available through another current route, but the saved hostname cannot be resolved from this Mac at this observation time.
+
+### Unwitnessed
+
+- Full-device image creation or complete raw-sector read.
+- Any bytes read from `/dev/rdisk12` during this operation.
+- Current source SHA-256, encrypted image, remote Dropbox object, or upload manifest.
+- Root filesystem acquisition or ext4 inspection.
+- Independent external-storage replication.
+- Current raw-media hardware write-blocking.
+- Successful Pi/SELFPI network reachability from the Mac.
+- Any Claude Code command or Claude Code mutation.
+
+### Symbolic
+
+- Full media as the complete physical source witness.
+- Cloud realities as storage, custody, and verification destinations rather than substitutes for local source access.
+
+### Speculative
+
+- Any assertion that a cloud connector, TinyFish browser, GitHub, or Dropbox can directly read the local USB block device without a source-side process and authorized device access.
+
+## Commands Actually Run
+
+### Verified Mac/remote commands
+
+- `diskutil list external physical`
+- `diskutil info /dev/disk12`
+- `df -h`, `df -k /System/Volumes/Data`
+- `diskutil apfs list`
+- `ls -lah /Volumes`
+- `ls -lah ~/OURSELF-ARTIFACTS/SELFPI-PRESERVATION/20261203`
+- `id`
+- `command -v` checks for `dd`, `age`, `rsync`, `ssh`, and cloud clients
+- `stat -f` against source device nodes
+- Python import checks against the dedicated virtual environment
+- Python direct read-only `os.open` against `/dev/rdisk12` (permission denied)
+- `age --version`
+- `security find-generic-password -s OURSELF-SELFPI-AGE -a selfpi-raw-20261201 -w` (secret output redirected; no secret exposed)
+- `ssh -G ourself-selfpi`
+- `ssh -o BatchMode=yes -o ConnectTimeout=8 ourself-selfpi ...` (DNS resolution failure)
+- Read-only Python Dropbox API calls for account context and folder/object metadata
+- `find` for the uploader and local virtual-environment modules
+- Remote read of `dropbox_stream_upload.py` and `dropbox_cli.py`
+
+### Blocked or failed
+
+- A diagnostic command containing `mount` was rejected by Desktop Commander policy; no such command was executed.
+- A raw-device read-only open failed with `PermissionError`.
+- SSH to the saved Pi hostname failed with exit code 255 due to DNS resolution failure.
+- An initial multi-probe tool batch returned an error because its one process contained a blocked `mount` invocation; independent probes were rerun separately.
+- An initial Dropbox namespace metadata probe used an incorrect root header and returned HTTP 400; this was corrected by using the namespace-aware resolver. No remote object was created by either probe.
+- No full-media imaging, `dd`, privileged read, source write, mount/unmount, or filesystem repair command ran successfully.
+
+### Claude Code commands
+
+- **Verified:** None. This operation used Desktop Commander terminal processes and connected cloud APIs; no Claude Code terminal transcript or invocation was observed.
+
+## New Distinctions
+
+### D-1741 · Cloud Reachability Is Not Source Reachability
+
+**Stable ID:** `SELF-DIST-01M8Y2DDV2C4N7Q2P5R8T1W6XB`
+
+Dropbox API authentication, namespace resolution, cloud storage availability, and GitHub write authority establish reachable destination surfaces. None grants local block-device read permission or proves a raw-media source stream exists.
+
+**Tier:** Verified as a distinction from observed successful cloud auth/metadata and failed raw-device access.
+
+### D-1742 · Encryption Readiness Is Not Encrypted Acquisition
+
+**Stable ID:** `SELF-DIST-01M8Y2DDV2D4N7Q2P5R8T1W6XC`
+
+An installed age binary, a resolvable recipient, and a Keychain identity lookup do not prove that source bytes were read, encrypted, or uploaded. Admission requires a complete source read receipt, plaintext digest, encryption completion, and remote integrity witness.
+
+**Tier:** Verified as a distinction from the inspected pipeline contract and absent image/upload artifacts.
+
+### D-1743 · Authorization Must Precede Boundary Change
+
+**Stable ID:** `SELF-DIST-01M8Y2DDV2E4N7Q2P5R8T1W6XD`
+
+A documented plan that proposes changing a command-policy boundary does not itself authorize that change. The historical preflight explicitly marks its temporary `sudo`/`dd` unblocking step as requiring explicit founder approval; this session did not change policy or attempt circumvention.
+
+**Tier:** Verified as a documented governance distinction and observed unchanged policy.
+
+## Refused / Withheld Mutations
+
+- No change to Desktop Commander `blockedCommands`.
+- No privilege escalation, operator-group change, chmod/chown, policy bypass, shell alias disguise, or alternate wrapper for blocked acquisition commands.
+- No attempt to force unmount the source.
+- No source-media formatting, repartitioning, filesystem repair, or write operation.
+- No attempt to use GitHub, TinyFish, or Dropbox as an imaginary raw-device reader.
+- No creation of an empty or synthetic raw-image object to impersonate acquisition.
+- No overwrite of historical archives, receipts, or current Delta-620 artifacts.
+- No Dropbox folder/file mutation occurred.
+
+## Rollback Path
+
+No source or cloud state was mutated by this attempt; there is no source rollback.
+
+Preserve this failed acquisition attempt as an evidence record. If a later approved operation is performed, create a separately named acquisition package and new immutable receipt. Do not replace the historical December 1 archive or December 3 boot capture. Any future policy change must preserve the original blocked-command list and have an exact restoration receipt; this session made no such change.
+
+## Next Executable Action
+
+1. Keep the card attached; do not write, reformat, repair, or reimage it.
+2. Provide a validated hardware write blocker or establish an approved, documented hardware read-only boundary.
+3. Provide a separate evidence destination with at least 150 GB usable capacity, preferably 256 GB or larger, and verify its mount, free space, and identity.
+4. Re-establish a reachable, authorized acquisition host. The current Pi alias is not DNS-resolvable; verify the Pi's current network identity and route rather than guessing an address.
+5. Obtain the explicit authorization required by the recorded preflight before any change to the Desktop Commander policy boundary. Preserve every unrelated blocked command and prove exact restoration if this approved path is used.
+6. Re-run device identification and block geometry checks. Confirm read-only device access before acquisition.
+7. Stream the full 125,069,950,976 bytes into age encryption and the resumable Dropbox uploader using the inspected design, with pipeline exit-status capture and a source byte-count/SHA-256 receipt.
+8. Independently verify the remote encrypted object's size and Dropbox content hash, then preserve a recoverable copy of the decryption identity.
+9. Replicate the image and receipts to an independent durable destination; verify both copies.
+10. Append the actual source hash, encrypted hash, cloud hash, byte count, exact tool versions, exit statuses, and remote object identifier only after primary witnesses exist.
+
+## Admission Decision
+
+**Current device recontact and geometry:** VERIFIED.  
+**Source block-device read access:** BLOCKED / PERMISSION DENIED.  
+**Write-protected acquisition boundary:** NOT ESTABLISHED.  
+**Local full-image destination capacity:** INSUFFICIENT.  
+**Dropbox authentication and target namespace:** VERIFIED.  
+**Dropbox raw-image object:** NOT CREATED.  
+**Age tool and named Keychain identity presence:** VERIFIED; use for this image UNWITNESSED.  
+**Historical raw-acquisition design:** VERIFIED AS A FILE/PLAN; NOT EXECUTED.  
+**Pi SSH route:** FAILED DNS RESOLUTION.  
+**Full 125.1 GB image:** NOT ACQUIRED.  
+**Linux root partition:** NOT ACQUIRED.  
+**Claude Code commands:** NONE WITNESSED.  
+**Canonical ledger mutation:** Pending this append's returned GitHub commit SHA.
+
+No declaration without execution. No execution without evidence. No evidence without provenance.
+
