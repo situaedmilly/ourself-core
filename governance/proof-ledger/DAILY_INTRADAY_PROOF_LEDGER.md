@@ -1057,3 +1057,157 @@ No Cloudflare or source-media mutation occurred. The canonical ledger update is 
 **Canonical ledger mutation:** Pending this append operation.
 
 No declaration without execution. No execution without evidence. No evidence without provenance.
+
+
+# 2026-12-03 · Delta-623
+
+**Stable ID:** SELF-DELTA-01M8Y2DDV2K4N7Q2P5R8T2W6XY  
+**Display ID:** Delta-623  
+**Operation:** METAPISELF-SELFPI-CLOUDFLARE-LAN-RECONCILIATION-001  
+**Observed:** 2026-12-03 · active execution session  
+**Execution host:** OURSELFMAC.local · macOS 27.2.0 · Apple Silicon arm64
+
+## Session Delta
+
+The Cloudflare account browser session was saved and authenticated. Account-level tunnel, published-application, DNS, and Zero Trust Access surfaces were inspected read-only, then cross-checked against the Mac's authenticated `cloudflared` CLI, on-disk ingress files, active processes, loopback origins, public HTTP health probes, LAN discovery, and the attached SELFPI microSD.
+
+This pass did not deploy to the Pi or mutate Cloudflare. It establishes that the current SELFPI boot media is physically attached to the Mac and that the Pi is consequently absent from the observed LAN scan.
+
+## New Distinctions
+
+### D-1748 · Tunnel Identity Is Not Connector Readiness
+
+**Stable ID:** SELF-DIST-01M8Y2DDV2E4N7Q2P5R8T1W6XK
+
+Cloudflare tunnel UUIDs and DNS records can exist while a tunnel has zero active connectors and zero published application routes. SELFPI-MGMT and OURHOSTSELF-INGRESS demonstrate that condition. DNS association alone does not establish transport availability.
+
+**Tier:** Verified through the authenticated dashboard, CLI tunnel inventory, and public HTTP probes.
+
+### D-1749 · DNS Route Is Not a Published Application Route
+
+**Stable ID:** SELF-DIST-01M8Y2DDV2F4N7Q2P5R8T1W6XL
+
+The DNS record `selfpi-mgmt.getsituated.online` targets SELFPI-MGMT, but the tunnel has no published route or active connector; public health probing returns Cloudflare HTTP 530 / error 1033. SELFPI-OLLAMA has no published route and no DNS record; its queried hostname does not resolve.
+
+**Tier:** Verified.
+
+### D-1750 · Dashboard Route State and Local Ingress State Require Reconciliation
+
+**Stable ID:** SELF-DIST-01M8Y2DDV2G4N7Q2P5R8T1W6XM
+
+The AETHERBRIDGE dashboard lists four published applications: `api.getsituated.online` → 127.0.0.1:49320; `gbtself.getsituated.online` → 127.0.0.1:49321; `gbtself.getmomentum.cloud` → 127.0.0.1:49320; and `ruora.cloud` → 127.0.0.1:49320. The on-disk `aetherbridge-gbtself.yml` contains only the two gbtself hostnames, and the local ingress-rule parser returns its 404 fallback for api and ruora. Yet external probes show api and gbtself.getmomentum.cloud reach the 49320 application (HTTP 401 CALLER_UNBOUND), while gbtself.getsituated.online reaches its 49321 health endpoint (HTTP 200). The account DNS audit assigns the ruora.cloud apex to getsituated-web, whose local ingress maps it to 127.0.0.1:49332; direct public health returns RUORA_CLOUD / SERVICE_READY (HTTP 200). The AETHERBRIDGE ruora.cloud dashboard entry therefore overlaps with the effective DNS ownership shown by the DNS audit. No route was changed. The source of the dashboard/local-file divergence and the duplicate ruora route remains unresolved.
+
+**Tier:** Verified observations; cause of route-source divergence unresolved.
+
+### D-1751 · Media Presence Is Not Target Runtime Availability
+
+**Stable ID:** SELF-DIST-01M8Y2DDV2H4N7Q2P5R8T1W6XN
+
+The 125.1 GB external USB device `/dev/disk12` is the currently attached SELFPI microSD. Its 536.9 MB FAT32 `SELFPI` boot partition is mounted at `/Volumes/SELFPI`; its 124.5 GB Linux partition remains separate and unmounted. The boot partition contains Raspberry Pi boot artifacts and an `issue.txt` identifying a Raspberry Pi image reference dated 2026-06-18. The Mac's active IPv4 address is 10.0.0.230. A discovery scan of 10.0.0.0/24 found only the gateway (10.0.0.1), the Mac (10.0.0.230), and a printer (10.0.0.110). The Pi was not discovered on that subnet. The previous inference that 10.0.0.230 was the Pi was corrected: it is OURSELFMAC.local itself.
+
+**Tier:** Verified for Mac address, removable media, mounted boot volume, and observed LAN scan; live Pi identity and board identity remain unwitnessed.
+
+## Cloudflare Account and Tunnel Evidence
+
+- The authenticated account exposes four zones: getsituated.online, getmomentum.cloud, ruora.cloud, and spiritualgoddess.online.
+- The authenticated `cloudflared` CLI is version 2026.11.2 and lists seven tunnel objects.
+- AETHERBRIDGE (`99bdf918-3d14-480e-ad86-312a68fc82db`) is Healthy with one active Mac replica.
+- SELFPI-MGMT (`c3409eba-dc57-4e65-83a1-1ea1519aa9ec`) is Inactive, has zero active replicas and zero published routes, but has DNS `selfpi-mgmt.getsituated.online` pointing to it.
+- SELFPI-OLLAMA (`90220648-80ab-4e27-af1a-9c9cf321219a`) is Inactive with zero replicas, zero routes, and no DNS record in the inspected zones.
+- OURHOSTSELF-INGRESS (`a8a1f2ad-f256-4008-ac84-d874bf75a8a1`) is Inactive with zero replicas/routes; `ourhostself.getsituated.online` has a DNS record pointing to it.
+- Public probes: SELFPI-MGMT and OURHOSTSELF-INGRESS return HTTP 530 / Cloudflare error 1033; the probed selfpi-ollama hostname does not resolve.
+- Zero Trust Access inspection found no existing Access applications, no reusable Access policies, no default/catch-all policy, and no configured external identity provider for the inspected account. No Access application currently protects the SELFPI hostnames.
+- The Mac's `.cloudflared` directory contains a SELFPI-MGMT tunnel credentials JSON file and a SELFPI-OLLAMA tunnel token file, but neither has a corresponding local YAML ingress configuration. Credential contents were not displayed or copied.
+- No Cloudflare tunnel, route, DNS record, Access application, policy, identity provider, credential, or setting was modified.
+
+## Validation and Command Proofs
+
+### Verified on OURSELFMAC.local
+
+- `cloudflared tunnel list` succeeded against the authenticated Cloudflare account.
+- `cloudflared tunnel info SELFPI-MGMT` and `SELFPI-OLLAMA` report no active connections.
+- Authenticated dashboard inspection completed for all four zones, seven tunnel objects, tunnel route details, and Zero Trust Access inventory.
+- Public health probes: `api.getsituated.online` HTTP 401 CALLER_UNBOUND; `gbtself.getsituated.online` HTTP 200; `gbtself.getmomentum.cloud` HTTP 401 CALLER_UNBOUND; `ruora.cloud` HTTP 200 RUORA_CLOUD / SERVICE_READY; `selfpi-mgmt.getsituated.online` HTTP 530 error 1033; `ourhostself.getsituated.online` HTTP 530 error 1033; probed selfpi-ollama hostname unresolved.
+- Local origins: 127.0.0.1:49320 (CALLER_UNBOUND), :49321 (GBTSELF_ACTION_BRIDGE LISTENING), and :49332 (RUORA_CLOUD SERVICE_READY) were listening and returned the above observed health states.
+- The 10.0.0.0/24 host-discovery scan found three live hosts; the non-Mac endpoint at 10.0.0.110 was fingerprinted as a printer, not Pi.
+- `diskutil list external physical` identified disk12 as a 125.1 GB removable USB device with SELFPI FAT32 and Linux partitions. The boot partition content was read only.
+- No Pi SSH authentication, target deployment, boot activation, disk write, filesystem repair, format, repartition or wipe occurred.
+
+## Evidence Tiers
+
+### Verified
+
+- Cloudflare CLI authentication and seven-tunnel inventory.
+- Four Cloudflare zones and account-level tunnel state for AETHERBRIDGE, SELFPI-MGMT, SELFPI-OLLAMA and OURHOSTSELF-INGRESS.
+- Absence of configured Zero Trust Access applications, policies and external identity providers in the inspected account pages.
+- DNS bindings and public HTTP outcomes recorded above.
+- AETHERBRIDGE dashboard published-application list and local ingress-file/parser outputs.
+- Local Mac origin listeners and health responses on ports 49320, 49321 and 49332.
+- Mac host identity as 10.0.0.230 and observed three-host LAN scan.
+- SELFPI removable media identity, partition geometry and FAT32 boot partition mount.
+
+### Probable
+
+- The attached SELFPI media is intended for the Raspberry Pi target, based on its Pi-specific boot artifacts and image reference.
+- The currently observed LAN does not contain the powered, network-connected Pi. A Pi in another network or on a different interface is not ruled out.
+
+### Unwitnessed
+
+- Live Pi power state, board variant, current IP, current SSH host key, SSH reachability, boot firmware and operating-system state.
+- Pi-side installation of METAPISELF, first boot, health endpoints and recovery checkpoint write access.
+- Pi-side canonical Ollama model and exact digest.
+- Installation or qualification of SELFPI-MGMT and SELFPI-OLLAMA connectors on the Pi.
+- A Zero Trust identity provider and an Access application/policy protecting the future management hostname.
+- Complete route-source reconciliation for AETHERBRIDGE and the overlapping ruora.cloud route.
+- Reconstruction or deployment of either historical SELFSERVE generation.
+
+### Symbolic
+
+- METAPISELF-PI-INSTANCE-001 and METAPISELF-PI-REALITY-001 remain target application labels, not verified hardware bindings.
+- SELFPI-MGMT and SELFPI-OLLAMA remain intended tunnel organ names until Pi-originated connectors are observed.
+
+### Speculative
+
+- Whether the Pi is powered off, has been moved to another network, or is waiting for its microSD to be reinserted.
+- Whether the current dashboard/local ingress difference is caused by remotely-held published-app state, connector state divergence, or another configuration source.
+
+## Refused / Withheld Mutations
+
+- No acceptance of the Mac SSH key as the Pi identity.
+- No SSH authentication to an unverified endpoint.
+- No transfer of tunnel credentials or application release to the Pi.
+- No exposure of Ollama or MetaSelfPi through a public route without an Access/security design.
+- No creation of Access applications or policies before the identity method and founder allow-list are established.
+- No Cloudflare route or DNS changes.
+- No modification, repair, format, repartition, reimage, wipe, or write to disk12.
+- No read or disclosure of Wi-Fi credentials from the boot partition.
+- No assertion that the Pi is booted, installed, or reachable.
+
+## Next Executable Action
+
+1. Restore the microSD to the Pi and power the Pi, or provide another physically valid target connection. The current card is attached to the Mac, so it cannot boot the Pi while it remains there.
+2. Discover the Pi through DHCP/Bonjour or a verified management interface. Match its live SSH host key against known custody evidence before any write or login operation.
+3. Install the prepared METAPISELF release at `/METAPISELF` and activate its loopback-only degraded boot on port 49400. Verify systemd, health, identity, SELFGRAPH, DATASELF and recovery checkpoint write access.
+4. Establish a narrowly scoped Cloudflare Access application for `selfpi-mgmt.getsituated.online` with a verified founder identity method and an allow-only policy before connecting or publishing the management route.
+5. Keep Ollama private; do not publish its API without an explicit Access or private-network design. Provision the SELFPI-OLLAMA connector only after Pi-local service health and model identity are proven.
+6. Re-manifest the two SELFSERVE services as separate generations, preserving original key/data continuity where recoverable or issuing new service IDs, key IDs and manifests where they are not.
+7. Reconcile the AETHERBRIDGE published-application list against its active connector and local configuration without restarting or changing the working tunnel until the effective configuration source is established.
+
+## Admission Decision
+
+**Cloudflare CLI account access:** VERIFIED.  
+**Cloudflare dashboard account access:** VERIFIED.  
+**AETHERBRIDGE live connector:** VERIFIED · one active Mac replica.  
+**SELFPI-MGMT connector / route:** INACTIVE · DNS exists · zero routes/connectors.  
+**SELFPI-OLLAMA connector / route:** INACTIVE · no DNS · zero routes/connectors.  
+**OURHOSTSELF-INGRESS connector / route:** INACTIVE · DNS exists · zero routes/connectors.  
+**Cloudflare Zero Trust Access apps/policies/IdP:** NONE OBSERVED.  
+**Pi microSD present on Mac:** VERIFIED.  
+**Pi live LAN presence:** NOT OBSERVED on 10.0.0.0/24.  
+**Pi installation:** NOT RUN.  
+**Pi boot:** NOT WITNESSED.  
+**Canonical cognition on Pi:** NOT ESTABLISHED.  
+**Full MetaSelfPi ecosystem readiness:** NOT ADMITTED.  
+**MicroSD wipe:** WITHHELD.
+
+No declaration without execution. No execution without evidence. No evidence without provenance.
