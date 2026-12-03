@@ -542,6 +542,6 @@ If the staged archive is later found defective, preserve it as a failed receipt 
 **Linux root partition capture:** UNWITNESSED / NOT ACQUIRED.  
 **Filesystem health check:** UNWITNESSED; attempted check was denied permission.  
 **Claude Code execution:** UNWITNESSED.  
-**Canonical ledger mutation:** To be established by the commit resulting from this append.
+**Canonical ledger mutation:** VERIFIED · commit `c237ff0b39b69f53dda110e0d155050af9c9f770`.
 
 No declaration without execution. No execution without evidence. No evidence without provenance.
