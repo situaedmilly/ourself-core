@@ -1672,3 +1672,99 @@ A malformed SSH shell-quoting attempt and a typo in one SSH option were rejected
 **All ecosystem connectors active:** NOT ESTABLISHED.
 
 No declaration without execution. No execution without evidence. No evidence without provenance.
+
+
+---
+
+# 2026-12-03 · Delta-625
+
+**Stable ID:** `SELF-DELTA-01M8Y2F6C4R9T3V7W1K5N8Q2PXB`  
+**Operation:** `METASELFPI-R3.1-REBOOT-PERSISTENCE-ESTATE-AND-LOCAL-FALLBACK-002`  
+**Predecessor:** Delta-624 · `1b2f52dfe6da695d68b04e7dae99aaf643d0b396`  
+**Observed:** 2026-12-03 · after R3.1 firstboot recovery  
+**Execution host:** `OURSELFMAC.local` → Raspberry Pi 5 `ourselfpimac` (`10.0.0.108`)
+
+## Reboot and Runtime Persistence
+
+Authenticated SSH used the new R3 host key fingerprint `SHA256:iqcGyN+oMTCFZgiak09hBHRLPJhAYwqrv7dpGVBdLhk`, checked in a temporary command-scoped known_hosts file. Persistent Mac known_hosts was not changed.
+
+- Controlled reboot requested through systemd; Pi disconnected and reconnected.
+- Post-reboot boot ID: `70232263-f897-4c91-8472-48b827b3066a`; boot time `2026-12-03 14:31:00`.
+- `metapiself.service`: ACTIVE and ENABLED after reboot.
+- `ourprocessor-executor.service`: INACTIVE.
+- `127.0.0.1:49400/health`: HTTP 200, status DEGRADED.
+- Pi Node: `v20.19.2`.
+- Firstboot receipt is finalized for `METAPISELF-PI-BOOT-20261203-R3.1`, archive SHA-256 `83649f93693ffed6bb6ba68b203a6f6d22776b8753c0bfe61aa77deba0649fec`; receipt records actual Node `v20.19.2`, active service, health 200, and firstboot boot ID `7eb9df54-15f4-4632-a1c1-be312f975702`. Complete marker is present.
+- `cloud-init status --long`: `done`, extended status `degraded done`, `errors=[]`; warning only that optional `cc_netplan_nm_patch` module is unavailable. No cloud-init state was cleared.
+- Firstboot script SHA-256 readback: `0c39dc2be088e37da16dea8ce793dd7fa9c44fadc4cf9ac2c5ed95dee47b22a4`.
+
+## Pi-Side Conformance
+
+Executed on the physical Pi under Node `v20.19.2` after reboot and firstboot recovery:
+
+`node --test tests/*.test.mjs tests/meta/*.test.mjs`
+
+**83 passed · 0 failed · 0 skipped · exit 0** (duration 5686 ms).
+
+The Delta-624 candidate managed-process stdout polling failure was not reproduced in the post-recovery full suite. No source-level polling fix is claimed; no candidate executor service was enabled.
+
+## DATASELF Continuity
+
+Health readback reports the local ledger verified at sequence **17**, head:
+
+`sha256:0c90ce595a6365b5f5f50737090d8c612b6890b52d32a233855b21a5c9007bf5`
+
+## Pi Matter Estate Inventory
+
+Read-only inventory was generated on Pi and copied to the Mac artifact directory. It covered `/METAPISELF`, boot firmware, bootstrap state, preserved firstboot backups, relevant system configuration metadata, and Ollama model store.
+
+- 676 file records; total inventoried bytes **11,106,117,956**; 0 inventory errors.
+- Nonsensitive regular files were SHA-256 hashed. Sensitive environment/config contents and hashes were deliberately omitted.
+- Content-addressed Ollama blobs were hashed; model blob hashes match their digest-bearing filenames.
+- Inventory artifact: `SELFPI-R3-ESTATE-INVENTORY.json`.
+- Inventory SHA-256: `94e0597bf69680db31a307d2f6d00e0fc23a72e7e5c7eeecdc5512c84dfd2847`.
+- This is a Pi-local application/runtime/boot/config/state/model inventory, **not** a complete Debian package filesystem scan or a complete remote SELFPI/cloud matter census.
+
+## Pi-Local Cognition Binding
+
+The Pi's local Ollama model was present and its exact `/api/tags` digest was observed:
+
+- Model: `hf.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF:IQ3_XXS`
+- Digest: `bc668e40e5c802d2d106bee2b2bffa6906759f2913bb9c063534e27c601c186a`
+- Configured as `NONCANONICAL_FALLBACK` with explicit fallback enablement and exact digest pin.
+- Post-restart health: `NONCANONICAL_FALLBACK_OBSERVED`, `digest_match=true`.
+- Model authority remains `NONE`; this is not canonical cognition.
+- Actual generation smoke test was blocked by the host action safety gate; no generated response is claimed. `ollama ps` showed no resident inference session at readback.
+- Rollback backup: `/var/backups/metapiself-firstboot/metapiself.env.pre-local-cognition-20261203T193622Z`. Restore that file to `/etc/ourself/metapiself.env` and restart `metapiself.service` to revert the model binding.
+
+## Management Ingress and Remaining Boundaries
+
+- Tailscale client: not installed; `tailscaled` inactive.
+- `cloudflared`: inactive.
+- No public management ingress activated; Ollama remains private.
+- Current health still reports missing required organs `IDENTITYSELF,OSOS,METASELF` and `SUBSTRATE_EVIDENCE_INCOMPLETE`.
+- Canonical OSOS root/verifier/nonce custody remain unbound.
+- Candidate executor remains disabled.
+- Full SELFPI matter estate and external SELFSERVE/cloud organs remain NOT ADMITTED.
+
+## Artifact Receipt
+
+Mac-side runtime receipt: `SELFPI-R3.1-PHYSICAL-BOOT-AND-COGNITION-RECEIPT.json`  
+Receipt SHA-256: `0e0d63a10206da745b5de4d58f0e13496cfaa5da1a0ee1ea72ac8da4adcbf1db`
+
+The original image-build receipt is preserved as build-time evidence; this delta supersedes its then-current `hardware_boot: NOT_EXECUTED` field with the later live boot/reboot witness. No original receipt was rewritten.
+
+## Admission Decision
+
+**R3.1 physical boot:** VERIFIED.  
+**Firstboot receipt + actual Node version:** VERIFIED.  
+**Reboot persistence:** VERIFIED.  
+**Pi suite:** 83/83 PASS.  
+**Local model identity and fallback digest binding:** VERIFIED OBSERVATION.  
+**Actual inference output:** NOT WITNESSED.  
+**Canonical OSOS / cognition:** NOT ESTABLISHED.  
+**Protected remote management ingress:** NOT ESTABLISHED.  
+**Full SELFPI estate:** PARTIALLY INVENTORIED, NOT ADMITTED.  
+**Candidate executor:** DISABLED.
+
+No declaration without execution. No execution without evidence. No evidence without provenance.
