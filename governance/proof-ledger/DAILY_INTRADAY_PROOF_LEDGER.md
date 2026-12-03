@@ -2193,3 +2193,134 @@ Second cognition attempt:
 **Pi management public ingress:** NOT ACTIVE.
 
 No declaration without execution. No execution without evidence. No evidence without provenance.
+
+
+# 2026-12-03 · Delta-629 · SELFMCP M4 Fail-Closed OSOS Verifier
+
+**Stable ID:** `SELF-DELTA-01M8Y2K9P4V7N1Q6R3T5W8X0AZ`  
+**Operation:** `SELFMCP-M4-OSOS-ADMISSION-001`  
+**Predecessor:** Delta-628 · GPTSELF-to-OURSELF Local Bridge Boot  
+**Observed:** 2026-12-03 · Mac source reconciliation, implementation, targeted tests, and PR update  
+**Execution host:** `OURSELFMAC.local`
+
+## Session Delta
+
+Reopened the OURSELFd lineage and continued M1–M7 on the clean SELFMCP branch. Reconciled current main, older OURSELFd M4 bounded-birth/residence material, the historical OURSELFd v2 trust-registry implementation, and the canonical OSOS repository.
+
+The implementation now separates the two responsibilities:
+- SELFMCP request construction derives clientId and principalId from the authenticated server-side client object.
+- OURSELFd verifies a scoped OSOS-signed admission decision and fails closed if trust, policy, revocation, or replay dependencies are absent.
+
+The verifier is a tested component, not a production OSOS authority integration. It is not wired to an actuator.
+
+## New Distinctions
+
+### D-1756 · Existing AgentBridge Issuer Is Not an OSOS Trust Root
+
+**Stable ID:** `SELF-DIST-01M8Y2K9P5V7N1Q6R3T5W8X0A1`
+
+The populated historical OURSELFd v2 registry entry identifies OURSELF-AGENTBRIDGE-ISSUER-V1, key ID agentbridge-runtime-v1, scoped to CREATE_LOCAL_WITNESS for one instance and subject. It is not an OSOS issuer or constitutional root. The service-v1 registry is empty. Neither registry is promoted or reused for SELFMCP M4.
+
+**Tier:** Verified source inspection.
+
+### D-1757 · OSOS Constitutional Doctrine Is Not an OSOS Runtime Authority Service
+
+**Stable ID:** `SELF-DIST-01M8Y2K9P6V7N1Q6R3T5W8X0A2`
+
+The inspected OURSYSTEMSELFOPERATIN repository contains its README and REVERSELF constitutional doctrine. The doctrine states OSOS runtime realization is not established. No admission decision service, managed principal registry, OSOS signing-key source, independently distributed registry pin, or current revocation interface was found in that repository state.
+
+**Tier:** Verified repository inspection; absence is scoped to the inspected repository and source state.
+
+## Implemented Artifacts
+
+Repository: `situaedmilly/ourself-agent-bridge-kernel`  
+Branch: `architecture/selfmcp-universal-gateway-clean-v0.1`  
+PR: <https://github.com/situaedmilly/ourself-agent-bridge-kernel/pull/37>  
+Commit: `8c7ec499fed9777ebe1eaba0942d100e7c8012d1`
+
+New source:
+- `runtime/selfmcp/admission-request.js` — constructs a bounded request using authenticated server-side client identity, canonical argument digest, request UUID, idempotency key, and immutable context references.
+- `runtime/ourselfd/osos-admission.js` — verifies a pinned OSOS trust registry and Ed25519 decision envelope; binds request/client/principal/capability/operation/target/arguments/audience/policy/idempotency/context; checks validity window, bounded lifetime, clock skew, current revocation, and atomic replay consumption.
+
+New schemas and evidence:
+- `specifications/SELFMCP-M4-OSOS-ADMISSION-REQUEST.schema.json`
+- `specifications/SELFMCP-M4-OSOS-DECISION-ENVELOPE.schema.json`
+- `specifications/SELFMCP-M4-OSOS-TRUST-REGISTRY.schema.json`
+- `specifications/OSOS-TRUST-REGISTRY-EMPTY-DENY-TEMPLATE.json`
+- `specifications/SELFMCP-M4-OSOS-TRUST-ROOT-DISCOVERY.md`
+- Updated M4 admission interface and M1–M7 implementation ledger.
+- `test/osos-admission.test.js`
+
+The empty trust-registry template has zero issuers and defaultDecision DENY. It is a schema/template artifact, not a live registry. Test signing keys are generated ephemerally in memory and never persisted or registered.
+
+## Validation
+
+- Targeted M4 verifier/request-builder plus existing SELFMCP transport/session tests: **28 passed, 0 failed**.
+- Node syntax checks: PASS.
+- JSON parse checks for contract and specification JSON files: PASS.
+- `git diff --check`: PASS.
+- Full repository suite: **509 passed, 58 failed of 567**. All 58 failures are dependency-startup failures caused by missing `@supabase/supabase-js` in the available node_modules tree; they fail while importing tools/friendship_lab.js before affected assertions.
+- No GitHub Actions workflow triggered.
+- PR #37 remains open and draft; new commit is pushed. PR head is `8c7ec499fed9777ebe1eaba0942d100e7c8012d1`, 15 commits ahead of its current main base.
+
+## Evidence Tiers
+
+### Verified
+
+- Existing main contains OURSELFd core and daemon; the earlier claim that current main lacked OURSELFd entirely was corrected.
+- Historical M4 bounded-birth artifact runs on a GitHub Actions runner and explicitly marks target-machine residence NOT_PROVEN.
+- Historical recontact evaluator evaluates submitted evidence; it does not independently establish that the target Mac/Pi/host retained the same process.
+- OSOS source discovery findings recorded above.
+- OURSELFd verifier mechanics and SELFMCP request builder pass 23 M4-specific tests using ephemeral test keys.
+- Combined M4 and SELFMCP targeted tests pass 28/28.
+- Source commit pushed to PR #37; worktree clean.
+
+### Probable
+
+- The verifier's contract is suitable as the OURSELFd-side boundary once the actual OSOS trust registry, signed decision source, current policy/revocation source, and durable replay store are provided and independently verified.
+
+### Unwitnessed
+
+- No real OSOS-signed decision was obtained or verified.
+- No OSOS production key or principal registry was discovered.
+- No independently delivered OSOS registry digest pin was discovered.
+- No current OSOS revocation endpoint or durable atomic JTI/idempotency store was connected.
+- No verifier-to-OURSELFd actuator integration was performed.
+- No independent MCP client was admitted to an actuator.
+- No deployment or production authority mutation was performed.
+
+### Symbolic
+
+- The empty deny-only trust registry is a schema/template representation, not OSOS authority.
+
+### Speculative
+
+- The location and form of a future OSOS authority service remain undetermined until OSOS source discovery or implementation establishes them.
+
+## Refused / Withheld Mutations
+
+- Did not borrow the AgentBridge issuer key or credential.
+- Did not treat GBTSELF trust configuration as OSOS trust.
+- Did not generate or register a production OSOS key, issuer, principal, or policy grant.
+- Did not create an OSOS endpoint or invent its API.
+- Did not wire a fake decision provider, revocation provider, or in-memory replay store into production.
+- Did not enable any actuator or execution capability.
+- Did not merge PR #37 or change main.
+- Did not install missing package dependencies or mutate the shared node_modules tree.
+
+## Admission Decision
+
+**M4 verifier mechanics:** IMPLEMENTED · TESTED WITH EPHEMERAL FIXTURES.  
+**SELFMCP authenticated request construction:** IMPLEMENTED · TESTED.  
+**OSOS trust registry schema:** SPECIFIED · EMPTY DENY TEMPLATE ONLY.  
+**Actual OSOS authority service:** NOT FOUND IN INSPECTED SOURCE.  
+**OSOS signing-key custody / principal registry / revocation source:** NOT ESTABLISHED.  
+**OURSELFd verifier integration:** NOT IMPLEMENTED.  
+**Independent MCP actuator admission:** NOT ADMITTED.  
+**M4:** OPEN.
+
+## Next Executable Action
+
+Continue source discovery or implementation in the OSOS repository itself to establish the OSOS-owned admission decision service, managed principal registry, Ed25519 key custody/rotation, independently delivered registry digest pin, current policy and revocation query, and durable atomic JTI/idempotency consumption. Then connect the real OSOS service to the tested OURSELFd verifier and qualify a read-only end-to-end decision before any actuator admission.
+
+No declaration without execution. No execution without evidence. No evidence without provenance.
