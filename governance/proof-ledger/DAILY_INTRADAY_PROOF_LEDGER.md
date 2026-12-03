@@ -1300,3 +1300,146 @@ The application and policy are isolated to the exact SELFPI management hostname.
 **Full MetaSelfPi ecosystem readiness:** NOT ADMITTED.
 
 No declaration without execution. No execution without evidence. No evidence without provenance.
+
+
+# 2026-12-03 · Delta-625
+
+**Stable ID:** SELF-DELTA-01M8Y2DDV2K4N7Q2P5R8T4W6ZA  
+**Display ID:** Delta-625  
+**Operation:** METAPISELF-SELFPI-MGMT-CONNECTOR-RELEASE-001  
+**Observed:** 2026-12-03 · Mac source, CLI and package execution
+
+## Session Delta
+
+After the Cloudflare SELFPI Management Access application was created and verified (Delta-624), the Pi-side management connector configuration was staged as a credential-free deployment artifact. The local ingress file was validated by the installed cloudflared CLI. A dedicated non-login systemd connector service and guarded installer were added to METAPISELF. A refreshed release bundle was generated and every file was reconciled against its manifest and archive bytes.
+
+No Pi connection, install, connector start, Cloudflare tunnel mutation, DNS mutation, or microSD write occurred. The microSD remains attached to the Mac, so the Pi cannot boot from it until it is physically returned to the Pi.
+
+## New Distinctions
+
+### D-1752 · Protected Access Gate Is Not a Live Tunnel
+
+**Stable ID:** SELF-DIST-01M8Y2DDV2I4N7Q2P5R8T1W6XO
+
+The Cloudflare Access application and exact founder allow policy are configured, but SELFPI-MGMT still has no active connector and no published route. The security gate is prepared; it does not establish origin reachability, a Pi runtime, or a connector.
+
+**Tier:** Verified.
+
+### D-1753 · Connector Activation Requires Both Origin Health and Credential Identity
+
+**Stable ID:** SELF-DIST-01M8Y2DDV2J4N7Q2P5R8T1W6XP
+
+The guarded connector installer refuses to proceed unless the local METAPISELF loopback health endpoint identifies the expected service and is in READY or DEGRADED state, and the supplied Cloudflare credential embeds the exact SELFPI-MGMT tunnel UUID and the expected account tag. The credential secret is never printed. The installer then applies restricted file ownership, validates the exact hostname rule, and activates a dedicated systemd service.
+
+**Tier:** Verified by static source inspection and local shell syntax; installer execution on Debian/Pi remains unwitnessed.
+
+## Artifacts Created or Changed
+
+Source repository: `/Users/millysituated/OURSELF/METAPISELF`
+
+- `deploy/cloudflared-selfpi-mgmt.yml.example`: exact hostname `selfpi-mgmt.getsituated.online` to loopback `127.0.0.1:49400`, unmatched hostnames return HTTP 404.
+- `systemd/selfpi-mgmt-cloudflared.service.example`: dedicated `cloudflared` non-login service identity, restricted systemd sandbox, dependency on `metapiself.service`.
+- `deploy/install-selfpi-mgmt-connector.sh`: requires root, a separate credential staging file, active METAPISELF loopback health, exact embedded tunnel UUID/account-tag match, a `cloudflared` binary at `/usr/bin/cloudflared), ingress validation, and systemd readback. Installs credential as `root:cloudflared` mode 0640 inside a 0750 directory. Conflicting destination files cause refusal rather than overwrite.
+- `deploy/BOOT-ON-SELFPI.md`: describes Access boundary, connector staging, execution order and separation between Access login and METAPISELF bearer authentication.
+
+Local source commits:
+- `cd1d2e1a796e53ecd10a4480893aad8abed272b6` — protected SELFPI management tunnel ingress.
+- `7aabbcb27cbe2ed706fa8913d5872181283385f3` — guarded connector installer.
+
+## Tunnel Credential Custody
+
+The existing local file `~/.cloudflared/c3409eba-dc57-4e65-83a1-1ea1519aa9ec.json` was checked without displaying or copying its secret:
+- Filename UUID matches SELFPI-MGMT.
+- Embedded `TunnelID` matches `c3409eba-dc57-4e65-83a1-1ea1519aa9ec`.
+- Embedded account tag matches Cloudflare account `02b7c4ee9b8a49a123d8a881ce7c1162`.
+- `TunnelSecret` field is present.
+- File mode on Mac is `0400`.
+
+The file has not been transferred to the Pi or included in the release artifact. The Pi-side installer requires a separate protected staging file and does not reveal credential contents.
+
+## Release Artifact
+
+- Release ID: `METAPISELF-PI-BOOT-20261203-R2`
+- Source Git commit: `7aabbcb27cbe2ed706fa8913d5872181283385f3`
+- Directory: `OURSELF/ARTIFACTS/METAPISELF-PI-BOOT-20261203-R2`
+- Archive: `METAPISELF-PI-BOOT-20261203-R2.tar.gz`
+- Archive bytes: 121,517
+- Archive SHA-256: `54782ea82bf6470195cc0c777639a22cfd1549328faf223a674f0307cfbd5fbc`
+- Manifest SHA-256: `b25e532aef6e0610e1fd9274fdb25ec74cc3b09ddfbf7b6674a96fa3014646c1`
+- Application files: 97
+- Application file bytes: 375,090
+- Archive member reconciliation: PASS
+- Secret-pattern scan: 0 findings
+- Symlinks: NONE
+- Tunnel credential JSON: EXCLUDED
+
+## Validation and Command Proofs
+
+### Verified on OURSELFMAC.local
+
+- METAPISELF Node test suite: 64 passed, 0 failed.
+- Every METAPISELF `.mjs` module passed `node --check`.
+- Every `deploy/*.sh` passed `sh -n`, including the new connector installer.
+- All JSON files under `contracts` and `evidence` parsed successfully.
+- `git diff --check` passed before commits.
+- `cloudflared tunnel --config deploy/cloudflared-selfpi-mgmt.yml.example ingress validate`: OK.
+- Ingress-rule resolution confirmed the exact management hostname maps to `http://127.0.0.1:49400`; unmatched hostnames resolve to `http_status:404`.
+- Local credential metadata matched the Cloudflare tunnel and account identity, without printing secret material.
+- R2 archive members and each member's bytes/SHA-256 reconciled against the manifest.
+
+## Evidence Tiers
+
+### Verified
+
+- Cloudflare SELFPI Management Access application and exact-email policy from Delta-624.
+- Credential-free tunnel ingress YAML and exact ingress-rule behavior.
+- Dedicated least-privilege systemd connector unit template.
+- Guarded connector installer source and shell syntax.
+- Local SELFPI-MGMT credential metadata UUID/account-tag match; secret value not exposed.
+- METAPISELF 64/64 unit tests and static validation.
+- R2 release archive, manifest, SHA-256, 97 application files and archive member reconciliation.
+- No private credential material included in the release.
+
+### Unwitnessed
+
+- Debian/Pi execution of the connector installer.
+- Live Pi METAPISELF health and recovery checkpoint test.
+- Pi-originated SELFPI-MGMT connector and public Access-protected management session.
+- End-to-end positive and negative Access policy tests from separate identities.
+- Pi-local canonical model identity and digest.
+- SELFSERVE v0.1/v0.2 replacement generations and their independent round-trip tests.
+
+## Refused / Withheld Mutations
+
+- No remote SSH access to an unverified Pi endpoint.
+- No upload or transfer of the SELFPI-MGMT credential to any other host.
+- No route or DNS record change in Cloudflare.
+- No start of SELFPI-MGMT connector from the Mac.
+- No public Ollama route.
+- No write, format, partition, repair, or wipe of the attached SELFPI microSD.
+- No candidate executor activation or OSOS authority substitution.
+
+## Next Executable Action
+
+1. The 125.1 GB SELFPI microSD must be physically returned to the Raspberry Pi and the Pi powered. While the media is attached to the Mac, the Pi cannot boot from it.
+2. Rediscover the Pi via DHCP/Bonjour or another verified management channel. Confirm the live SSH host key before remote login or mutation.
+3. Install R2 and boot METAPISELF in degraded mode; verify target systemd, health, recovery checkpoints, application identity, SELFGRAPH and DATASELF ledger.
+4. Transfer the existing SELFPI-MGMT credential only over the identity-verified SSH channel and run the guarded connector installer after local health passes.
+5. Verify Cloudflare active connector, public Access login, exact-founder Allow, unmatched-identity deny, and application bearer authentication.
+6. Keep Ollama private and continue the separate SELFSERVE generation rebuild.
+
+## Admission Decision
+
+**Cloudflare Access app and policy:** VERIFIED · exact founder identity, one-hour session, no bypass.  
+**SELFPI-MGMT ingress config:** VERIFIED · local CLI validation.  
+**SELFPI-MGMT connector installer:** VERIFIED · static checks only.  
+**Existing tunnel credential identity:** VERIFIED · UUID and account tag match; not transferred.  
+**METAPISELF R2 release:** VERIFIED · 97 files, archive SHA-256 recorded.  
+**Pi microSD location:** VERIFIED · attached to Mac.  
+**Pi live network presence:** NOT OBSERVED on the current Mac LAN.  
+**Pi installation / boot:** NOT WITNESSED.  
+**Pi-originated tunnel connector:** NOT ACTIVE.  
+**Canonical cognition on Pi:** NOT ESTABLISHED.  
+**Full MetaSelfPi ecosystem readiness:** NOT ADMITTED.
+
+No declaration without execution. No execution without evidence. No evidence without provenance.
