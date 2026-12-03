@@ -1768,3 +1768,88 @@ The original image-build receipt is preserved as build-time evidence; this delta
 **Candidate executor:** DISABLED.
 
 No declaration without execution. No execution without evidence. No evidence without provenance.
+
+
+---
+
+# 2026-12-03 · Delta-626
+
+**Stable ID:** `SELF-DELTA-01M8Y2F6C4R9T3V7W1K5N8Q2PYR`  
+**Operation:** `METASELFPI-R3.2-POST-RECOVERY-POLLING-SSH-INGRESS-SELFSERVE-RESTORE-003`  
+**Predecessor:** Delta-625 · R3.1 reboot persistence / estate / cognition readback  
+**Observed:** 2026-12-03 · post-reboot Pi and Mac evidence reconciliation  
+**Execution host:** `OURSELFMAC.local` → `ourselfpimac` (`10.0.0.108`)
+
+## Post-Recovery Executor Polling
+
+The Pi-side full suite from Delta-625 remains the baseline: **83 passed, 0 failed, 0 skipped, exit 0**. I then repeated the previously failing candidate managed-process stdout/receipt polling test on the physical Pi ten times using the exact deployed test tree.
+
+- 10/10 targeted runs passed; each run had 1 targeted pass, 1 name-filtered skip, 0 failures.
+- Captured the ten TAP logs from Pi to Mac and validated each log independently.
+- Log archive SHA-256: `5c1368c5edf38f09f50e856d4a7cde2a66bd2bc361729b6ddd4721defbd26630`.
+- Aggregate per-log SHA-256: `74ce35501b0cdffdfe9e0f4a15e22c129589eb28d93055646bd3a551234c6460`.
+- Receipt: `METAPISELF/evidence/selfpi-r3-continuation/PI-EXECUTOR-POLL-STRESS-READBACK.json`.
+
+**Adjudication:** the prior 82/83 polling failure is not reproduced after R3.1 recovery. No source-level polling patch is claimed. The executor service remains inactive/disabled; the test-mode pass is not production admission or actuation.
+
+## Protected Local Management Path
+
+The Pi's management API remains bound to `127.0.0.1:49400`. A dedicated Mac SSH profile `selfpi-r3-api` now uses the verified ED25519 host key, strict checking, the existing authorized identity, and a loopback-only forward:
+
+`127.0.0.1:49401 (Mac) → SSH → 127.0.0.1:49400 (Pi)`
+
+The forward was opened, queried, and closed; HTTP health returned 200. A reusable foreground helper and boundary documentation were added:
+
+- `METAPISELF/ops/selfpi-r3-management-tunnel.sh`
+- `METAPISELF/ops/SELFPI-R3-MANAGEMENT-INGRESS.md`
+
+Host-key fingerprint: `SHA256:iqcGyN+oMTCFZgiak09hBHRLPJhAYwqrv7dpGVBdLhk`. Prior Mac SSH config and known_hosts copies were preserved before adding the dedicated profile/pin. The forward binds only to Mac localhost. No Cloudflare public ingress or Pi Tailscale ingress was activated; this is not an Internet-accessible management claim.
+
+## Firstboot and Reboot Persistence Readback
+
+- Firstboot receipt SHA-256: `41367dbaae0c8ae60a1e1f8afcd33609a2fc6ae23f013274de7f556686ad2424`.
+- Release: `METAPISELF-PI-BOOT-20261203-R3.1`; archive pin `83649f93693ffed6bb6ba68b203a6f6d22776b8753c0bfe61aa77deba0649fec`.
+- Node reported by finalized receipt: `v20.19.2`.
+- Current boot ID differs from the firstboot receipt's boot ID; `metapiself.service` is still ACTIVE + ENABLED and `127.0.0.1:49400/health` returns HTTP 200 DEGRADED. This independently corroborates persistence across the subsequent reboot.
+- Candidate executor remains DISABLED; canonical OSOS remains UNBOUND.
+
+## SELFSERVE Original-Generation Recovery
+
+The existing rebuild register remains authoritative for:
+
+- `SELFSERVE-SELFPI-001` · `127.0.0.1:49373` · original store `/home/selfadmin/.local/share/ourself/selfserve-memory-v0.1/objects` · historical code SHA `9a15259bba5c3561a5921bdef58e66bb0080ba0209950bb78568d09820c04839`.
+- `SELFSERVE-SELFPI-002` · `127.0.0.1:49374` · original store `/home/selfadmin/.local/share/ourself/selfserve-memory-v0.2/objects` · historical code SHA `6fa542e5102731b4efbddfef9560d9be7b58d4ae8ec45dd9c051e5d25e86c744`.
+
+Mac-side service receipt public-key pins for both generations and the v0.2 Secure Enclave admission public-key pin were re-hashed and all three matched the register. On the R3 Pi, both original store paths are absent, no SELFSERVE units were found, and neither 49373 nor 49374 is listening. The Mac workspace still has clients, admissions, public keys, canaries and signed historical evidence, but not the matching Pi server sources, private file-backed receipt signers, or byte-preserved object stores.
+
+The GitHub SELFPI-BOOTREALITY repository contains a 57 MB age-encrypted **boot-partition-only** capture. Its manifest explicitly excludes the 124.5 GB ext4 rootfs; therefore it does not restore the SELFSERVE source, keys, or stores. The original rootfs is not attached to the current Mac execution seat, and no verified rootfs backup was found in the inspected workspace. The local Dropbox sync root is not present in this seat.
+
+Preservation decision: **no replacement keys generated, no blank stores created under old IDs, no historical memory abandoned, no SELFSERVE listener or forward enabled.** The detailed recovery gate is recorded at `METAPISELF/deploy/SELFSERVE-R3-RECOVERY-DELTA-001.md`. Exact-generation restoration requires a byte-preserved original rootfs or verified backup containing the source, private signers and both stores. Starting a new service generation or abandoning old matter remains a separate founder disposition under the existing rebuild register.
+
+## Pi-Local Cognition Boundary
+
+The exact fallback model and digest binding are already recorded in Delta-625. A real inference smoke test remains **NOT EXECUTED** because the host action safety gate blocked the generation request. No generated output or inference effect is claimed. The fallback model remains noncanonical and has no authority.
+
+## Evidence Bundle
+
+Mac-local continuation evidence:
+
+- `METAPISELF/evidence/selfpi-r3-continuation/SELFPI-R3.2-CONTINUATION-RECEIPT.json` — SHA-256 `9acbf938e86e98cf6f1ca4063493eeae53c3d99d76169259e150906cb4572d89`.
+- `METAPISELF/evidence/selfpi-r3-continuation/SHA256SUMS` — checksums for the receipt, stress logs and new management/recovery artifacts.
+- `METAPISELF/deploy/SELFSERVE-R3-RECOVERY-DELTA-001.md` — original-generation restore gate.
+
+## Admission Decision
+
+**Physical R3 boot and degraded service:** VERIFIED (founder readback + live post-reboot health).  
+**Firstboot receipt/Node and reboot persistence:** VERIFIED.  
+**Pi full test suite:** 83/83 PASS per Delta-625.  
+**Polling stress:** 10/10 PASS; prior failure not reproduced, no source patch claimed.  
+**Protected Mac-local SSH management path:** VERIFIED.  
+**Pi-local model identity/fallback binding:** VERIFIED OBSERVATION; inference output NOT WITNESSED.  
+**Original SELFSERVE 001/002:** PRESERVED AS RECOVERY TARGET; NOT RESTORED.  
+**Canonical OSOS:** UNBOUND.  
+**Candidate executor:** DISABLED.  
+**Public management ingress:** NOT ACTIVATED.  
+**Full SELFPI/SELFSERVE matter estate:** NOT ADMITTED.
+
+No declaration without execution. No execution without evidence. No evidence without provenance.
