@@ -89,7 +89,7 @@ try {
   `,[intentId,sender]);
   const route = await client.query(`
     INSERT INTO public.comms_routes(destination_address_id,transport_class,capabilities,availability)
-    VALUES ($1,'NATIVE_IP',ARRAY['TEXT'],'AVAILABLE') RETURNING route_id
+    VALUES ($1,'LOCAL_NODE',ARRAY['TEXT'],'AVAILABLE') RETURNING route_id
   `,[address.rows[0].address_id]);
   const attempt = await client.query(`
     INSERT INTO public.comms_attempts(intent_id,admission_id,route_id,ordinal,idempotency_key,status)
@@ -148,9 +148,12 @@ try {
   `,[address.rows[0].address_id,adapter.rows[0].adapter_id]);
   const foreignIntent = await client.query(`
     INSERT INTO public.comms_intents(actor_principal_id,action,conversation_id,payload_ref,policy_context_ref,requested_effect,idempotency_key,status)
-    VALUES ($1,'SEND_MESSAGE',$2,'payload:foreign','policy:test','FOREIGN_NETWORK','intent-foreign-test','ADMITTED')
+    VALUES ($1,'SEND_MESSAGE',$2,'payload:foreign','policy:test','FOREIGN_NETWORK','intent-foreign-test','DRAFTED')
     RETURNING intent_id
   `,[sender,conversationId]);
+  await client.query("UPDATE public.comms_intents SET status='DECLARED' WHERE intent_id=$1",[foreignIntent.rows[0].intent_id]);
+  await client.query("UPDATE public.comms_intents SET status='VALIDATED' WHERE intent_id=$1",[foreignIntent.rows[0].intent_id]);
+  await client.query("UPDATE public.comms_intents SET status='ADMITTED' WHERE intent_id=$1",[foreignIntent.rows[0].intent_id]);
   const foreignAdmission = await client.query(`
     INSERT INTO public.comms_admissions(intent_id,decision,issuer_principal_id,authority_receipt_ref,scope,issued_at,expires_at,nonce,decision_digest,signature_ref)
     VALUES ($1,'ALLOW',$2,'authority:foreign',ARRAY['FOREIGN_NETWORK'],now(),now()+interval '5 minutes','nonce-foreign-test','sha256:foreign-test','signature:foreign')
