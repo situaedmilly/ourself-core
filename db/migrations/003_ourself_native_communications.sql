@@ -207,6 +207,7 @@ CREATE TABLE IF NOT EXISTS public.comms_attempts (
   failure_detail_ref TEXT,
   UNIQUE (intent_id,route_id,ordinal),
   UNIQUE (adapter_id,idempotency_key,ordinal),
+  UNIQUE (intent_id,idempotency_key),
   CHECK (completed_at IS NULL OR completed_at >= started_at)
 );
 
@@ -272,6 +273,82 @@ CREATE TABLE IF NOT EXISTS public.comms_state_events (
 );
 CREATE INDEX IF NOT EXISTS comms_state_events_subject_idx ON public.comms_state_events(subject_type,subject_id,recorded_at,event_id);
 
+
+CREATE OR REPLACE FUNCTION public.comms_validate_intent_transition()
+RETURNS trigger LANGUAGE plpgsql AS $
+BEGIN
+  IF NEW.status = OLD.status THEN RETURN NEW; END IF;
+  IF NOT (
+    (OLD.status='DRAFTED' AND NEW.status IN ('DECLARED','CANCELLED','EXPIRED')) OR
+    (OLD.status='DECLARED' AND NEW.status IN ('VALIDATED','REJECTED','CANCELLED','EXPIRED')) OR
+    (OLD.status='VALIDATED' AND NEW.status IN ('ADMITTED','REJECTED','CANCELLED','EXPIRED')) OR
+    (OLD.status='ADMITTED' AND NEW.status IN ('CANCELLED','EXPIRED'))
+  ) THEN
+    RAISE EXCEPTION 'OURSELF_COMMUNICATIONS_INVALID_INTENT_TRANSITION:%->%',OLD.status,NEW.status;
+  END IF;
+  RETURN NEW;
+END;
+$;
+DROP TRIGGER IF EXISTS comms_intent_transition_guard ON public.comms_intents;
+CREATE TRIGGER comms_intent_transition_guard BEFORE UPDATE OF status ON public.comms_intents
+FOR EACH ROW EXECUTE FUNCTION public.comms_validate_intent_transition();
+
+CREATE OR REPLACE FUNCTION public.comms_validate_attempt_insert()
+RETURNS trigger LANGUAGE plpgsql AS $
+DECLARE
+  a RECORD;
+  r RECORD;
+  adapter RECORD;
+BEGIN
+  SELECT intent_id,decision,expires_at INTO a
+  FROM public.comms_admissions WHERE admission_id=NEW.admission_id;
+  IF NOT FOUND OR a.intent_id <> NEW.intent_id OR a.decision <> 'ALLOW' OR a.expires_at <= now() THEN
+    RAISE EXCEPTION 'OURSELF_COMMUNICATIONS_ADMISSION_INVALID_OR_MISMATCHED';
+  END IF;
+
+  SELECT transport_class,adapter_id,valid_until INTO r
+  FROM public.comms_routes WHERE route_id=NEW.route_id;
+  IF NOT FOUND OR (r.valid_until IS NOT NULL AND r.valid_until <= now()) THEN
+    RAISE EXCEPTION 'OURSELF_COMMUNICATIONS_ROUTE_UNAVAILABLE_OR_EXPIRED';
+  END IF;
+  IF NEW.adapter_id IS DISTINCT FROM r.adapter_id THEN
+    RAISE EXCEPTION 'OURSELF_COMMUNICATIONS_ATTEMPT_ADAPTER_ROUTE_MISMATCH';
+  END IF;
+
+  IF r.transport_class='FOREIGN_ADAPTER' THEN
+    SELECT lifecycle,external_effect_scope INTO adapter
+    FROM public.comms_adapters WHERE adapter_id=NEW.adapter_id;
+    IF NOT FOUND OR adapter.lifecycle <> 'ADMITTED' OR adapter.external_effect_scope <> 'SANDBOX' THEN
+      RAISE EXCEPTION 'OURSELF_COMMUNICATIONS_FOREIGN_ADAPTER_NOT_ADMITTED_FOR_SANDBOX';
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$;
+DROP TRIGGER IF EXISTS comms_attempt_admission_guard ON public.comms_attempts;
+CREATE TRIGGER comms_attempt_admission_guard BEFORE INSERT ON public.comms_attempts
+FOR EACH ROW EXECUTE FUNCTION public.comms_validate_attempt_insert();
+
+CREATE OR REPLACE FUNCTION public.comms_validate_attempt_transition()
+RETURNS trigger LANGUAGE plpgsql AS $
+BEGIN
+  IF NEW.status = OLD.status THEN RETURN NEW; END IF;
+  IF NOT (
+    (OLD.status='CREATED' AND NEW.status IN ('ACTUATING','CANCELLED')) OR
+    (OLD.status='ACTUATING' AND NEW.status IN ('ACCEPTED_BY_ADAPTER','SUBMITTED_TO_NETWORK','FAILED','UNKNOWN','CANCELLED')) OR
+    (OLD.status='ACCEPTED_BY_ADAPTER' AND NEW.status IN ('SUBMITTED_TO_NETWORK','FAILED','UNKNOWN')) OR
+    (OLD.status='SUBMITTED_TO_NETWORK' AND NEW.status IN ('FAILED','UNKNOWN')) OR
+    (OLD.status='UNKNOWN' AND NEW.status IN ('SUBMITTED_TO_NETWORK','FAILED','CANCELLED'))
+  ) THEN
+    RAISE EXCEPTION 'OURSELF_COMMUNICATIONS_INVALID_ATTEMPT_TRANSITION:%->%',OLD.status,NEW.status;
+  END IF;
+  RETURN NEW;
+END;
+$;
+DROP TRIGGER IF EXISTS comms_attempt_transition_guard ON public.comms_attempts;
+CREATE TRIGGER comms_attempt_transition_guard BEFORE UPDATE OF status ON public.comms_attempts
+FOR EACH ROW EXECUTE FUNCTION public.comms_validate_attempt_transition();
+
 CREATE OR REPLACE FUNCTION public.comms_reject_immutable_mutation()
 RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
@@ -281,6 +358,9 @@ $$;
 
 DROP TRIGGER IF EXISTS comms_messages_append_only ON public.comms_messages;
 CREATE TRIGGER comms_messages_append_only BEFORE UPDATE OR DELETE ON public.comms_messages
+FOR EACH ROW EXECUTE FUNCTION public.comms_reject_immutable_mutation();
+DROP TRIGGER IF EXISTS comms_message_recipients_append_only ON public.comms_message_recipients;
+CREATE TRIGGER comms_message_recipients_append_only BEFORE UPDATE OR DELETE ON public.comms_message_recipients
 FOR EACH ROW EXECUTE FUNCTION public.comms_reject_immutable_mutation();
 DROP TRIGGER IF EXISTS comms_receipts_append_only ON public.comms_receipts;
 CREATE TRIGGER comms_receipts_append_only BEFORE UPDATE OR DELETE ON public.comms_receipts
