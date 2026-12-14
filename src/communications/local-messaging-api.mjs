@@ -71,6 +71,19 @@ function verifiedAdmission(a,intent) {
   const v=a?.verification,flags=["verified","signatureValid","issuerTrusted","revocationChecked","scopeMatched","nonceFresh"];
   if(!a||a.decision!=="ALLOW"||a.intentId!==intent.intentId||!v||flags.some(k=>v[k]!==true))
     throw new ApiError(403,"ADMISSION_NOT_VERIFIED","Trusted authority verifier did not return a complete verified ALLOW decision.");
+  const cropProof=a.cropProof;
+  const expectedCropDigest=cropProof ? "sha256:"+digest(JSON.stringify(cropProof)) : "";
+  if (
+    !cropProof ||
+    cropProof.result!=="ORDER_PROVEN" ||
+    cropProof.authority_and_evidence!=="INPUT_ASSERTIONS_ONLY" ||
+    !Number.isInteger(cropProof.event_count) ||
+    cropProof.event_count<1 ||
+    a.cropProofDigest!==expectedCropDigest ||
+    a.cropProofRef!=="CROP:0.1:"+expectedCropDigest
+  ) {
+    throw new ApiError(403,"CROP_PROOF_UNVERIFIED","A valid CROP causal-order proof and matching digest are required.");
+  }
   const scope=Array.isArray(a.scope)?a.scope:[];
   if(!scope.includes("SEND_MESSAGE")||!scope.includes("LOCAL_ONLY"))
     throw new ApiError(403,"ADMISSION_SCOPE_MISMATCH","Admission does not cover the exact local messaging operation.");
@@ -178,9 +191,9 @@ async function sendLocalMessage(pool,args) {
     for(const id of recipientPrincipalIds) await activeMember(c,conversationId,id,conversation.membership_version);
     const addresses=await recipientAddresses(c,conversationId,recipientPrincipalIds,conversation.membership_version);
     const ar=await c.query(
-      `INSERT INTO public.comms_admissions(intent_id,decision,issuer_principal_id,authority_receipt_ref,scope,recipient_principal_ids,issued_at,expires_at,nonce,decision_digest,signature_ref,revocation_ref)
-       VALUES ($1,'ALLOW',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING admission_id`,
-      [intent.intentId,admission.issuerPrincipalId,admission.authorityReceiptRef,admission.scope,recipientPrincipalIds,admission.issuedAt,admission.expiresAt,admission.nonce,admission.decisionDigest,admission.signatureRef,admission.revocationRef??null]
+      `INSERT INTO public.comms_admissions(intent_id,decision,issuer_principal_id,authority_receipt_ref,scope,recipient_principal_ids,issued_at,expires_at,nonce,decision_digest,signature_ref,crop_proof_ref,crop_proof_digest,revocation_ref)
+       VALUES ($1,'ALLOW',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING admission_id`,
+      [intent.intentId,admission.issuerPrincipalId,admission.authorityReceiptRef,admission.scope,recipientPrincipalIds,admission.issuedAt,admission.expiresAt,admission.nonce,admission.decisionDigest,admission.signatureRef,admission.cropProofRef,admission.cropProofDigest,admission.revocationRef??null]
     );
     const admissionId=ar.rows[0].admission_id;
     await c.query(`UPDATE public.comms_intents SET status='ADMITTED' WHERE intent_id=$1`,[intent.intentId]);

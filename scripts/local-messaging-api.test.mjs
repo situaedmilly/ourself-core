@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
 import { createLocalMessagingServer, listenLocalMessagingServer } from "../src/communications/local-messaging-api.mjs";
+import { createCommunicationsAdmissionAdapter } from "../src/communications/crop-admission-adapter.mjs";
 
 const databaseUrl=process.env.DATABASE_URL;
 if(process.env.OURSELF_COMMS_TEST_DATABASE!=="1"||!databaseUrl) throw new Error("SAFETY_GATE: use an explicitly designated disposable database.");
@@ -34,14 +35,28 @@ try {
   );
   const authenticateRequest=req=>({principalId:req.headers["x-test-principal"]??null});
   const authorizeConversation=async({participantPrincipalIds})=>participantPrincipalIds.every(id=>[senderId,recipientId].includes(id));
-  // TEST-ONLY verifier fixture; it is not an OURSELF institutional trust root.
-  const authorizeIntent=async intent=>({
-    decision:"ALLOW",intentId:intent.intentId,issuerPrincipalId:senderId,
-    authorityReceiptRef:"test-only:authority-receipt",
-    scope:["SEND_MESSAGE","LOCAL_ONLY"],recipientPrincipalIds:intent.recipientPrincipalIds,
-    issuedAt:new Date(Date.now()-1000),expiresAt:new Date(Date.now()+60000),
-    nonce:randomUUID(),decisionDigest:"sha256:test-only-decision",signatureRef:"test-only:signature-fixture",
-    verification:{verified:true,signatureValid:true,issuerTrusted:true,revocationChecked:true,scopeMatched:true,nonceFresh:true}
+  // TEST-ONLY authority and causal evidence fixtures; neither is an OURSELF trust root.
+  const authorizeIntent=createCommunicationsAdmissionAdapter({
+    authorityVerifier:{
+      verify:async intent=>({
+        verified:true,decision:"ALLOW",intentId:intent.intentId,issuerPrincipalId:senderId,
+        authorityReceiptRef:"test-only:authority:"+intent.intentId,
+        scope:["SEND_MESSAGE","LOCAL_ONLY"],recipientPrincipalIds:intent.recipientPrincipalIds,
+        issuedAt:new Date(Date.now()-1000),expiresAt:new Date(Date.now()+60000),
+        nonce:randomUUID(),decisionDigest:"sha256:test-only-decision",signatureRef:"test-only:signature-fixture",
+        verification:{verified:true,signatureValid:true,issuerTrusted:true,revocationChecked:true,scopeMatched:true,nonceFresh:true}
+      })
+    },
+    causalEventFactory:async({intent})=>{
+      const first="principal:"+intent.intentId,second="membership:"+intent.intentId;
+      const makeEvent=(eventId,parents=[])=>({
+        event_id:eventId,reality_id:"OURSELF",instance_id:"local-api-test",parents,
+        authority:{status:"ADMITTED",reference:"test-only:"+eventId},
+        execution:{status:"OBSERVED",receipt_id:"test-only-receipt:"+eventId,pre_state_hash:"pre:"+eventId,post_state_hash:"post:"+eventId},
+        evidence:{status:"VERIFIED",digest:"sha256:"+eventId}
+      });
+      return [makeEvent(first),makeEvent(second,[first])];
+    }
   });
 
   server=createLocalMessagingServer({pool,authenticateRequest,authorizeConversation,authorizeIntent});

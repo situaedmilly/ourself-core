@@ -1019,6 +1019,14 @@
         },
         "revocation_ref": {
           "type": "string"
+        },
+        "crop_proof_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "crop_proof_digest": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "required": [
@@ -1033,7 +1041,9 @@
         "expires_at",
         "nonce",
         "decision_digest",
-        "signature_ref"
+        "signature_ref",
+        "crop_proof_ref",
+        "crop_proof_digest"
       ]
     },
     "Attempt": {

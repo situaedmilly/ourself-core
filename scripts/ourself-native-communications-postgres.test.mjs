@@ -83,8 +83,8 @@ try {
   ));
 
   const admission = await client.query(`
-    INSERT INTO public.comms_admissions(intent_id,decision,issuer_principal_id,authority_receipt_ref,scope,issued_at,expires_at,nonce,decision_digest,signature_ref)
-    VALUES ($1,'ALLOW',$2,'authority:test',ARRAY['SEND_MESSAGE'],now(),now()+interval '5 minutes','nonce-allow-test','sha256:decision-test','signature:test')
+    INSERT INTO public.comms_admissions(intent_id,decision,issuer_principal_id,authority_receipt_ref,scope,issued_at,expires_at,nonce,decision_digest,signature_ref,crop_proof_ref,crop_proof_digest)
+    VALUES ($1,'ALLOW',$2,'authority:test',ARRAY['SEND_MESSAGE'],now(),now()+interval '5 minutes','nonce-allow-test','sha256:decision-test','signature:test','CROP:0.1:sha256:crop-allow','sha256:crop-allow')
     RETURNING admission_id
   `,[intentId,sender]);
   const route = await client.query(`
@@ -102,8 +102,8 @@ try {
   await client.query("UPDATE public.comms_attempts SET status='PERSISTED_LOCALLY' WHERE attempt_id=$1",[attempt.rows[0].attempt_id]);
 
   const denied = await client.query(`
-    INSERT INTO public.comms_admissions(intent_id,decision,issuer_principal_id,authority_receipt_ref,scope,issued_at,expires_at,nonce,decision_digest,signature_ref)
-    VALUES ($1,'DENY',$2,'authority:deny',ARRAY['SEND_MESSAGE'],now(),now()+interval '5 minutes','nonce-deny-test','sha256:deny-test','signature:deny')
+    INSERT INTO public.comms_admissions(intent_id,decision,issuer_principal_id,authority_receipt_ref,scope,issued_at,expires_at,nonce,decision_digest,signature_ref,crop_proof_ref,crop_proof_digest)
+    VALUES ($1,'DENY',$2,'authority:deny',ARRAY['SEND_MESSAGE'],now(),now()+interval '5 minutes','nonce-deny-test','sha256:deny-test','signature:deny','CROP:0.1:sha256:crop-deny','sha256:crop-deny')
     RETURNING admission_id
   `,[intentId,sender]);
   await rejects("denied admission cannot create an attempt",()=>client.query(`
@@ -172,7 +172,7 @@ try {
   await client.query("UPDATE public.comms_intents SET status='VALIDATED' WHERE intent_id=$1",[nativeIntent.rows[0].intent_id]);
   await client.query("UPDATE public.comms_intents SET status='ADMITTED' WHERE intent_id=$1",[nativeIntent.rows[0].intent_id]);
   const nativeAdmission = await client.query(
-    "INSERT INTO public.comms_admissions(intent_id,decision,issuer_principal_id,authority_receipt_ref,scope,issued_at,expires_at,nonce,decision_digest,signature_ref) VALUES ($1,'ALLOW',$2,'authority:native',ARRAY['NATIVE_NETWORK'],now(),now()+interval '5 minutes','nonce-native-test','sha256:native-test','signature:native') RETURNING admission_id",
+    "INSERT INTO public.comms_admissions(intent_id,decision,issuer_principal_id,authority_receipt_ref,scope,issued_at,expires_at,nonce,decision_digest,signature_ref,crop_proof_ref,crop_proof_digest) VALUES ($1,'ALLOW',$2,'authority:native',ARRAY['NATIVE_NETWORK'],now(),now()+interval '5 minutes','nonce-native-test','sha256:native-test','signature:native','CROP:0.1:sha256:crop-native','sha256:crop-native') RETURNING admission_id",
     [nativeIntent.rows[0].intent_id,sender]
   );
   await rejects("native-network intent cannot use local-node route",()=>client.query(
@@ -198,8 +198,8 @@ try {
   await client.query("UPDATE public.comms_intents SET status='VALIDATED' WHERE intent_id=$1",[foreignIntent.rows[0].intent_id]);
   await client.query("UPDATE public.comms_intents SET status='ADMITTED' WHERE intent_id=$1",[foreignIntent.rows[0].intent_id]);
   const foreignAdmission = await client.query(`
-    INSERT INTO public.comms_admissions(intent_id,decision,issuer_principal_id,authority_receipt_ref,scope,issued_at,expires_at,nonce,decision_digest,signature_ref)
-    VALUES ($1,'ALLOW',$2,'authority:foreign',ARRAY['FOREIGN_NETWORK'],now(),now()+interval '5 minutes','nonce-foreign-test','sha256:foreign-test','signature:foreign')
+    INSERT INTO public.comms_admissions(intent_id,decision,issuer_principal_id,authority_receipt_ref,scope,issued_at,expires_at,nonce,decision_digest,signature_ref,crop_proof_ref,crop_proof_digest)
+    VALUES ($1,'ALLOW',$2,'authority:foreign',ARRAY['FOREIGN_NETWORK'],now(),now()+interval '5 minutes','nonce-foreign-test','sha256:foreign-test','signature:foreign','CROP:0.1:sha256:crop-foreign','sha256:crop-foreign')
     RETURNING admission_id
   `,[foreignIntent.rows[0].intent_id,sender]);
   await rejects("bounded production adapter blocked by current external-effect posture",()=>client.query(`

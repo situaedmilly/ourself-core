@@ -93,7 +93,7 @@ Never infer a later stage from an earlier stage. Conflicting receipts trigger Re
 
 ## PostgreSQL realization candidate
 
-`db/migrations/003_ourself_native_communications.sql` adds 19 communications persistence tables without modifying the legacy TextNow or REVERSELF tables. It includes foreign-key relationships, idempotency constraints, 10 triggers, state-transition guards, admission-to-attempt linkage, route/effect matching, append-only message and evidence surfaces, a transactional outbox, and row-level security enabled without client policies.
+`db/migrations/003_ourself_native_communications.sql` adds 19 communications persistence tables without modifying the legacy TextNow or REVERSELF tables. It includes foreign-key relationships, idempotency constraints, 10 triggers, state-transition guards, admission-to-attempt linkage with persisted CROP proof references/digests, route/effect matching, append-only message and evidence surfaces, a transactional outbox, and row-level security enabled without client policies.
 
 Messages snapshot `membership_version`. Database guards require an open conversation, an active sender and recipient at that version, a recipient-owned address, and a contiguous per-conversation sequence serialized by a conversation-row lock. `LOCAL_NODE` attempts have an explicit `PERSISTED_LOCALLY` state rather than borrowing adapter-acceptance semantics.
 
@@ -103,7 +103,7 @@ Messages snapshot `membership_version`. Database guards require an open conversa
 
 ### Security boundary
 
-The SQL admission trigger checks intent linkage, ALLOW decision, expiry, and route class. It does **not** cryptographically verify `signature_ref`, issuer trust, revocation, or institutional authority. Those checks must be performed by a separately trusted verifier before a production-capable runtime can admit an Attempt.
+The SQL admission trigger checks intent linkage, ALLOW decision, expiry, and route class. CROP proof reference and digest are persisted with each Admission; the API recomputes the digest before persistence. It does **not** cryptographically verify `signature_ref`, issuer trust, revocation, or institutional authority. Those checks must be performed by a separately trusted verifier before a production-capable runtime can admit an Attempt.
 
 RLS is enabled with no client policies. Table-owner and superuser bypass, plus deployment-role configuration, remain explicit review items. The current migration is a persistence candidate, not an admitted application security boundary.
 

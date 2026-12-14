@@ -7,7 +7,8 @@
     "textnow:runtime": "bash scripts/textnow-runtime.sh",
     "communications:postgres:test": "node scripts/ourself-native-communications-postgres.test.mjs",
     "communications:schema:test": "node scripts/communications-schema.test.mjs",
-    "communications:local-api:test": "node scripts/local-messaging-api.test.mjs"
+    "communications:local-api:test": "node scripts/local-messaging-api.test.mjs",
+    "communications:crop:test": "node --test packages/crop-order-proof/test/index.test.mjs packages/authority-gated-actuation/test/index.test.mjs scripts/crop-admission-adapter.test.mjs"
   },
   "dependencies": {
     "pg": "^8.16.3"

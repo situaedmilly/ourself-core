@@ -188,6 +188,8 @@ CREATE TABLE IF NOT EXISTS public.comms_admissions (
   nonce TEXT NOT NULL,
   decision_digest TEXT NOT NULL,
   signature_ref TEXT NOT NULL,
+  crop_proof_ref TEXT NOT NULL,
+  crop_proof_digest TEXT NOT NULL,
   revocation_ref TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   CHECK (expires_at > issued_at),
