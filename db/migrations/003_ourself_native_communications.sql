@@ -135,7 +135,7 @@ CREATE TABLE IF NOT EXISTS public.comms_routes (
   route_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   source_endpoint_id UUID REFERENCES public.comms_endpoints(endpoint_id),
   destination_address_id UUID NOT NULL REFERENCES public.comms_addresses(address_id),
-  transport_class TEXT NOT NULL CHECK (transport_class IN ('NATIVE_IP','STORE_FORWARD','FOREIGN_ADAPTER')),
+  transport_class TEXT NOT NULL CHECK (transport_class IN ('LOCAL_NODE','NATIVE_IP','STORE_FORWARD','FOREIGN_ADAPTER')),
   adapter_id UUID REFERENCES public.comms_adapters(adapter_id),
   jurisdiction_codes TEXT[] NOT NULL DEFAULT '{}',
   capabilities TEXT[] NOT NULL DEFAULT '{}',
@@ -147,7 +147,7 @@ CREATE TABLE IF NOT EXISTS public.comms_routes (
   CHECK (
     (transport_class='FOREIGN_ADAPTER' AND adapter_id IS NOT NULL)
     OR
-    (transport_class IN ('NATIVE_IP','STORE_FORWARD') AND adapter_id IS NULL)
+    (transport_class IN ('LOCAL_NODE','NATIVE_IP','STORE_FORWARD') AND adapter_id IS NULL)
   )
 );
 CREATE INDEX IF NOT EXISTS comms_routes_destination_availability_idx ON public.comms_routes(destination_address_id,availability);
@@ -300,7 +300,14 @@ DECLARE
   a RECORD;
   r RECORD;
   adapter RECORD;
+  intent_row RECORD;
 BEGIN
+  SELECT status,requested_effect INTO intent_row
+  FROM public.comms_intents WHERE intent_id=NEW.intent_id;
+  IF NOT FOUND OR intent_row.status <> 'ADMITTED' THEN
+    RAISE EXCEPTION 'OURSELF_COMMUNICATIONS_INTENT_NOT_ADMITTED';
+  END IF;
+
   SELECT intent_id,decision,expires_at INTO a
   FROM public.comms_admissions WHERE admission_id=NEW.admission_id;
   IF NOT FOUND OR a.intent_id <> NEW.intent_id OR a.decision <> 'ALLOW' OR a.expires_at <= now() THEN
@@ -314,6 +321,11 @@ BEGIN
   END IF;
   IF NEW.adapter_id IS DISTINCT FROM r.adapter_id THEN
     RAISE EXCEPTION 'OURSELF_COMMUNICATIONS_ATTEMPT_ADAPTER_ROUTE_MISMATCH';
+  END IF;
+  IF (intent_row.requested_effect='LOCAL_ONLY' AND r.transport_class <> 'LOCAL_NODE') OR
+     (intent_row.requested_effect='NATIVE_NETWORK' AND r.transport_class NOT IN ('NATIVE_IP','STORE_FORWARD')) OR
+     (intent_row.requested_effect='FOREIGN_NETWORK' AND r.transport_class <> 'FOREIGN_ADAPTER') THEN
+    RAISE EXCEPTION 'OURSELF_COMMUNICATIONS_EFFECT_ROUTE_CLASS_MISMATCH';
   END IF;
 
   IF r.transport_class='FOREIGN_ADAPTER' THEN
