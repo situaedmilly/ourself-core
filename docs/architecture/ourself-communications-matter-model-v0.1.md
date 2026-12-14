@@ -129,7 +129,7 @@ This composition is still a candidate integration. R3 returns candidate trust/re
 
 The local OURSELFD health endpoint currently exposes `CREATE_LOCAL_WITNESS` as its capability, reports `issuer_registry_default_deny=true`, and identifies its graph boundary as `LOCAL_FILE_ADAPTER_ONLY`. AgentBridge `/ourself/state` reports admission not granted, dispatch unauthorized, authority unchanged, and external effects false.
 
-Accordingly, the new communications API is not yet wired to an admitted OURSELF principal authenticator or OSOS issuer. The R3/R5 composition is ready for those dependencies, but neither the local witness capability nor a successful candidate test can substitute for institutional admission.
+The exact issuer result contract is defined in `schemas/osos-communications-admission-issuer-result.v0.1.schema.json`; the verified runtime evidence and founder decision boundary are recorded in `docs/architecture/ourself-communications-authority-admission-gate-v0.1.md`.\n\nAccordingly, the new communications API is not yet wired to an admitted OURSELF principal authenticator or OSOS issuer. The R3/R5 composition is ready for those dependencies, but neither the local witness capability nor a successful candidate test can substitute for institutional admission.
 
 ## Implementation boundary
 

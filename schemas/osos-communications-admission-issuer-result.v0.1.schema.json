@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ourself.invalid/schemas/osos-communications-admission-issuer-result.v0.1.schema.json",
+  "title": "OSOS Communications Admission Issuer Result v0.1",
+  "description": "Required result contract for an independently admitted OSOS issuer. Shape validation does not authenticate signatures or create institutional authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "decision": {
+      "const": "ALLOW"
+    },
+    "intentId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "issuerPrincipalId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "authorityReceiptRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "minItems": 2,
+      "allOf": [
+        {
+          "contains": {
+            "const": "SEND_MESSAGE"
+          }
+        },
+        {
+          "contains": {
+            "const": "LOCAL_ONLY"
+          }
+        }
+      ]
+    },
+    "recipientPrincipalIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "issuedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "nonce": {
+      "type": "string",
+      "minLength": 1
+    },
+    "decisionDigest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "signatureRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "contextBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "principalId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "grantId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capabilityId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1
+        },
+        "realityId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation": {
+          "const": "SEND_MESSAGE"
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "minItems": 2,
+          "allOf": [
+            {
+              "contains": {
+                "const": "SEND_MESSAGE"
+              }
+            },
+            {
+              "contains": {
+                "const": "LOCAL_ONLY"
+              }
+            }
+          ]
+        },
+        "policyVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trustSequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "trustDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "revocationSequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "revocationHead": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "requestId",
+        "principalId",
+        "grantId",
+        "capabilityId",
+        "audience",
+        "realityId",
+        "operation",
+        "scopes",
+        "policyVersion",
+        "trustSequence",
+        "trustDigest",
+        "revocationSequence",
+        "revocationHead"
+      ]
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "verified": {
+          "const": true
+        },
+        "signatureValid": {
+          "const": true
+        },
+        "issuerTrusted": {
+          "const": true
+        },
+        "revocationChecked": {
+          "const": true
+        },
+        "scopeMatched": {
+          "const": true
+        },
+        "nonceFresh": {
+          "const": true
+        }
+      },
+      "required": [
+        "verified",
+        "signatureValid",
+        "issuerTrusted",
+        "revocationChecked",
+        "scopeMatched",
+        "nonceFresh"
+      ]
+    }
+  },
+  "required": [
+    "decision",
+    "intentId",
+    "issuerPrincipalId",
+    "authorityReceiptRef",
+    "scope",
+    "recipientPrincipalIds",
+    "issuedAt",
+    "expiresAt",
+    "nonce",
+    "decisionDigest",
+    "signatureRef",
+    "contextBinding",
+    "verification"
+  ]
+}

@@ -10,6 +10,58 @@ const schema = JSON.parse(fs.readFileSync(
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 addFormats(ajv);
 const validate = ajv.compile(schema);
+const issuerSchema = JSON.parse(fs.readFileSync(
+  new URL("../schemas/osos-communications-admission-issuer-result.v0.1.schema.json", import.meta.url),
+  "utf8"
+));
+const validateIssuer = ajv.compile(issuerSchema);
+const issuerResult = {
+  decision: "ALLOW",
+  intentId: "00000000-0000-4000-8000-000000000002",
+  issuerPrincipalId: "00000000-0000-4000-8000-000000000001",
+  authorityReceiptRef: "osos-receipt:test",
+  scope: ["SEND_MESSAGE", "LOCAL_ONLY"],
+  recipientPrincipalIds: ["00000000-0000-4000-8000-000000000003"],
+  issuedAt: "2026-12-14T00:00:00Z",
+  expiresAt: "2026-12-14T00:05:00Z",
+  nonce: "test-nonce",
+  decisionDigest: "sha256:" + "c".repeat(64),
+  signatureRef: "signature:test",
+  contextBinding: {
+    requestId: "00000000-0000-4000-8000-000000000002",
+    principalId: "00000000-0000-4000-8000-000000000001",
+    grantId: "grant:test",
+    capabilityId: "capability:send-message",
+    audience: "ourself-native-communications",
+    realityId: "OURSELF",
+    operation: "SEND_MESSAGE",
+    scopes: ["SEND_MESSAGE", "LOCAL_ONLY"],
+    policyVersion: "policy-3",
+    trustSequence: 8,
+    trustDigest: "a".repeat(64),
+    revocationSequence: 7,
+    revocationHead: "b".repeat(64)
+  },
+  verification: {
+    verified: true,
+    signatureValid: true,
+    issuerTrusted: true,
+    revocationChecked: true,
+    scopeMatched: true,
+    nonceFresh: true
+  }
+};
+assert.equal(validateIssuer(issuerResult), true, "valid OSOS issuer result: " + JSON.stringify(validateIssuer.errors));
+const invalidIssuerResults = [
+  { ...issuerResult, verification: { ...issuerResult.verification, signatureValid: false } },
+  { ...issuerResult, scope: ["SEND_MESSAGE"] },
+  { ...issuerResult, contextBinding: { ...issuerResult.contextBinding, operation: "FOREIGN_SEND" } },
+  { ...issuerResult, decision: "DENY" }
+];
+for (const candidate of invalidIssuerResults) {
+  assert.equal(validateIssuer(candidate), false, "invalid OSOS issuer result unexpectedly passed");
+}
+
 const timestamp = "2026-12-14T00:00:00Z";
 
 const valid = {
@@ -110,5 +162,7 @@ console.log(JSON.stringify({
   schema: "JSON Schema 2020-12",
   valid_definitions: Object.keys(valid).length,
   invalid_constraints_rejected: invalid.length,
+  osos_issuer_result_valid: true,
+  osos_issuer_invalid_constraints_rejected: invalidIssuerResults.length,
   result: "PASSED"
 }, null, 2));
