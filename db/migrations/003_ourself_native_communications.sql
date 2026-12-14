@@ -82,6 +82,7 @@ CREATE TABLE IF NOT EXISTS public.comms_messages (
   conversation_id UUID NOT NULL REFERENCES public.comms_conversations(conversation_id),
   sender_principal_id UUID NOT NULL REFERENCES public.comms_principals(principal_id),
   payload JSONB NOT NULL CHECK (jsonb_typeof(payload)='object'),
+  CHECK ((payload ? 'content_ref') <> (payload ? 'inline_text')),
   content_type TEXT NOT NULL,
   content_digest TEXT NOT NULL,
   byte_length BIGINT NOT NULL CHECK (byte_length >= 0),
