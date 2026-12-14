@@ -107,6 +107,16 @@ The SQL admission trigger checks intent linkage, ALLOW decision, expiry, and rou
 
 RLS is enabled with no client policies. Table-owner and superuser bypass, plus deployment-role configuration, remain explicit review items. The current migration is a persistence candidate, not an admitted application security boundary.
 
+## Local messaging API candidate
+
+`src/communications/local-messaging-api.mjs` implements a loopback-oriented HTTP API candidate for conversation creation, local message persistence, idempotent retry, and conversation message retrieval. The listen helper refuses non-loopback bind addresses. The server requires injected OURSELF principal authentication, conversation-membership authorization, and a trusted intent authority verifier; missing authentication or authority dependencies fail closed.
+
+A successful send creates a `LOCAL_ONLY` Intent, obtains a verifier-issued Admission, persists the immutable Message and recipient bindings, creates `LOCAL_NODE` Attempts, writes a transactional outbox event, and records an `UNVERIFIED` local `QUEUED` receipt. The response is `PERSISTED_LOCALLY`. Outbox dispatch is deliberately not implemented; no endpoint delivery, network submission, or external communications effect is claimed.
+
+`scripts/local-messaging-api.test.mjs` passed **19 checks** against a separate disposable PostgreSQL 17.12 database. The test authenticator uses an explicit test header and the test authority verifier is a test-only fixture. These fixtures do not establish OURSELF identity or institutional authority and must never be used as production adapters.
+
+Run with `npm run communications:local-api:test` and an explicitly designated loopback database whose name ends in `_test`.
+
 ## Implementation boundary
 
 This artifact is a schema candidate. It does not authorize production traffic, carrier or aggregator integration, phone-number provisioning, paid commitments, or external delivery claims.
