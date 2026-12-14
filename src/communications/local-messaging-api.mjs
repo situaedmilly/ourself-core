@@ -189,7 +189,7 @@ async function sendLocalMessage(pool,args) {
   const intent={intentId:prepared.intentId,actorPrincipalId,conversationId,recipientPrincipalIds,requestedEffect:"LOCAL_ONLY",action:"SEND_MESSAGE",payloadDigest,payloadRef,idempotencyKey,membershipVersion:prepared.membershipVersion,policyRef:prepared.policyRef};
   let admission;
   try { admission=verifiedAdmission(await authorizeIntent(intent),intent); }
-  catch(error) { if(error instanceof ApiError&&error.status===403) await rejectIntent(pool,intent.intentId); throw error; }
+  catch(error) { if((error instanceof ApiError||error?.status===403)&&error.status===403) await rejectIntent(pool,intent.intentId); throw error; }
 
   return tx(pool,async c=>{
     const cr=await c.query(`SELECT conversation_id,membership_version,policy_ref,status FROM public.comms_conversations WHERE conversation_id=$1 FOR UPDATE`,[conversationId]);
@@ -421,6 +421,8 @@ export function createLocalMessagingServer({pool,authenticateRequest,authorizeCo
       throw new ApiError(404,"ROUTE_NOT_FOUND","No matching local communications route exists.");
     } catch(error) {
       if(error instanceof ApiError) return json(res,error.status,{error:error.code,message:error.message});
+      if(Number.isInteger(error?.status)&&error.status>=400&&error.status<500&&typeof error.code==="string")
+        return json(res,error.status,{error:error.code,message:error.message??error.code});
       if(error?.code==="23503") return json(res,422,{error:"REFERENTIAL_INTEGRITY",message:"Referenced OURSELF matter object does not exist."});
       if(error?.code==="23505") return json(res,409,{error:"IDEMPOTENCY_OR_UNIQUENESS_CONFLICT",message:"Duplicate operation or matter identity was rejected."});
       return json(res,500,{error:"INTERNAL_ERROR",message:"The local communications operation failed."});

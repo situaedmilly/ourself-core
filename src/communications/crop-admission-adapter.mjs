@@ -45,7 +45,10 @@ export function createCommunicationsAdmissionAdapter({
   return async function authorizeIntent(intent) {
     const authority = await authorityVerifier.verify(intent);
     if (!authority || authority.verified !== true) {
-      throw new Error("AUTHORITY_UNVERIFIED");
+      const error = new Error(authority?.reason ?? "AUTHORITY_UNVERIFIED");
+      error.status = 403;
+      error.code = authority?.reason ?? "AUTHORITY_UNVERIFIED";
+      throw error;
     }
     if (authority.intentId !== intent.intentId) {
       throw new Error("AUTHORITY_INTENT_MISMATCH");

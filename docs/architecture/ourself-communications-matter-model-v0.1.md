@@ -117,6 +117,20 @@ A successful send creates a `LOCAL_ONLY` Intent, obtains a verifier-issued Admis
 
 Run with `npm run communications:local-api:test` and an explicitly designated loopback database whose name ends in `_test`.
 
+## THIRDSERVEREYE authority bridge candidate
+
+The communications authority path now has a composition adapter at `src/communications/third-eye-authority-verifier.mjs`. It composes the pinned R3 trust/revocation evaluator and R5 protected typed-verification interface, then requires a separate OSOS admission issuer. The outer communications admission adapter binds the resulting signed decision to a CROP proof.
+
+The exact upstream R3 and R5 source, contracts, and tests are pinned under `vendor/third-eye`. `scripts/verify-third-eye-vendor.mjs` checks all six vendored Git blob hashes against the recorded upstream commits. The candidate test command is `npm run communications:authority:test`. It passed **40/40 tests**, including the pinned upstream R3/R5 suites, seven composition tests, and the CROP adapter tests.
+
+This composition is still a candidate integration. R3 returns candidate trust/revocation verification; R5 returns evidence-only and explicitly does not create admission. The OSOS admission issuer, production issuer registry, cryptographic key custody, durable nonce store, independent witness service, and real context resolver remain injected dependencies. Tests use synthetic trust snapshots, signatures, witness receipts, nonce storage, and an OSOS issuer fixture. They do not create production authority.
+
+## Current local runtime integration evidence
+
+The local OURSELFD health endpoint currently exposes `CREATE_LOCAL_WITNESS` as its capability, reports `issuer_registry_default_deny=true`, and identifies its graph boundary as `LOCAL_FILE_ADAPTER_ONLY`. AgentBridge `/ourself/state` reports admission not granted, dispatch unauthorized, authority unchanged, and external effects false.
+
+Accordingly, the new communications API is not yet wired to an admitted OURSELF principal authenticator or OSOS issuer. The R3/R5 composition is ready for those dependencies, but neither the local witness capability nor a successful candidate test can substitute for institutional admission.
+
 ## Implementation boundary
 
 This artifact is a schema candidate. It does not authorize production traffic, carrier or aggregator integration, phone-number provisioning, paid commitments, or external delivery claims.
