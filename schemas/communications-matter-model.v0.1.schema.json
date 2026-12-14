@@ -1,0 +1,1065 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ourself.invalid/schemas/communications-matter-model.v0.1.schema.json",
+  "title": "OURSELF Communications Matter Model v0.1",
+  "description": "Transport-neutral canonical contracts. A schema-valid object is not authority, admission, execution, or proof of effect.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Principal"
+    },
+    {
+      "$ref": "#/$defs/Address"
+    },
+    {
+      "$ref": "#/$defs/Endpoint"
+    },
+    {
+      "$ref": "#/$defs/Conversation"
+    },
+    {
+      "$ref": "#/$defs/Message"
+    },
+    {
+      "$ref": "#/$defs/Session"
+    },
+    {
+      "$ref": "#/$defs/Route"
+    },
+    {
+      "$ref": "#/$defs/Adapter"
+    },
+    {
+      "$ref": "#/$defs/Intent"
+    },
+    {
+      "$ref": "#/$defs/Admission"
+    },
+    {
+      "$ref": "#/$defs/Attempt"
+    },
+    {
+      "$ref": "#/$defs/Receipt"
+    },
+    {
+      "$ref": "#/$defs/Recontact"
+    }
+  ],
+  "$defs": {
+    "Principal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "Principal"
+          ]
+        },
+        "principal_id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "PERSON",
+            "ORGANIZATION",
+            "DEVICE",
+            "SERVICE",
+            "AGENT"
+          ]
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ACTIVE",
+            "SUSPENDED",
+            "REVOKED",
+            "DELETED"
+          ]
+        },
+        "authority_domain": {
+          "type": "string"
+        },
+        "key_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "type",
+        "principal_id",
+        "kind",
+        "status",
+        "authority_domain",
+        "created_at"
+      ]
+    },
+    "Address": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "Address"
+          ]
+        },
+        "address_id": {
+          "type": "string"
+        },
+        "owner_principal_id": {
+          "type": "string"
+        },
+        "address_type": {
+          "type": "string",
+          "enum": [
+            "PRINCIPAL",
+            "DEVICE",
+            "SERVICE",
+            "ROOM",
+            "ALIAS"
+          ]
+        },
+        "namespace": {
+          "type": "string",
+          "enum": [
+            "OURSELF",
+            "EXTERNAL"
+          ]
+        },
+        "value": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "PRIVATE",
+            "CONVERSATION",
+            "ORG",
+            "PUBLIC"
+          ]
+        },
+        "resolver_ref": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ACTIVE",
+            "SUSPENDED",
+            "REVOKED",
+            "EXPIRED"
+          ]
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "valid_until": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "external_binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "provider": {
+              "type": "string"
+            },
+            "external_id": {
+              "type": "string"
+            },
+            "binding_type": {
+              "type": "string",
+              "enum": [
+                "PHONE_NUMBER",
+                "EMAIL",
+                "USERNAME",
+                "APP_ID",
+                "OTHER"
+              ]
+            }
+          },
+          "required": [
+            "provider",
+            "external_id",
+            "binding_type"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "address_id",
+        "owner_principal_id",
+        "address_type",
+        "namespace",
+        "value",
+        "scope",
+        "status"
+      ]
+    },
+    "Endpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "Endpoint"
+          ]
+        },
+        "endpoint_id": {
+          "type": "string"
+        },
+        "principal_id": {
+          "type": "string"
+        },
+        "endpoint_kind": {
+          "type": "string",
+          "enum": [
+            "CLIENT",
+            "DEVICE",
+            "SERVICE",
+            "NODE"
+          ]
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "TEXT",
+              "STRUCTURED_DATA",
+              "FILE",
+              "AUDIO",
+              "VIDEO",
+              "PRESENCE",
+              "STORE_FORWARD"
+            ]
+          }
+        },
+        "key_ref": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "AVAILABLE",
+            "UNAVAILABLE",
+            "SUSPENDED",
+            "REVOKED"
+          ]
+        },
+        "last_seen_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lease_expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "node_ref": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "endpoint_id",
+        "principal_id",
+        "endpoint_kind",
+        "capabilities",
+        "status"
+      ]
+    },
+    "Conversation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "Conversation"
+          ]
+        },
+        "conversation_id": {
+          "type": "string"
+        },
+        "created_by_principal_id": {
+          "type": "string"
+        },
+        "participant_principal_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "membership_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "policy_ref": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "OPEN",
+            "ARCHIVED",
+            "LOCKED",
+            "DELETED"
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "type",
+        "conversation_id",
+        "created_by_principal_id",
+        "participant_principal_ids",
+        "membership_version",
+        "policy_ref",
+        "status",
+        "created_at"
+      ]
+    },
+    "Message": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "Message"
+          ]
+        },
+        "message_id": {
+          "type": "string"
+        },
+        "conversation_id": {
+          "type": "string"
+        },
+        "sender_principal_id": {
+          "type": "string"
+        },
+        "recipient_principal_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "content_type": {
+              "type": "string"
+            },
+            "content_ref": {
+              "type": "string"
+            },
+            "inline_text": {
+              "type": "string"
+            },
+            "content_digest": {
+              "type": "string"
+            },
+            "byte_length": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "encryption_ref": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "content_type"
+          ]
+        },
+        "policy_ref": {
+          "type": "string"
+        },
+        "causation_id": {
+          "type": "string"
+        },
+        "correlation_id": {
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "immutability": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "required": [
+        "type",
+        "message_id",
+        "conversation_id",
+        "sender_principal_id",
+        "recipient_principal_ids",
+        "created_at",
+        "payload",
+        "policy_ref",
+        "immutability"
+      ]
+    },
+    "Session": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "Session"
+          ]
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "conversation_id": {
+          "type": "string"
+        },
+        "initiator_principal_id": {
+          "type": "string"
+        },
+        "participant_principal_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "media_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "AUDIO",
+              "VIDEO",
+              "SCREEN",
+              "DATA"
+            ]
+          }
+        },
+        "signaling_ref": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PROPOSED",
+            "RINGING",
+            "ACCEPTED",
+            "ACTIVE",
+            "HELD",
+            "ENDED",
+            "FAILED",
+            "EXPIRED"
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ended_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "type",
+        "session_id",
+        "initiator_principal_id",
+        "participant_principal_ids",
+        "media_types",
+        "status",
+        "created_at",
+        "expires_at"
+      ]
+    },
+    "Route": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "Route"
+          ]
+        },
+        "route_id": {
+          "type": "string"
+        },
+        "source_endpoint_id": {
+          "type": "string"
+        },
+        "destination_address_id": {
+          "type": "string"
+        },
+        "transport_class": {
+          "type": "string",
+          "enum": [
+            "NATIVE_IP",
+            "STORE_FORWARD",
+            "FOREIGN_ADAPTER"
+          ]
+        },
+        "adapter_id": {
+          "type": "string"
+        },
+        "jurisdiction_codes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "TEXT",
+              "STRUCTURED_DATA",
+              "FILE",
+              "AUDIO",
+              "VIDEO",
+              "PRESENCE"
+            ]
+          }
+        },
+        "trust_policy_ref": {
+          "type": "string"
+        },
+        "cost_policy_ref": {
+          "type": "string"
+        },
+        "availability": {
+          "type": "string",
+          "enum": [
+            "AVAILABLE",
+            "DEGRADED",
+            "UNAVAILABLE",
+            "UNKNOWN"
+          ]
+        },
+        "valid_until": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "type",
+        "route_id",
+        "destination_address_id",
+        "transport_class",
+        "capabilities",
+        "availability"
+      ]
+    },
+    "Adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "Adapter"
+          ]
+        },
+        "adapter_id": {
+          "type": "string"
+        },
+        "adapter_class": {
+          "type": "string",
+          "enum": [
+            "NATIVE_NODE",
+            "SMS_SMPP",
+            "SIP",
+            "EMAIL",
+            "PLATFORM_API",
+            "OTHER"
+          ]
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "protocol_version": {
+          "type": "string"
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "TEXT",
+              "STRUCTURED_DATA",
+              "FILE",
+              "AUDIO",
+              "VIDEO",
+              "PRESENCE"
+            ]
+          }
+        },
+        "lifecycle": {
+          "type": "string",
+          "enum": [
+            "PROPOSED",
+            "TEST_ONLY",
+            "ADMITTED",
+            "SUSPENDED",
+            "REVOKED",
+            "RETIRED"
+          ]
+        },
+        "authority_ref": {
+          "type": "string"
+        },
+        "jurisdiction_codes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "secret_ref": {
+          "type": "string"
+        },
+        "external_effect_scope": {
+          "type": "string",
+          "enum": [
+            "NONE",
+            "SANDBOX",
+            "BOUNDED_PRODUCTION"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "adapter_id",
+        "adapter_class",
+        "protocol",
+        "protocol_version",
+        "capabilities",
+        "lifecycle",
+        "external_effect_scope"
+      ]
+    },
+    "Intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "Intent"
+          ]
+        },
+        "intent_id": {
+          "type": "string"
+        },
+        "actor_principal_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "SEND_MESSAGE",
+            "START_SESSION",
+            "SHARE_MEDIA",
+            "UPDATE_PRESENCE",
+            "RESOLVE_ADDRESS"
+          ]
+        },
+        "conversation_id": {
+          "type": "string"
+        },
+        "target_address_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "payload_ref": {
+          "type": "string"
+        },
+        "policy_context_ref": {
+          "type": "string"
+        },
+        "requested_effect": {
+          "type": "string",
+          "enum": [
+            "LOCAL_ONLY",
+            "NATIVE_NETWORK",
+            "FOREIGN_NETWORK"
+          ]
+        },
+        "idempotency_key": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "DRAFTED",
+            "DECLARED",
+            "VALIDATED",
+            "ADMITTED",
+            "REJECTED",
+            "EXPIRED",
+            "CANCELLED"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "intent_id",
+        "actor_principal_id",
+        "action",
+        "requested_effect",
+        "idempotency_key",
+        "created_at",
+        "status"
+      ]
+    },
+    "Admission": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "Admission"
+          ]
+        },
+        "admission_id": {
+          "type": "string"
+        },
+        "intent_id": {
+          "type": "string"
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "ALLOW",
+            "DENY"
+          ]
+        },
+        "issuer_principal_id": {
+          "type": "string"
+        },
+        "authority_receipt_ref": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "recipient_principal_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "nonce": {
+          "type": "string"
+        },
+        "decision_digest": {
+          "type": "string"
+        },
+        "signature_ref": {
+          "type": "string"
+        },
+        "revocation_ref": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "admission_id",
+        "intent_id",
+        "decision",
+        "issuer_principal_id",
+        "authority_receipt_ref",
+        "scope",
+        "issued_at",
+        "expires_at",
+        "nonce",
+        "decision_digest"
+      ]
+    },
+    "Attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "Attempt"
+          ]
+        },
+        "attempt_id": {
+          "type": "string"
+        },
+        "intent_id": {
+          "type": "string"
+        },
+        "admission_id": {
+          "type": "string"
+        },
+        "route_id": {
+          "type": "string"
+        },
+        "adapter_id": {
+          "type": "string"
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "idempotency_key": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "CREATED",
+            "ACTUATING",
+            "ACCEPTED_BY_ADAPTER",
+            "SUBMITTED_TO_NETWORK",
+            "FAILED",
+            "UNKNOWN",
+            "CANCELLED"
+          ]
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "failure_code": {
+          "type": "string"
+        },
+        "failure_detail_ref": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "attempt_id",
+        "intent_id",
+        "admission_id",
+        "route_id",
+        "ordinal",
+        "idempotency_key",
+        "status",
+        "started_at"
+      ]
+    },
+    "Receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "Receipt"
+          ]
+        },
+        "receipt_id": {
+          "type": "string"
+        },
+        "attempt_id": {
+          "type": "string"
+        },
+        "observation_source": {
+          "type": "string",
+          "enum": [
+            "LOCAL_RUNTIME",
+            "ADAPTER",
+            "NETWORK",
+            "ENDPOINT",
+            "RECIPIENT",
+            "INDEPENDENT_WITNESS"
+          ]
+        },
+        "observation_type": {
+          "type": "string",
+          "enum": [
+            "QUEUED",
+            "ACCEPTED",
+            "SUBMITTED",
+            "DELIVERED",
+            "READ",
+            "ACKNOWLEDGED",
+            "FAILED",
+            "REJECTED",
+            "EXPIRED"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evidence_ref": {
+          "type": "string"
+        },
+        "evidence_digest": {
+          "type": "string"
+        },
+        "authenticity": {
+          "type": "string",
+          "enum": [
+            "UNVERIFIED",
+            "CRYPTOGRAPHICALLY_VERIFIED",
+            "INDEPENDENTLY_WITNESSED"
+          ]
+        },
+        "issuer_ref": {
+          "type": "string"
+        },
+        "causation_id": {
+          "type": "string"
+        },
+        "supersedes_receipt_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "receipt_id",
+        "attempt_id",
+        "observation_source",
+        "observation_type",
+        "observed_at",
+        "authenticity"
+      ]
+    },
+    "Recontact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "Recontact"
+          ]
+        },
+        "recontact_id": {
+          "type": "string"
+        },
+        "subject_type": {
+          "type": "string",
+          "enum": [
+            "INTENT",
+            "ATTEMPT",
+            "MESSAGE",
+            "SESSION"
+          ]
+        },
+        "subject_id": {
+          "type": "string"
+        },
+        "receipt_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "MISSING_RECEIPT",
+            "CONFLICTING_RECEIPTS",
+            "TIMEOUT",
+            "RETRY",
+            "MANUAL_REVIEW"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "OPEN",
+            "RECONCILING",
+            "RESOLVED",
+            "UNRESOLVED",
+            "CLOSED"
+          ]
+        },
+        "opened_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "closed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "resolution_ref": {
+          "type": "string"
+        },
+        "witness_ref": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "recontact_id",
+        "subject_type",
+        "subject_id",
+        "receipt_ids",
+        "reason",
+        "status",
+        "opened_at"
+      ]
+    }
+  }
+}
