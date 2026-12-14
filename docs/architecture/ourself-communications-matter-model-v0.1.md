@@ -1,0 +1,104 @@
+# OURSELF Communications Matter Model v0.1
+
+Status: **SCHEMA CANDIDATE / NOT ADMITTED**
+Branch: `reality/ourself-native-communications-v0.1`
+Canonical schema: `schemas/communications-matter-model.v0.1.schema.json`
+
+## Purpose
+
+Define transport-neutral contracts for OURSELF communications matter before implementing runtime behavior. The JSON Schema validates object shape and local field constraints only. It does not establish principal authenticity, key possession, authority, consent, admission, durable persistence, delivery, or independent witness.
+
+## Canonical objects
+
+| Object | Identity and responsibility |
+|---|---|
+| Principal | Person, organization, device, service, or agent identity within an authority domain. |
+| Address | Typed, scoped, resolvable handle owned by a principal; external identifiers remain aliases. |
+| Endpoint | Device, client, service, or node capable of participating under a lease and capability set. |
+| Conversation | Governed context with participants, membership version, and policy reference. |
+| Message | Immutable content envelope with sender, recipients, payload reference, policy, and causal lineage. |
+| Session | Time-bounded synchronous interaction with explicit media capabilities and lifecycle. |
+| Route | Candidate path with transport class, jurisdiction, trust, cost, capability, and availability. |
+| Adapter | Replaceable transport boundary with protocol version, lifecycle, and explicit external-effect scope. |
+| Intent | Requested operation, actor, target, policy context, effect class, idempotency key, and expiry. |
+| Admission | Authority-issued decision scoped to an intent, recipients, validity interval, and evidence references. |
+| Attempt | One route-specific actuation attempt, linked to the admission and idempotency key. |
+| Receipt | Attributable observation with source, observation type, evidence reference, and verification level. |
+| Recontact | Reconciliation process for missing, delayed, or contradictory observations. |
+
+## Relationship constraints
+
+1. A Principal may own multiple Addresses and Endpoints.
+2. An Address resolves to a Principal or Endpoint under a resolver policy; it is not itself identity proof.
+3. A Conversation contains a versioned participant set. Membership changes increment `membership_version`.
+4. A Message belongs to one Conversation, has one sender, and one or more intended recipients.
+5. A Session may be associated with a Conversation but has its own participant and media lifecycle.
+6. A Route resolves a destination Address and may reference one Adapter when its transport class is `FOREIGN_ADAPTER`.
+7. An Intent may produce zero or more Attempts; each Attempt must reference one Admission and one selected Route.
+8. An Admission is bound to an Intent, issuer, scope, recipient set, nonce, digest, and validity interval. Runtime verification must independently validate issuer authority, signature, revocation, expiry, and exact scope.
+9. A Receipt observes one Attempt. Receipt claims do not become trusted merely because the schema accepts them.
+10. A Recontact groups evidence for one subject and records a reconciliation outcome without rewriting prior receipts.
+
+These cross-object rules require runtime validation and database constraints; JSON Schema alone cannot enforce referential integrity or temporal consistency.
+
+## State machines
+
+### Intent
+
+`DRAFTED -> DECLARED -> VALIDATED -> ADMITTED`
+
+Terminal or alternate outcomes: `REJECTED`, `EXPIRED`, `CANCELLED`.
+
+Only a verified, unexpired Admission for the exact Intent and requested effect permits an Attempt to be created. A schema-valid Admission object is not sufficient.
+
+### Attempt
+
+`CREATED -> ACTUATING -> ACCEPTED_BY_ADAPTER -> SUBMITTED_TO_NETWORK`
+
+Alternate outcomes: `FAILED`, `UNKNOWN`, `CANCELLED`.
+
+`ACCEPTED_BY_ADAPTER` means only that the adapter accepted the operation. It does not mean network submission or endpoint delivery.
+
+### Session
+
+`PROPOSED -> RINGING -> ACCEPTED -> ACTIVE -> HELD -> ACTIVE -> ENDED`
+
+Alternate outcomes: `FAILED`, `EXPIRED`. A session's media capabilities and participant authorization are checked independently of signaling state.
+
+### Receipt evidence ladder
+
+- `QUEUED`: local durable queue observation.
+- `ACCEPTED`: adapter acceptance observation.
+- `SUBMITTED`: network submission observation.
+- `DELIVERED`: endpoint delivery observation.
+- `READ` / `ACKNOWLEDGED`: recipient or endpoint assertion, requiring its own provenance and verification.
+- `FAILED` / `REJECTED` / `EXPIRED`: negative observations.
+
+Never infer a later stage from an earlier stage. Conflicting receipts trigger Recontact; they are not silently overwritten.
+
+## Constitutional and security invariants
+
+- **Identity:** external account IDs, phone numbers, email addresses, and usernames are aliases, not canonical Principal IDs.
+- **Addressability:** address resolution is policy-bound, time-aware, and revocable.
+- **Authority:** technical eligibility is not institutional authorization. Admission is an independently verifiable decision, not a caller-supplied boolean.
+- **Consent:** recipient, conversation, and media permissions are evaluated for the specific operation.
+- **Replay resistance:** every admitted operation carries a nonce, expiry, exact scope, and idempotency key; runtime persistence must enforce uniqueness and replay handling.
+- **Immutability:** Message content envelopes and historical Receipts are append-only. Corrections are new linked events.
+- **Delivery semantics:** adapter acknowledgment is not endpoint delivery; delivery is not read; read is not comprehension.
+- **External effects:** no foreign-network effect occurs unless an independently verified admission and an explicitly admitted adapter authorize that exact scope.
+- **Fail closed:** absent, malformed, expired, revoked, contradictory, or unverifiable authority/evidence blocks actuation.
+- **Privacy:** payload content and metadata have separate access, retention, and disclosure policies. Schema fields do not authorize broad collection.
+
+## Implementation boundary
+
+This artifact is a schema candidate. It does not authorize production traffic, carrier or aggregator integration, phone-number provisioning, paid commitments, or external delivery claims.
+
+The next implementation morph is a local OURSELF-owned message vertical slice with:
+1. PostgreSQL constraints for referential integrity, uniqueness, append-only evidence, and transactional outbox semantics.
+2. A typed API that accepts Intent and resolves identity, address, consent, and policy independently.
+3. Admission verification with issuer trust, signature, revocation, expiry, nonce, and exact-scope checks.
+4. Idempotent Attempt creation and durable queue transitions.
+5. Receipt ingestion with provenance and a Recontact path for uncertainty.
+6. Adversarial tests for replay, scope substitution, duplicate submission, crash recovery, contradictory receipts, and unauthorized actuation.
+
+No external adapter is admitted by this schema.
