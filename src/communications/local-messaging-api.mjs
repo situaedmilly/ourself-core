@@ -11,6 +11,12 @@ const json = (res,status,body) => {
   res.end(JSON.stringify(body));
 };
 const digest = value => createHash("sha256").update(value,"utf8").digest("hex");
+const stableStringify = value => {
+  if(Array.isArray(value)) return "["+value.map(stableStringify).join(",")+"]";
+  if(value&&typeof value==="object")
+    return "{"+Object.keys(value).sort().map(key=>JSON.stringify(key)+":"+stableStringify(value[key])).join(",")+"}";
+  return JSON.stringify(value);
+};
 const nonempty = (v,max=512) => typeof v==="string" && v.trim().length>0 && v.length<=max;
 
 async function readJson(req,maxBytes) {
@@ -72,13 +78,18 @@ function verifiedAdmission(a,intent) {
   if(!a||a.decision!=="ALLOW"||a.intentId!==intent.intentId||!v||flags.some(k=>v[k]!==true))
     throw new ApiError(403,"ADMISSION_NOT_VERIFIED","Trusted authority verifier did not return a complete verified ALLOW decision.");
   const cropProof=a.cropProof;
-  const expectedCropDigest=cropProof ? "sha256:"+digest(JSON.stringify(cropProof)) : "";
+  const expectedCropDigest=cropProof ? "sha256:"+digest(stableStringify(cropProof)) : "";
   if (
     !cropProof ||
+    cropProof.algorithm!=="CROP" ||
+    cropProof.version!=="0.1" ||
     cropProof.result!=="ORDER_PROVEN" ||
     cropProof.authority_and_evidence!=="INPUT_ASSERTIONS_ONLY" ||
+    !Array.isArray(cropProof.ordered_event_ids) ||
+    !Array.isArray(cropProof.concurrent_pairs) ||
     !Number.isInteger(cropProof.event_count) ||
     cropProof.event_count<1 ||
+    cropProof.event_count!==cropProof.ordered_event_ids.length ||
     a.cropProofDigest!==expectedCropDigest ||
     a.cropProofRef!=="CROP:0.1:"+expectedCropDigest
   ) {
@@ -191,9 +202,9 @@ async function sendLocalMessage(pool,args) {
     for(const id of recipientPrincipalIds) await activeMember(c,conversationId,id,conversation.membership_version);
     const addresses=await recipientAddresses(c,conversationId,recipientPrincipalIds,conversation.membership_version);
     const ar=await c.query(
-      `INSERT INTO public.comms_admissions(intent_id,decision,issuer_principal_id,authority_receipt_ref,scope,recipient_principal_ids,issued_at,expires_at,nonce,decision_digest,signature_ref,crop_proof_ref,crop_proof_digest,revocation_ref)
-       VALUES ($1,'ALLOW',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING admission_id`,
-      [intent.intentId,admission.issuerPrincipalId,admission.authorityReceiptRef,admission.scope,recipientPrincipalIds,admission.issuedAt,admission.expiresAt,admission.nonce,admission.decisionDigest,admission.signatureRef,admission.cropProofRef,admission.cropProofDigest,admission.revocationRef??null]
+      `INSERT INTO public.comms_admissions(intent_id,decision,issuer_principal_id,authority_receipt_ref,scope,recipient_principal_ids,issued_at,expires_at,nonce,decision_digest,signature_ref,crop_proof_ref,crop_proof_digest,crop_proof_payload,revocation_ref)
+       VALUES ($1,'ALLOW',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb,$14) RETURNING admission_id`,
+      [intent.intentId,admission.issuerPrincipalId,admission.authorityReceiptRef,admission.scope,recipientPrincipalIds,admission.issuedAt,admission.expiresAt,admission.nonce,admission.decisionDigest,admission.signatureRef,admission.cropProofRef,admission.cropProofDigest,JSON.stringify(admission.cropProof),admission.revocationRef??null]
     );
     const admissionId=ar.rows[0].admission_id;
     await c.query(`UPDATE public.comms_intents SET status='ADMITTED' WHERE intent_id=$1`,[intent.intentId]);
@@ -246,6 +257,102 @@ async function sendLocalMessage(pool,args) {
     return {messageId,conversationId,sequence,status:"PERSISTED_LOCALLY",membershipVersion:conversation.membership_version,createdAt:mr.rows[0].created_at,outboxPending:true,outboxCount:outboxIds.length,externalEffects:"NONE"};
   });
 }
+
+async function registerEndpoint(pool,{actorPrincipalId,body,authorizeEndpointRegistration}) {
+  if(typeof authorizeEndpointRegistration!=="function")
+    throw new ApiError(503,"ENDPOINT_AUTHORIZER_NOT_CONFIGURED","Endpoint registration authorization is not configured.");
+  const endpointKind=body.endpointKind??"CLIENT";
+  if(!["CLIENT","DEVICE","SERVICE","NODE"].includes(endpointKind))
+    throw new ApiError(422,"INVALID_ENDPOINT_KIND","endpointKind is not supported.");
+  const capabilities=Array.isArray(body.capabilities)?[...new Set(body.capabilities)]:[];
+  if(!capabilities.includes("TEXT")||capabilities.some(x=>!["TEXT","STRUCTURED_DATA","FILE","AUDIO","VIDEO","PRESENCE","STORE_FORWARD"].includes(x)))
+    throw new ApiError(422,"INVALID_ENDPOINT_CAPABILITIES","Endpoint must declare TEXT and only supported capabilities.");
+  if(!nonempty(body.keyRef)||!nonempty(body.nodeRef))
+    throw new ApiError(422,"ENDPOINT_BINDING_REQUIRED","keyRef and nodeRef are required endpoint bindings.");
+  const leaseSeconds=Number(body.leaseSeconds??300);
+  if(!Number.isInteger(leaseSeconds)||leaseSeconds<30||leaseSeconds>86400)
+    throw new ApiError(422,"INVALID_ENDPOINT_LEASE","leaseSeconds must be between 30 and 86400.");
+  const decision=await authorizeEndpointRegistration({principalId:actorPrincipalId,endpointKind,capabilities,keyRef:body.keyRef,nodeRef:body.nodeRef,leaseSeconds});
+  if(decision!==true&&decision?.allowed!==true)
+    throw new ApiError(403,"ENDPOINT_REGISTRATION_NOT_AUTHORIZED","Endpoint registration was not authorized.");
+  return tx(pool,async c=>{
+    const result=await c.query(
+      `INSERT INTO public.comms_endpoints(principal_id,endpoint_kind,capabilities,key_ref,status,last_seen_at,lease_expires_at,node_ref)
+       VALUES ($1,$2,$3,$4,'AVAILABLE',now(),now()+($5::int * interval '1 second'),$6)
+       RETURNING endpoint_id,principal_id,endpoint_kind,capabilities,status,lease_expires_at,node_ref`,
+      [actorPrincipalId,endpointKind,capabilities,body.keyRef,leaseSeconds,body.nodeRef]
+    );
+    return result.rows[0];
+  });
+}
+
+async function listEndpointInbox(pool,{actorPrincipalId,endpointId,limit=50}) {
+  return tx(pool,async c=>{
+    const endpoint=await c.query(
+      `SELECT endpoint_id FROM public.comms_endpoints
+        WHERE endpoint_id=$1 AND principal_id=$2 AND status='AVAILABLE' AND lease_expires_at>now()`,
+      [endpointId,actorPrincipalId]
+    );
+    if(endpoint.rowCount!==1) throw new ApiError(403,"ENDPOINT_NOT_BOUND_TO_CALLER","Endpoint is not active and bound to the authenticated principal.");
+    const items=await c.query(
+      `SELECT i.inbox_item_id,i.status AS inbox_status,i.created_at,
+              m.message_id,m.conversation_id,m.sequence,m.sender_principal_id,m.payload,
+              m.content_type,m.content_digest,m.membership_version,m.created_at AS message_created_at
+         FROM public.comms_endpoint_inbox i
+         JOIN public.comms_messages m ON m.message_id=i.message_id
+        WHERE i.endpoint_id=$1 AND i.status IN ('AVAILABLE','RETRIEVED')
+        ORDER BY i.created_at,i.inbox_item_id LIMIT $2`,
+      [endpointId,limit]
+    );
+    return items.rows;
+  });
+}
+
+async function acknowledgeInboxItem(pool,{actorPrincipalId,endpointId,inboxItemId}) {
+  return tx(pool,async c=>{
+    const result=await c.query(
+      `SELECT i.inbox_item_id,i.message_id,i.status,e.endpoint_id
+         FROM public.comms_endpoint_inbox i
+         JOIN public.comms_endpoints e ON e.endpoint_id=i.endpoint_id
+        WHERE i.inbox_item_id=$1 AND i.endpoint_id=$2 AND e.principal_id=$3
+          AND e.status='AVAILABLE' AND e.lease_expires_at>now()
+        FOR UPDATE`,
+      [inboxItemId,endpointId,actorPrincipalId]
+    );
+    const item=result.rows[0];
+    if(!item) throw new ApiError(404,"INBOX_ITEM_NOT_FOUND","Inbox item is not available to this authenticated endpoint.");
+    if(item.status==="ACKNOWLEDGED") return {inboxItemId,status:"ACKNOWLEDGED",idempotentReplay:true,evidence:"UNVERIFIED_ENDPOINT_ASSERTION"};
+    if(!["AVAILABLE","RETRIEVED"].includes(item.status))
+      throw new ApiError(409,"INBOX_ITEM_NOT_ACKNOWLEDGEABLE","Inbox item is not in an acknowledgeable state.");
+    await c.query(
+      `UPDATE public.comms_endpoint_inbox SET status='ACKNOWLEDGED',acknowledged_at=now() WHERE inbox_item_id=$1`,
+      [inboxItemId]
+    );
+    const attempt=await c.query(
+      `SELECT a.attempt_id FROM public.comms_outbox o
+         JOIN public.comms_attempts a ON a.intent_id=o.intent_id AND a.route_id=o.route_id
+        WHERE o.event_payload->>'messageId'=$1
+          AND o.event_payload->>'recipientPrincipalId'=$2
+        ORDER BY a.ordinal LIMIT 1`,
+      [item.message_id,actorPrincipalId]
+    );
+    if(attempt.rows[0]) {
+      const evidence={inboxItemId,endpointId,messageId:item.message_id,acknowledged:true};
+      await c.query(
+        `INSERT INTO public.comms_receipts(attempt_id,observation_source,observation_type,observed_at,evidence_ref,evidence_digest,authenticity,issuer_ref,causation_id)
+         VALUES ($1,'ENDPOINT','ACKNOWLEDGED',now(),$2,$3,'UNVERIFIED',$4,$5)`,
+        [attempt.rows[0].attempt_id,"inbox:"+inboxItemId,digest(JSON.stringify(evidence)),"endpoint:"+endpointId,item.message_id]
+      );
+    }
+    await c.query(
+      `INSERT INTO public.comms_state_events(subject_type,subject_id,event_type,evidence_ref,evidence_digest,event_data)
+       VALUES ('INBOX_ITEM',$1,'INBOX_ITEM_ACKNOWLEDGED',$2,$3,$4::jsonb)`,
+      [inboxItemId,"endpoint:"+endpointId,digest(item.message_id),JSON.stringify({messageId:item.message_id,endpointId,issuerPrincipalId:actorPrincipalId})]
+    );
+    return {inboxItemId,status:"ACKNOWLEDGED",idempotentReplay:false,evidence:"UNVERIFIED_ENDPOINT_ASSERTION"};
+  });
+}
+
 async function listMessages(pool,{actorPrincipalId,conversationId,afterSequence=0,limit=50}) {
   return tx(pool,async c=>{
     const m=await c.query(
@@ -265,7 +372,7 @@ async function listMessages(pool,{actorPrincipalId,conversationId,afterSequence=
   });
 }
 
-export function createLocalMessagingServer({pool,authenticateRequest,authorizeConversation,authorizeIntent,maxBodyBytes=64*1024}) {
+export function createLocalMessagingServer({pool,authenticateRequest,authorizeConversation,authorizeIntent,authorizeEndpointRegistration,maxBodyBytes=64*1024}) {
   if(!pool||typeof pool.connect!=="function") throw new TypeError("A PostgreSQL-compatible pool is required.");
   return createServer(async(req,res)=>{
     try {
@@ -274,6 +381,23 @@ export function createLocalMessagingServer({pool,authenticateRequest,authorizeCo
       if(typeof authenticateRequest!=="function") throw new ApiError(503,"AUTHENTICATOR_NOT_CONFIGURED","No OURSELF principal authenticator is configured.");
       const principal=await authenticateRequest(req),actorPrincipalId=principal?.principalId;
       if(!actorPrincipalId||!UUID_RE.test(actorPrincipalId)) throw new ApiError(401,"CALLER_UNBOUND","Request is not bound to an authenticated OURSELF principal.");
+
+      if(req.method==="POST"&&url.pathname==="/v1/endpoints") {
+        const body=await readJson(req,maxBodyBytes);
+        return json(res,201,await registerEndpoint(pool,{actorPrincipalId,body,authorizeEndpointRegistration}));
+      }
+      const inboxMatch=url.pathname.match(/^\/v1\/endpoints\/([0-9a-f-]+)\/inbox$/i);
+      if(inboxMatch&&req.method==="GET") {
+        const endpointId=uuid(inboxMatch[1],"endpointId");
+        const limit=Number(url.searchParams.get("limit")??50);
+        if(!Number.isInteger(limit)||limit<1||limit>100) throw new ApiError(422,"INVALID_PAGINATION","Inbox limit must be between 1 and 100.");
+        return json(res,200,{items:await listEndpointInbox(pool,{actorPrincipalId,endpointId,limit})});
+      }
+      const ackMatch=url.pathname.match(/^\/v1\/endpoints\/([0-9a-f-]+)\/inbox\/([0-9a-f-]+)\/ack$/i);
+      if(ackMatch&&req.method==="POST") {
+        const endpointId=uuid(ackMatch[1],"endpointId"),inboxItemId=uuid(ackMatch[2],"inboxItemId");
+        return json(res,200,await acknowledgeInboxItem(pool,{actorPrincipalId,endpointId,inboxItemId}));
+      }
       if(req.method==="POST"&&url.pathname==="/v1/conversations") {
         const body=await readJson(req,maxBodyBytes);
         const participants=uuidList(body.participantPrincipalIds??[],"participantPrincipalIds",{min:0,max:50});

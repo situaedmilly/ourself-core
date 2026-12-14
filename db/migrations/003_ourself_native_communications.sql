@@ -190,6 +190,7 @@ CREATE TABLE IF NOT EXISTS public.comms_admissions (
   signature_ref TEXT NOT NULL,
   crop_proof_ref TEXT NOT NULL,
   crop_proof_digest TEXT NOT NULL,
+  crop_proof_payload JSONB NOT NULL CHECK (jsonb_typeof(crop_proof_payload)='object'),
   revocation_ref TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   CHECK (expires_at > issued_at),
@@ -258,14 +259,31 @@ CREATE TABLE IF NOT EXISTS public.comms_outbox (
   attempt_count INTEGER NOT NULL DEFAULT 0 CHECK (attempt_count >= 0),
   available_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   claimed_at TIMESTAMPTZ,
+  claim_expires_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (intent_id,route_id)
 );
 CREATE INDEX IF NOT EXISTS comms_outbox_dispatch_idx ON public.comms_outbox(status,available_at,created_at);
 
+CREATE TABLE IF NOT EXISTS public.comms_endpoint_inbox (
+  inbox_item_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  endpoint_id UUID NOT NULL REFERENCES public.comms_endpoints(endpoint_id),
+  message_id UUID NOT NULL REFERENCES public.comms_messages(message_id),
+  recipient_principal_id UUID NOT NULL REFERENCES public.comms_principals(principal_id),
+  status TEXT NOT NULL CHECK (status IN ('AVAILABLE','RETRIEVED','ACKNOWLEDGED','EXPIRED')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  retrieved_at TIMESTAMPTZ,
+  acknowledged_at TIMESTAMPTZ,
+  UNIQUE (endpoint_id,message_id),
+  CHECK (retrieved_at IS NULL OR retrieved_at >= created_at),
+  CHECK (acknowledged_at IS NULL OR acknowledged_at >= created_at)
+);
+CREATE INDEX IF NOT EXISTS comms_endpoint_inbox_endpoint_status_idx
+  ON public.comms_endpoint_inbox(endpoint_id,status,created_at);
+
 CREATE TABLE IF NOT EXISTS public.comms_state_events (
   event_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  subject_type TEXT NOT NULL CHECK (subject_type IN ('INTENT','ATTEMPT','SESSION','CONVERSATION')),
+  subject_type TEXT NOT NULL CHECK (subject_type IN ('INTENT','ATTEMPT','SESSION','CONVERSATION','INBOX_ITEM')),
   subject_id UUID NOT NULL,
   event_type TEXT NOT NULL,
   parent_event_id UUID REFERENCES public.comms_state_events(event_id),
@@ -437,6 +455,28 @@ DROP TRIGGER IF EXISTS comms_message_recipient_membership_guard ON public.comms_
 CREATE TRIGGER comms_message_recipient_membership_guard BEFORE INSERT ON public.comms_message_recipients
 FOR EACH ROW EXECUTE FUNCTION public.comms_validate_message_recipient_insert();
 
+CREATE OR REPLACE FUNCTION public.comms_validate_inbox_transition()
+RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.endpoint_id IS DISTINCT FROM OLD.endpoint_id
+     OR NEW.message_id IS DISTINCT FROM OLD.message_id
+     OR NEW.recipient_principal_id IS DISTINCT FROM OLD.recipient_principal_id
+     OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN
+    RAISE EXCEPTION 'OURSELF_COMMUNICATIONS_INBOX_IDENTITY_IMMUTABLE';
+  END IF;
+  IF NEW.status <> OLD.status AND NOT (
+    (OLD.status='AVAILABLE' AND NEW.status IN ('RETRIEVED','ACKNOWLEDGED','EXPIRED')) OR
+    (OLD.status='RETRIEVED' AND NEW.status IN ('ACKNOWLEDGED','EXPIRED'))
+  ) THEN
+    RAISE EXCEPTION 'OURSELF_COMMUNICATIONS_INVALID_INBOX_TRANSITION:%->%',OLD.status,NEW.status;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+DROP TRIGGER IF EXISTS comms_endpoint_inbox_transition_guard ON public.comms_endpoint_inbox;
+CREATE TRIGGER comms_endpoint_inbox_transition_guard BEFORE UPDATE ON public.comms_endpoint_inbox
+FOR EACH ROW EXECUTE FUNCTION public.comms_validate_inbox_transition();
+
 CREATE OR REPLACE FUNCTION public.comms_reject_immutable_mutation()
 RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
@@ -470,7 +510,7 @@ BEGIN
     'comms_conversation_members','comms_messages','comms_message_recipients',
     'comms_sessions','comms_adapters','comms_routes','comms_intents',
     'comms_intent_targets','comms_admissions','comms_attempts','comms_receipts',
-    'comms_recontacts','comms_recontact_receipts','comms_outbox','comms_state_events'
+    'comms_recontacts','comms_recontact_receipts','comms_outbox','comms_endpoint_inbox','comms_state_events'
   ] LOOP
     EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY',t);
   END LOOP;

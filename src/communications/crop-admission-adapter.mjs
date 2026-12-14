@@ -7,6 +7,16 @@ const required = (value, name) => {
   }
 };
 
+const stableStringify = (value) => {
+  if (Array.isArray(value)) return "[" + value.map(stableStringify).join(",") + "]";
+  if (value && typeof value === "object") {
+    return "{" + Object.keys(value).sort().map(key =>
+      JSON.stringify(key) + ":" + stableStringify(value[key])
+    ).join(",") + "}";
+  }
+  return JSON.stringify(value);
+};
+
 const digest = (value) =>
   "sha256:" + createHash("sha256").update(value, "utf8").digest("hex");
 
@@ -55,7 +65,7 @@ export function createCommunicationsAdmissionAdapter({
       throw new Error("CROP_UNPROVEN");
     }
 
-    const cropProofDigest = digest(JSON.stringify(proof));
+    const cropProofDigest = digest(stableStringify(proof));
     return {
       ...authority,
       cropProof: proof,

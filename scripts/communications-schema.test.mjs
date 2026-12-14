@@ -61,7 +61,7 @@ const valid = {
     type: "Admission", admission_id: "adm1", intent_id: "i1", decision: "ALLOW",
     issuer_principal_id: "p1", authority_receipt_ref: "authority:1",
     scope: ["SEND_MESSAGE"], issued_at: timestamp, expires_at: "2026-12-14T00:05:00Z",
-    nonce: "n1", decision_digest: "sha256:1", signature_ref: "sig:1", crop_proof_ref: "CROP:0.1:sha256:proof", crop_proof_digest: "sha256:proof"
+    nonce: "n1", decision_digest: "sha256:1", signature_ref: "sig:1", crop_proof_ref: "CROP:0.1:sha256:proof", crop_proof_digest: "sha256:proof", crop_proof: { algorithm: "CROP", version: "0.1", result: "ORDER_PROVEN", ordered_event_ids: ["event:1"], concurrent_pairs: [], event_count: 1, authority_and_evidence: "INPUT_ASSERTIONS_ONLY" }
   },
   Attempt: {
     type: "Attempt", attempt_id: "at1", intent_id: "i1", admission_id: "adm1",

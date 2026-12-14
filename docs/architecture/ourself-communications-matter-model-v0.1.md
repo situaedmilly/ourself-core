@@ -93,27 +93,27 @@ Never infer a later stage from an earlier stage. Conflicting receipts trigger Re
 
 ## PostgreSQL realization candidate
 
-`db/migrations/003_ourself_native_communications.sql` adds 19 communications persistence tables without modifying the legacy TextNow or REVERSELF tables. It includes foreign-key relationships, idempotency constraints, 10 triggers, state-transition guards, admission-to-attempt linkage with persisted CROP proof references/digests, route/effect matching, append-only message and evidence surfaces, a transactional outbox, and row-level security enabled without client policies.
+`db/migrations/003_ourself_native_communications.sql` adds 20 communications persistence tables without modifying the legacy TextNow or REVERSELF tables. It includes foreign-key relationships, idempotency constraints, 11 triggers, state-transition guards, admission-to-attempt linkage with persisted CROP proof references/digests, route/effect matching, append-only message and evidence surfaces, a leased transactional outbox, endpoint inbox persistence, and row-level security enabled without client policies.
 
 Messages snapshot `membership_version`. Database guards require an open conversation, an active sender and recipient at that version, a recipient-owned address, and a contiguous per-conversation sequence serialized by a conversation-row lock. `LOCAL_NODE` attempts have an explicit `PERSISTED_LOCALLY` state rather than borrowing adapter-acceptance semantics.
 
-`scripts/ourself-native-communications-postgres.test.mjs` is a transactional conformance harness. It requires an explicitly designated disposable test database and rolls its fixtures back. It was executed against an isolated PostgreSQL 17.12 instance on OURSELFMAC: **16 checks passed**, including membership enforcement, recipient-address ownership, sequence continuity, route/effect matching, state transitions, append-only evidence, and production-adapter blocking. The migration was applied twice to the disposable database; the second application passed, confirming idempotent DDL behavior for this candidate. No persistent or production database was changed.
+`scripts/ourself-native-communications-postgres.test.mjs` is a transactional conformance harness. It requires an explicitly designated disposable test database and rolls its fixtures back. It was executed against an isolated PostgreSQL 17.12 instance on OURSELFMAC: **18 checks passed**, including membership enforcement, recipient-address ownership, sequence continuity, route/effect matching, state transitions, append-only evidence, and production-adapter blocking. The migration was applied twice to the disposable database; the second application passed, confirming idempotent DDL behavior for this candidate. No persistent or production database was changed.
 
 `scripts/communications-schema.test.mjs` validates the Draft 2020-12 schema: **13 valid object examples accepted; six malformed examples rejected**. Run it with `npm run communications:schema:test`. Run the PostgreSQL harness with `npm run communications:postgres:test`.
 
 ### Security boundary
 
-The SQL admission trigger checks intent linkage, ALLOW decision, expiry, and route class. CROP proof reference and digest are persisted with each Admission; the API recomputes the digest before persistence. It does **not** cryptographically verify `signature_ref`, issuer trust, revocation, or institutional authority. Those checks must be performed by a separately trusted verifier before a production-capable runtime can admit an Attempt.
+The SQL admission trigger checks intent linkage, ALLOW decision, expiry, and route class. CROP proof reference, digest, and complete JSONB proof payload are persisted with each Admission. A canonical key-order digest is recomputed before persistence and reproduced after the JSONB round-trip. It does **not** cryptographically verify `signature_ref`, issuer trust, revocation, or institutional authority. Those checks must be performed by a separately trusted verifier before a production-capable runtime can admit an Attempt.
 
 RLS is enabled with no client policies. Table-owner and superuser bypass, plus deployment-role configuration, remain explicit review items. The current migration is a persistence candidate, not an admitted application security boundary.
 
 ## Local messaging API candidate
 
-`src/communications/local-messaging-api.mjs` implements a loopback-oriented HTTP API candidate for conversation creation, local message persistence, idempotent retry, and conversation message retrieval. The listen helper refuses non-loopback bind addresses. The server requires injected OURSELF principal authentication, conversation-membership authorization, and a trusted intent authority verifier; missing authentication or authority dependencies fail closed.
+`src/communications/local-messaging-api.mjs` implements a loopback-oriented HTTP API candidate for conversation creation, local message persistence, idempotent retry, and conversation message retrieval, authorized endpoint registration, endpoint inbox retrieval, and explicit acknowledgement. The listen helper refuses non-loopback bind addresses. The server requires injected OURSELF principal authentication, conversation-membership authorization, endpoint-registration authorization, and a trusted intent authority verifier; missing authentication or authority dependencies fail closed.
 
-A successful send creates a `LOCAL_ONLY` Intent, obtains a verifier-issued Admission, persists the immutable Message and recipient bindings, creates `LOCAL_NODE` Attempts, writes a transactional outbox event, and records an `UNVERIFIED` local `QUEUED` receipt. The response is `PERSISTED_LOCALLY`. Outbox dispatch is deliberately not implemented; no endpoint delivery, network submission, or external communications effect is claimed.
+A successful send creates a `LOCAL_ONLY` Intent, obtains a verifier-issued Admission bound to a CROP causal-order proof, persists the immutable Message and recipient bindings, creates `LOCAL_NODE` Attempts, writes a transactional outbox event, and records an `UNVERIFIED` local `QUEUED` receipt. The response is `PERSISTED_LOCALLY`. A database-only `LOCAL_NODE` worker claims outbox rows with `FOR UPDATE SKIP LOCKED`, uses expiring claim leases, retries when no eligible endpoint exists, and materializes messages into registered endpoint inboxes. Endpoint acknowledgements are recorded as `UNVERIFIED` endpoint assertions. This establishes durable local inbox availability, not device delivery, network submission, or external communications effects.
 
-`scripts/local-messaging-api.test.mjs` passed **19 checks** against a separate disposable PostgreSQL 17.12 database. The test authenticator uses an explicit test header and the test authority verifier is a test-only fixture. These fixtures do not establish OURSELF identity or institutional authority and must never be used as production adapters.
+`scripts/local-messaging-api.test.mjs` passed **36 checks** against a separate disposable PostgreSQL 17.12 database. The test authenticator uses an explicit test header, endpoint authorizer and authority verifier are test-only fixtures, and the CROP event factory supplies synthetic test evidence. These fixtures do not establish OURSELF identity or institutional authority and must never be used as production adapters.
 
 Run with `npm run communications:local-api:test` and an explicitly designated loopback database whose name ends in `_test`.
 
@@ -121,13 +121,13 @@ Run with `npm run communications:local-api:test` and an explicitly designated lo
 
 This artifact is a schema candidate. It does not authorize production traffic, carrier or aggregator integration, phone-number provisioning, paid commitments, or external delivery claims.
 
-The next implementation morph is a local OURSELF-owned message vertical slice with:
-1. PostgreSQL constraints for referential integrity, uniqueness, append-only evidence, and transactional outbox semantics.
-2. A typed API that accepts Intent and resolves identity, address, consent, and policy independently.
-3. Admission verification with issuer trust, signature, revocation, expiry, nonce, and exact-scope checks.
-4. Idempotent Attempt creation and durable queue transitions.
-5. Receipt ingestion with provenance and a Recontact path for uncertainty.
-6. Adversarial tests for replay, scope substitution, duplicate submission, crash recovery, contradictory receipts, and unauthorized actuation.
-
+The next implementation morph is the OURSELF authority and endpoint integration boundary:
+1. Bind request authentication to the admitted OURSELF Principal identity service; remove the test-header authenticator.
+2. Bind conversation and endpoint registration to actual consent and policy decisions.
+3. Connect the admission adapter to an independently admitted OSOS/GATESELFWAY verifier with issuer trust, signature, revocation, nonce, expiry, and exact-scope verification.
+4. Replace synthetic CROP event fixtures with independently witnessed, source-bound events; CROP itself remains an ordering verifier, not a trust root.
+5. Establish non-owner database roles, least-privilege grants, explicit RLS policies, and FORCE RLS behavior before persistent deployment.
+6. Bind endpoint key custody and node identity to an admitted endpoint protocol; independently verify endpoint acknowledgements.
+7. Add Recontact reconciliation for contradictory, delayed, and missing endpoint evidence before enabling any external federation.
 
 No external adapter is admitted by this schema.

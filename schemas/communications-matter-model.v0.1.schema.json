@@ -1027,6 +1027,58 @@
         "crop_proof_digest": {
           "type": "string",
           "minLength": 1
+        },
+        "crop_proof": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "algorithm": {
+              "const": "CROP"
+            },
+            "version": {
+              "const": "0.1"
+            },
+            "result": {
+              "const": "ORDER_PROVEN"
+            },
+            "ordered_event_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "concurrent_pairs": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "event_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "authority_and_evidence": {
+              "const": "INPUT_ASSERTIONS_ONLY"
+            }
+          },
+          "required": [
+            "algorithm",
+            "version",
+            "result",
+            "ordered_event_ids",
+            "concurrent_pairs",
+            "event_count",
+            "authority_and_evidence"
+          ]
         }
       },
       "required": [
@@ -1043,7 +1095,8 @@
         "decision_digest",
         "signature_ref",
         "crop_proof_ref",
-        "crop_proof_digest"
+        "crop_proof_digest",
+        "crop_proof"
       ]
     },
     "Attempt": {

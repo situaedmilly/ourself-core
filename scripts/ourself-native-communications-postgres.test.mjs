@@ -31,13 +31,13 @@ try {
     "comms_conversation_members","comms_messages","comms_message_recipients",
     "comms_sessions","comms_adapters","comms_routes","comms_intents",
     "comms_intent_targets","comms_admissions","comms_attempts","comms_receipts",
-    "comms_recontacts","comms_recontact_receipts","comms_outbox","comms_state_events"
+    "comms_recontacts","comms_recontact_receipts","comms_outbox","comms_endpoint_inbox","comms_state_events"
   ];
   const tableResult = await client.query(
     "SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema='public' AND table_name=ANY($1::text[])",
     [expectedTables]
   );
-  assert(tableResult.rows[0].n === expectedTables.length, "all 19 communications persistence tables exist");
+  assert(tableResult.rows[0].n === expectedTables.length, "all 20 communications persistence tables exist");
 
   const rlsResult = await client.query(
     "SELECT count(*)::int AS n FROM pg_class WHERE relnamespace='public'::regnamespace AND relname=ANY($1::text[]) AND relrowsecurity",
@@ -83,8 +83,8 @@ try {
   ));
 
   const admission = await client.query(`
-    INSERT INTO public.comms_admissions(intent_id,decision,issuer_principal_id,authority_receipt_ref,scope,issued_at,expires_at,nonce,decision_digest,signature_ref,crop_proof_ref,crop_proof_digest)
-    VALUES ($1,'ALLOW',$2,'authority:test',ARRAY['SEND_MESSAGE'],now(),now()+interval '5 minutes','nonce-allow-test','sha256:decision-test','signature:test','CROP:0.1:sha256:crop-allow','sha256:crop-allow')
+    INSERT INTO public.comms_admissions(intent_id,decision,issuer_principal_id,authority_receipt_ref,scope,issued_at,expires_at,nonce,decision_digest,signature_ref,crop_proof_ref,crop_proof_digest,crop_proof_payload)
+    VALUES ($1,'ALLOW',$2,'authority:test',ARRAY['SEND_MESSAGE'],now(),now()+interval '5 minutes','nonce-allow-test','sha256:decision-test','signature:test','CROP:0.1:sha256:crop-allow','sha256:crop-allow',jsonb_build_object('algorithm','CROP','version','0.1','result','ORDER_PROVEN','ordered_event_ids',ARRAY['event:allow'],'concurrent_pairs','[]'::jsonb,'event_count',1,'authority_and_evidence','INPUT_ASSERTIONS_ONLY'))
     RETURNING admission_id
   `,[intentId,sender]);
   const route = await client.query(`
@@ -102,8 +102,8 @@ try {
   await client.query("UPDATE public.comms_attempts SET status='PERSISTED_LOCALLY' WHERE attempt_id=$1",[attempt.rows[0].attempt_id]);
 
   const denied = await client.query(`
-    INSERT INTO public.comms_admissions(intent_id,decision,issuer_principal_id,authority_receipt_ref,scope,issued_at,expires_at,nonce,decision_digest,signature_ref,crop_proof_ref,crop_proof_digest)
-    VALUES ($1,'DENY',$2,'authority:deny',ARRAY['SEND_MESSAGE'],now(),now()+interval '5 minutes','nonce-deny-test','sha256:deny-test','signature:deny','CROP:0.1:sha256:crop-deny','sha256:crop-deny')
+    INSERT INTO public.comms_admissions(intent_id,decision,issuer_principal_id,authority_receipt_ref,scope,issued_at,expires_at,nonce,decision_digest,signature_ref,crop_proof_ref,crop_proof_digest,crop_proof_payload)
+    VALUES ($1,'DENY',$2,'authority:deny',ARRAY['SEND_MESSAGE'],now(),now()+interval '5 minutes','nonce-deny-test','sha256:deny-test','signature:deny','CROP:0.1:sha256:crop-deny','sha256:crop-deny',jsonb_build_object('algorithm','CROP','version','0.1','result','ORDER_PROVEN','ordered_event_ids',ARRAY['event:deny'],'concurrent_pairs','[]'::jsonb,'event_count',1,'authority_and_evidence','INPUT_ASSERTIONS_ONLY'))
     RETURNING admission_id
   `,[intentId,sender]);
   await rejects("denied admission cannot create an attempt",()=>client.query(`
@@ -154,6 +154,27 @@ try {
     [conversationId,sender]
   ));
 
+
+  const endpoint = await client.query(`
+    INSERT INTO public.comms_endpoints(principal_id,endpoint_kind,capabilities,key_ref,status,last_seen_at,lease_expires_at,node_ref)
+    VALUES ($1,'CLIENT',ARRAY['TEXT'],'key:test','AVAILABLE',now(),now()+interval '5 minutes','node:test')
+    RETURNING endpoint_id
+  `,[recipient]);
+  const inboxItem = await client.query(`
+    INSERT INTO public.comms_endpoint_inbox(endpoint_id,message_id,recipient_principal_id,status)
+    VALUES ($1,$2,$3,'AVAILABLE') RETURNING inbox_item_id
+  `,[endpoint.rows[0].endpoint_id,message.rows[0].message_id,recipient]);
+  await client.query("UPDATE public.comms_endpoint_inbox SET status='RETRIEVED',retrieved_at=now() WHERE inbox_item_id=$1",[inboxItem.rows[0].inbox_item_id]);
+  await client.query("UPDATE public.comms_endpoint_inbox SET status='ACKNOWLEDGED',acknowledged_at=now() WHERE inbox_item_id=$1",[inboxItem.rows[0].inbox_item_id]);
+  await rejects("acknowledged inbox item cannot regress to available",()=>client.query(
+    "UPDATE public.comms_endpoint_inbox SET status='AVAILABLE' WHERE inbox_item_id=$1",
+    [inboxItem.rows[0].inbox_item_id]
+  ));
+  await rejects("inbox identity fields are immutable",()=>client.query(
+    "UPDATE public.comms_endpoint_inbox SET recipient_principal_id=$2 WHERE inbox_item_id=$1",
+    [inboxItem.rows[0].inbox_item_id,sender]
+  ));
+
   const receipt = await client.query(`
     INSERT INTO public.comms_receipts(attempt_id,observation_source,observation_type,observed_at,evidence_digest,authenticity)
     VALUES ($1,'LOCAL_RUNTIME','QUEUED',now(),'sha256:receipt-test','UNVERIFIED')
@@ -172,7 +193,7 @@ try {
   await client.query("UPDATE public.comms_intents SET status='VALIDATED' WHERE intent_id=$1",[nativeIntent.rows[0].intent_id]);
   await client.query("UPDATE public.comms_intents SET status='ADMITTED' WHERE intent_id=$1",[nativeIntent.rows[0].intent_id]);
   const nativeAdmission = await client.query(
-    "INSERT INTO public.comms_admissions(intent_id,decision,issuer_principal_id,authority_receipt_ref,scope,issued_at,expires_at,nonce,decision_digest,signature_ref,crop_proof_ref,crop_proof_digest) VALUES ($1,'ALLOW',$2,'authority:native',ARRAY['NATIVE_NETWORK'],now(),now()+interval '5 minutes','nonce-native-test','sha256:native-test','signature:native','CROP:0.1:sha256:crop-native','sha256:crop-native') RETURNING admission_id",
+    "INSERT INTO public.comms_admissions(intent_id,decision,issuer_principal_id,authority_receipt_ref,scope,issued_at,expires_at,nonce,decision_digest,signature_ref,crop_proof_ref,crop_proof_digest,crop_proof_payload) VALUES ($1,'ALLOW',$2,'authority:native',ARRAY['NATIVE_NETWORK'],now(),now()+interval '5 minutes','nonce-native-test','sha256:native-test','signature:native','CROP:0.1:sha256:crop-native','sha256:crop-native',jsonb_build_object('algorithm','CROP','version','0.1','result','ORDER_PROVEN','ordered_event_ids',ARRAY['event:native'],'concurrent_pairs','[]'::jsonb,'event_count',1,'authority_and_evidence','INPUT_ASSERTIONS_ONLY')) RETURNING admission_id",
     [nativeIntent.rows[0].intent_id,sender]
   );
   await rejects("native-network intent cannot use local-node route",()=>client.query(
@@ -198,8 +219,8 @@ try {
   await client.query("UPDATE public.comms_intents SET status='VALIDATED' WHERE intent_id=$1",[foreignIntent.rows[0].intent_id]);
   await client.query("UPDATE public.comms_intents SET status='ADMITTED' WHERE intent_id=$1",[foreignIntent.rows[0].intent_id]);
   const foreignAdmission = await client.query(`
-    INSERT INTO public.comms_admissions(intent_id,decision,issuer_principal_id,authority_receipt_ref,scope,issued_at,expires_at,nonce,decision_digest,signature_ref,crop_proof_ref,crop_proof_digest)
-    VALUES ($1,'ALLOW',$2,'authority:foreign',ARRAY['FOREIGN_NETWORK'],now(),now()+interval '5 minutes','nonce-foreign-test','sha256:foreign-test','signature:foreign','CROP:0.1:sha256:crop-foreign','sha256:crop-foreign')
+    INSERT INTO public.comms_admissions(intent_id,decision,issuer_principal_id,authority_receipt_ref,scope,issued_at,expires_at,nonce,decision_digest,signature_ref,crop_proof_ref,crop_proof_digest,crop_proof_payload)
+    VALUES ($1,'ALLOW',$2,'authority:foreign',ARRAY['FOREIGN_NETWORK'],now(),now()+interval '5 minutes','nonce-foreign-test','sha256:foreign-test','signature:foreign','CROP:0.1:sha256:crop-foreign','sha256:crop-foreign',jsonb_build_object('algorithm','CROP','version','0.1','result','ORDER_PROVEN','ordered_event_ids',ARRAY['event:foreign'],'concurrent_pairs','[]'::jsonb,'event_count',1,'authority_and_evidence','INPUT_ASSERTIONS_ONLY'))
     RETURNING admission_id
   `,[foreignIntent.rows[0].intent_id,sender]);
   await rejects("bounded production adapter blocked by current external-effect posture",()=>client.query(`
