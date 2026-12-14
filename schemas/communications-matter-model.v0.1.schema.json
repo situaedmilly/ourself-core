@@ -684,6 +684,7 @@
             "properties": {
               "transport_class": {
                 "enum": [
+                  "LOCAL_NODE",
                   "NATIVE_IP",
                   "STORE_FORWARD"
                 ]
