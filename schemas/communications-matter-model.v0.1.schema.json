@@ -602,6 +602,7 @@
         "transport_class": {
           "type": "string",
           "enum": [
+            "LOCAL_NODE",
             "NATIVE_IP",
             "STORE_FORWARD",
             "FOREIGN_ADAPTER"
