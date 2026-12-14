@@ -87,7 +87,8 @@
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "uniqueItems": true
         },
         "created_at": {
           "type": "string",
@@ -209,6 +210,44 @@
         "value",
         "scope",
         "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "namespace": {
+                "const": "EXTERNAL"
+              }
+            },
+            "required": [
+              "namespace"
+            ]
+          },
+          "then": {
+            "required": [
+              "external_binding"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "namespace": {
+                "const": "OURSELF"
+              }
+            },
+            "required": [
+              "namespace"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "external_binding"
+              ]
+            }
+          }
+        }
       ]
     },
     "Endpoint": {
@@ -249,7 +288,8 @@
               "PRESENCE",
               "STORE_FORWARD"
             ]
-          }
+          },
+          "uniqueItems": true
         },
         "key_ref": {
           "type": "string"
@@ -305,7 +345,8 @@
           "items": {
             "type": "string",
             "minLength": 1
-          }
+          },
+          "uniqueItems": true
         },
         "membership_version": {
           "type": "integer",
@@ -367,7 +408,8 @@
           "items": {
             "type": "string",
             "minLength": 1
-          }
+          },
+          "uniqueItems": true
         },
         "created_at": {
           "type": "string",
@@ -378,27 +420,55 @@
           "additionalProperties": false,
           "properties": {
             "content_type": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
             },
             "content_ref": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
             },
             "inline_text": {
               "type": "string"
             },
             "content_digest": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
             },
             "byte_length": {
               "type": "integer",
               "minimum": 0
             },
             "encryption_ref": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
             }
           },
           "required": [
-            "content_type"
+            "content_type",
+            "content_digest",
+            "byte_length"
+          ],
+          "oneOf": [
+            {
+              "required": [
+                "content_ref"
+              ],
+              "not": {
+                "required": [
+                  "inline_text"
+                ]
+              }
+            },
+            {
+              "required": [
+                "inline_text"
+              ],
+              "not": {
+                "required": [
+                  "content_ref"
+                ]
+              }
+            }
           ]
         },
         "policy_ref": {
@@ -454,7 +524,8 @@
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "uniqueItems": true
         },
         "media_types": {
           "type": "array",
@@ -466,7 +537,8 @@
               "SCREEN",
               "DATA"
             ]
-          }
+          },
+          "uniqueItems": true
         },
         "signaling_ref": {
           "type": "string"
@@ -542,7 +614,8 @@
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "uniqueItems": true
         },
         "capabilities": {
           "type": "array",
@@ -556,7 +629,8 @@
               "VIDEO",
               "PRESENCE"
             ]
-          }
+          },
+          "uniqueItems": true
         },
         "trust_policy_ref": {
           "type": "string"
@@ -585,6 +659,47 @@
         "transport_class",
         "capabilities",
         "availability"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "transport_class": {
+                "const": "FOREIGN_ADAPTER"
+              }
+            },
+            "required": [
+              "transport_class"
+            ]
+          },
+          "then": {
+            "required": [
+              "adapter_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "transport_class": {
+                "enum": [
+                  "NATIVE_IP",
+                  "STORE_FORWARD"
+                ]
+              }
+            },
+            "required": [
+              "transport_class"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "adapter_id"
+              ]
+            }
+          }
+        }
       ]
     },
     "Adapter": {
@@ -629,7 +744,8 @@
               "VIDEO",
               "PRESENCE"
             ]
-          }
+          },
+          "uniqueItems": true
         },
         "lifecycle": {
           "type": "string",
@@ -649,7 +765,8 @@
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "uniqueItems": true
         },
         "secret_ref": {
           "type": "string"
@@ -707,7 +824,8 @@
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "uniqueItems": true
         },
         "payload_ref": {
           "type": "string"
@@ -756,6 +874,80 @@
         "idempotency_key",
         "created_at",
         "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "SEND_MESSAGE"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "required": [
+              "conversation_id",
+              "target_address_ids",
+              "payload_ref"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "START_SESSION"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "required": [
+              "target_address_ids"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "SHARE_MEDIA"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "required": [
+              "conversation_id",
+              "target_address_ids",
+              "payload_ref"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "UPDATE_PRESENCE"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "required": [
+              "target_address_ids"
+            ]
+          }
+        }
       ]
     },
     "Admission": {
@@ -791,13 +983,15 @@
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "uniqueItems": true
         },
         "recipient_principal_ids": {
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "uniqueItems": true
         },
         "issued_at": {
           "type": "string",
@@ -831,7 +1025,8 @@
         "issued_at",
         "expires_at",
         "nonce",
-        "decision_digest"
+        "decision_digest",
+        "signature_ref"
       ]
     },
     "Attempt": {
@@ -1013,7 +1208,8 @@
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "uniqueItems": true
         },
         "reason": {
           "type": "string",
