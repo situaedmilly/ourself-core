@@ -33,7 +33,7 @@ Define transport-neutral contracts for OURSELF communications matter before impl
 3. A Conversation contains a versioned participant set. Membership changes increment `membership_version`.
 4. A Message belongs to one Conversation, has one sender, and one or more intended recipients.
 5. A Session may be associated with a Conversation but has its own participant and media lifecycle.
-6. A Route resolves a destination Address and may reference one Adapter when its transport class is `FOREIGN_ADAPTER`.
+6. A Route resolves a destination Address and may reference one Adapter when its transport class is `FOREIGN_ADAPTER`. Route classes are `LOCAL_NODE`, `NATIVE_IP`, `STORE_FORWARD`, and `FOREIGN_ADAPTER`.
 7. An Intent may produce zero or more Attempts; each Attempt must reference one Admission and one selected Route.
 8. An Admission is bound to an Intent, issuer, scope, recipient set, nonce, digest, and validity interval. Runtime verification must independently validate issuer authority, signature, revocation, expiry, and exact scope.
 9. A Receipt observes one Attempt. Receipt claims do not become trusted merely because the schema accepts them.
@@ -49,7 +49,7 @@ These cross-object rules require runtime validation and database constraints; JS
 
 Terminal or alternate outcomes: `REJECTED`, `EXPIRED`, `CANCELLED`.
 
-Only a verified, unexpired Admission for the exact Intent and requested effect permits an Attempt to be created. A schema-valid Admission object is not sufficient.
+Only a verified, unexpired Admission for the exact Intent and requested effect permits an Attempt to be created. A schema-valid Admission object is not sufficient. Route class must match effect exactly: `LOCAL_ONLY -> LOCAL_NODE`, `NATIVE_NETWORK -> NATIVE_IP | STORE_FORWARD`, and `FOREIGN_NETWORK -> FOREIGN_ADAPTER`. The current external-effect posture permits only explicitly sandbox-scoped foreign adapters; bounded production effects remain blocked.
 
 ### Attempt
 
@@ -88,6 +88,12 @@ Never infer a later stage from an earlier stage. Conflicting receipts trigger Re
 - **External effects:** no foreign-network effect occurs unless an independently verified admission and an explicitly admitted adapter authorize that exact scope.
 - **Fail closed:** absent, malformed, expired, revoked, contradictory, or unverifiable authority/evidence blocks actuation.
 - **Privacy:** payload content and metadata have separate access, retention, and disclosure policies. Schema fields do not authorize broad collection.
+
+## PostgreSQL realization candidate
+
+`db/migrations/003_ourself_native_communications.sql` adds 19 communications persistence tables without modifying the legacy TextNow or REVERSELF tables. It includes foreign-key relationships, idempotency constraints, state-transition guards, admission-to-attempt binding, route/effect matching, append-only message and evidence surfaces, a transactional outbox, and row-level security enabled without client policies. This migration is committed as a candidate and has **not** been applied to a database.
+
+`scripts/ourself-native-communications-postgres.test.mjs` is a transactional conformance harness. It requires an explicitly designated disposable test database, rolls its fixtures back, and covers RLS presence, state transitions, denied admissions, immutable messages/receipts, payload exclusivity, and production-adapter blocking. It has **not** been executed; PostgreSQL conformance remains pending.
 
 ## Implementation boundary
 
