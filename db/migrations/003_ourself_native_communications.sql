@@ -276,7 +276,7 @@ CREATE INDEX IF NOT EXISTS comms_state_events_subject_idx ON public.comms_state_
 
 
 CREATE OR REPLACE FUNCTION public.comms_validate_intent_transition()
-RETURNS trigger LANGUAGE plpgsql AS $
+RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF NEW.status = OLD.status THEN RETURN NEW; END IF;
   IF NOT (
@@ -289,13 +289,13 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$$;
 DROP TRIGGER IF EXISTS comms_intent_transition_guard ON public.comms_intents;
 CREATE TRIGGER comms_intent_transition_guard BEFORE UPDATE OF status ON public.comms_intents
 FOR EACH ROW EXECUTE FUNCTION public.comms_validate_intent_transition();
 
 CREATE OR REPLACE FUNCTION public.comms_validate_attempt_insert()
-RETURNS trigger LANGUAGE plpgsql AS $
+RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
   a RECORD;
   r RECORD;
@@ -337,13 +337,13 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$$;
 DROP TRIGGER IF EXISTS comms_attempt_admission_guard ON public.comms_attempts;
 CREATE TRIGGER comms_attempt_admission_guard BEFORE INSERT ON public.comms_attempts
 FOR EACH ROW EXECUTE FUNCTION public.comms_validate_attempt_insert();
 
 CREATE OR REPLACE FUNCTION public.comms_validate_attempt_transition()
-RETURNS trigger LANGUAGE plpgsql AS $
+RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF NEW.status = OLD.status THEN RETURN NEW; END IF;
   IF NOT (
@@ -357,7 +357,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$$;
 DROP TRIGGER IF EXISTS comms_attempt_transition_guard ON public.comms_attempts;
 CREATE TRIGGER comms_attempt_transition_guard BEFORE UPDATE OF status ON public.comms_attempts
 FOR EACH ROW EXECUTE FUNCTION public.comms_validate_attempt_transition();
