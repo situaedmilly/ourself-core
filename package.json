@@ -5,9 +5,14 @@
   "scripts": {
     "reverself:postgres": "bash scripts/reverself-repository-postgres.sh",
     "textnow:runtime": "bash scripts/textnow-runtime.sh",
-    "communications:postgres:test": "node scripts/ourself-native-communications-postgres.test.mjs"
+    "communications:postgres:test": "node scripts/ourself-native-communications-postgres.test.mjs",
+    "communications:schema:test": "node scripts/communications-schema.test.mjs"
   },
   "dependencies": {
     "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1"
   }
 }

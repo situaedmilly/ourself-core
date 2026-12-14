@@ -487,6 +487,10 @@
         "immutability": {
           "type": "boolean",
           "const": true
+        },
+        "membership_version": {
+          "type": "integer",
+          "minimum": 1
         }
       },
       "required": [
@@ -498,7 +502,8 @@
         "created_at",
         "payload",
         "policy_ref",
-        "immutability"
+        "immutability",
+        "membership_version"
       ]
     },
     "Session": {
@@ -1072,7 +1077,8 @@
             "SUBMITTED_TO_NETWORK",
             "FAILED",
             "UNKNOWN",
-            "CANCELLED"
+            "CANCELLED",
+            "PERSISTED_LOCALLY"
           ]
         },
         "started_at": {

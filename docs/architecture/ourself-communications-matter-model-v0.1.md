@@ -53,7 +53,9 @@ Only a verified, unexpired Admission for the exact Intent and requested effect p
 
 ### Attempt
 
-`CREATED -> ACTUATING -> ACCEPTED_BY_ADAPTER -> SUBMITTED_TO_NETWORK`
+`CREATED -> ACTUATING -> PERSISTED_LOCALLY` for `LOCAL_NODE`.
+
+Transport paths may proceed through `ACCEPTED_BY_ADAPTER` and `SUBMITTED_TO_NETWORK` only when those observations actually occur; they are not synonyms for local persistence.
 
 Alternate outcomes: `FAILED`, `UNKNOWN`, `CANCELLED`.
 
@@ -91,9 +93,19 @@ Never infer a later stage from an earlier stage. Conflicting receipts trigger Re
 
 ## PostgreSQL realization candidate
 
-`db/migrations/003_ourself_native_communications.sql` adds 19 communications persistence tables without modifying the legacy TextNow or REVERSELF tables. It includes foreign-key relationships, idempotency constraints, state-transition guards, admission-to-attempt binding, route/effect matching, append-only message and evidence surfaces, a transactional outbox, and row-level security enabled without client policies. This migration is committed as a candidate and has **not** been applied to a database.
+`db/migrations/003_ourself_native_communications.sql` adds 19 communications persistence tables without modifying the legacy TextNow or REVERSELF tables. It includes foreign-key relationships, idempotency constraints, 10 triggers, state-transition guards, admission-to-attempt linkage, route/effect matching, append-only message and evidence surfaces, a transactional outbox, and row-level security enabled without client policies.
 
-`scripts/ourself-native-communications-postgres.test.mjs` is a transactional conformance harness. It requires an explicitly designated disposable test database, rolls its fixtures back, and covers RLS presence, state transitions, denied admissions, immutable messages/receipts, payload exclusivity, and production-adapter blocking. It has **not** been executed; PostgreSQL conformance remains pending.
+Messages snapshot `membership_version`. Database guards require an open conversation, an active sender and recipient at that version, a recipient-owned address, and a contiguous per-conversation sequence serialized by a conversation-row lock. `LOCAL_NODE` attempts have an explicit `PERSISTED_LOCALLY` state rather than borrowing adapter-acceptance semantics.
+
+`scripts/ourself-native-communications-postgres.test.mjs` is a transactional conformance harness. It requires an explicitly designated disposable test database and rolls its fixtures back. It was executed against an isolated PostgreSQL 17.12 instance on OURSELFMAC: **16 checks passed**, including membership enforcement, recipient-address ownership, sequence continuity, route/effect matching, state transitions, append-only evidence, and production-adapter blocking. The migration was applied twice to the disposable database; the second application passed, confirming idempotent DDL behavior for this candidate. No persistent or production database was changed.
+
+`scripts/communications-schema.test.mjs` validates the Draft 2020-12 schema: **13 valid object examples accepted; six malformed examples rejected**. Run it with `npm run communications:schema:test`. Run the PostgreSQL harness with `npm run communications:postgres:test`.
+
+### Security boundary
+
+The SQL admission trigger checks intent linkage, ALLOW decision, expiry, and route class. It does **not** cryptographically verify `signature_ref`, issuer trust, revocation, or institutional authority. Those checks must be performed by a separately trusted verifier before a production-capable runtime can admit an Attempt.
+
+RLS is enabled with no client policies. Table-owner and superuser bypass, plus deployment-role configuration, remain explicit review items. The current migration is a persistence candidate, not an admitted application security boundary.
 
 ## Implementation boundary
 
@@ -106,5 +118,6 @@ The next implementation morph is a local OURSELF-owned message vertical slice wi
 4. Idempotent Attempt creation and durable queue transitions.
 5. Receipt ingestion with provenance and a Recontact path for uncertainty.
 6. Adversarial tests for replay, scope substitution, duplicate submission, crash recovery, contradictory receipts, and unauthorized actuation.
+
 
 No external adapter is admitted by this schema.

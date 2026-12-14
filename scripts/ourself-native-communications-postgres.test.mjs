@@ -99,6 +99,7 @@ try {
   await rejects("invalid attempt state regression rejected",()=>client.query(
     "UPDATE public.comms_attempts SET status='CREATED' WHERE attempt_id=$1",[attempt.rows[0].attempt_id]
   ));
+  await client.query("UPDATE public.comms_attempts SET status='PERSISTED_LOCALLY' WHERE attempt_id=$1",[attempt.rows[0].attempt_id]);
 
   const denied = await client.query(`
     INSERT INTO public.comms_admissions(intent_id,decision,issuer_principal_id,authority_receipt_ref,scope,issued_at,expires_at,nonce,decision_digest,signature_ref)
@@ -111,12 +112,27 @@ try {
   `,[intentId,denied.rows[0].admission_id,route.rows[0].route_id]));
 
   const message = await client.query(`
-    INSERT INTO public.comms_messages(conversation_id,sender_principal_id,payload,content_type,content_digest,byte_length,policy_ref,sequence)
-    VALUES ($1,$2,$3::jsonb,'text/plain','sha256:message-test',5,'policy:test',1)
+    INSERT INTO public.comms_messages(conversation_id,sender_principal_id,payload,content_type,content_digest,byte_length,policy_ref,sequence,membership_version)
+    VALUES ($1,$2,$3::jsonb,'text/plain','sha256:message-test',5,'policy:test',1,1)
     RETURNING message_id
   `,[conversationId,sender,JSON.stringify({content_ref:"payload:message-test"})]);
   await client.query("INSERT INTO public.comms_message_recipients(message_id,recipient_principal_id,recipient_address_id) VALUES ($1,$2,$3)",
     [message.rows[0].message_id,recipient,address.rows[0].address_id]);
+
+  const outsider = await client.query("INSERT INTO public.comms_principals(kind,status,authority_domain) VALUES ('PERSON','ACTIVE','OURSELF-TEST') RETURNING principal_id");
+  await rejects("non-member cannot send into conversation",()=>client.query(
+    "INSERT INTO public.comms_messages(conversation_id,sender_principal_id,payload,content_type,content_digest,byte_length,policy_ref,sequence,membership_version) VALUES ($1,$2,'{\"inline_text\":\"unauthorized\"}'::jsonb,'text/plain','sha256:unauthorized',12,'policy:test',2,1)",
+    [conversationId,outsider.rows[0].principal_id]
+  ));
+  await rejects("non-member cannot be a message recipient",()=>client.query(
+    "INSERT INTO public.comms_message_recipients(message_id,recipient_principal_id) VALUES ($1,$2)",
+    [message.rows[0].message_id,outsider.rows[0].principal_id]
+  ));
+  await rejects("recipient address must belong to recipient principal",()=>client.query(
+    "INSERT INTO public.comms_message_recipients(message_id,recipient_principal_id,recipient_address_id) VALUES ($1,$2,$3)",
+    [message.rows[0].message_id,sender,address.rows[0].address_id]
+  ));
+
   await rejects("message envelope is append-only",()=>client.query(
     "UPDATE public.comms_messages SET content_type='text/html' WHERE message_id=$1",[message.rows[0].message_id]
   ));
@@ -124,17 +140,44 @@ try {
     "DELETE FROM public.comms_message_recipients WHERE message_id=$1",[message.rows[0].message_id]
   ));
   await rejects("message payload requires exactly one content source",()=>client.query(`
-    INSERT INTO public.comms_messages(conversation_id,sender_principal_id,payload,content_type,content_digest,byte_length,policy_ref,sequence)
-    VALUES ($1,$2,'{"content_ref":"a","inline_text":"b"}'::jsonb,'text/plain','sha256:bad',1,'policy:test',2)
+    INSERT INTO public.comms_messages(conversation_id,sender_principal_id,payload,content_type,content_digest,byte_length,policy_ref,sequence,membership_version)
+    VALUES ($1,$2,'{"content_ref":"a","inline_text":"b"}'::jsonb,'text/plain','sha256:bad',1,'policy:test',2,1)
   `,[conversationId,sender]));
+
+
+  await rejects("message membership version must match current conversation",()=>client.query(
+    "INSERT INTO public.comms_messages(conversation_id,sender_principal_id,payload,content_type,content_digest,byte_length,policy_ref,sequence,membership_version) VALUES ($1,$2,'{\"inline_text\":\"stale\"}'::jsonb,'text/plain','sha256:stale',5,'policy:test',2,2)",
+    [conversationId,sender]
+  ));
+  await rejects("message sequence must be contiguous",()=>client.query(
+    "INSERT INTO public.comms_messages(conversation_id,sender_principal_id,payload,content_type,content_digest,byte_length,policy_ref,sequence,membership_version) VALUES ($1,$2,'{\"inline_text\":\"gap\"}'::jsonb,'text/plain','sha256:gap',3,'policy:test',3,1)",
+    [conversationId,sender]
+  ));
 
   const receipt = await client.query(`
     INSERT INTO public.comms_receipts(attempt_id,observation_source,observation_type,observed_at,evidence_digest,authenticity)
-    VALUES ($1,'ADAPTER','ACCEPTED',now(),'sha256:receipt-test','UNVERIFIED')
+    VALUES ($1,'LOCAL_RUNTIME','QUEUED',now(),'sha256:receipt-test','UNVERIFIED')
     RETURNING receipt_id
   `,[attempt.rows[0].attempt_id]);
   await rejects("receipt evidence is append-only",()=>client.query(
     "UPDATE public.comms_receipts SET authenticity='CRYPTOGRAPHICALLY_VERIFIED' WHERE receipt_id=$1",[receipt.rows[0].receipt_id]
+  ));
+
+
+  const nativeIntent = await client.query(
+    "INSERT INTO public.comms_intents(actor_principal_id,action,conversation_id,payload_ref,policy_context_ref,requested_effect,idempotency_key,status) VALUES ($1,'SEND_MESSAGE',$2,'payload:native','policy:test','NATIVE_NETWORK','intent-native-mismatch','DRAFTED') RETURNING intent_id",
+    [sender,conversationId]
+  );
+  await client.query("UPDATE public.comms_intents SET status='DECLARED' WHERE intent_id=$1",[nativeIntent.rows[0].intent_id]);
+  await client.query("UPDATE public.comms_intents SET status='VALIDATED' WHERE intent_id=$1",[nativeIntent.rows[0].intent_id]);
+  await client.query("UPDATE public.comms_intents SET status='ADMITTED' WHERE intent_id=$1",[nativeIntent.rows[0].intent_id]);
+  const nativeAdmission = await client.query(
+    "INSERT INTO public.comms_admissions(intent_id,decision,issuer_principal_id,authority_receipt_ref,scope,issued_at,expires_at,nonce,decision_digest,signature_ref) VALUES ($1,'ALLOW',$2,'authority:native',ARRAY['NATIVE_NETWORK'],now(),now()+interval '5 minutes','nonce-native-test','sha256:native-test','signature:native') RETURNING admission_id",
+    [nativeIntent.rows[0].intent_id,sender]
+  );
+  await rejects("native-network intent cannot use local-node route",()=>client.query(
+    "INSERT INTO public.comms_attempts(intent_id,admission_id,route_id,ordinal,idempotency_key,status) VALUES ($1,$2,$3,1,'attempt-native-mismatch','CREATED')",
+    [nativeIntent.rows[0].intent_id,nativeAdmission.rows[0].admission_id,route.rows[0].route_id]
   ));
 
   const adapter = await client.query(`

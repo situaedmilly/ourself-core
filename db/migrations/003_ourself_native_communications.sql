@@ -90,6 +90,7 @@ CREATE TABLE IF NOT EXISTS public.comms_messages (
   causation_id TEXT,
   correlation_id TEXT,
   sequence BIGINT NOT NULL CHECK (sequence > 0),
+  membership_version BIGINT NOT NULL CHECK (membership_version > 0),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (conversation_id,sequence)
 );
@@ -201,7 +202,7 @@ CREATE TABLE IF NOT EXISTS public.comms_attempts (
   adapter_id UUID REFERENCES public.comms_adapters(adapter_id),
   ordinal INTEGER NOT NULL CHECK (ordinal > 0),
   idempotency_key TEXT NOT NULL,
-  status TEXT NOT NULL CHECK (status IN ('CREATED','ACTUATING','ACCEPTED_BY_ADAPTER','SUBMITTED_TO_NETWORK','FAILED','UNKNOWN','CANCELLED')),
+  status TEXT NOT NULL CHECK (status IN ('CREATED','ACTUATING','PERSISTED_LOCALLY','ACCEPTED_BY_ADAPTER','SUBMITTED_TO_NETWORK','FAILED','UNKNOWN','CANCELLED')),
   started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   completed_at TIMESTAMPTZ,
   failure_code TEXT,
@@ -348,7 +349,7 @@ BEGIN
   IF NEW.status = OLD.status THEN RETURN NEW; END IF;
   IF NOT (
     (OLD.status='CREATED' AND NEW.status IN ('ACTUATING','CANCELLED')) OR
-    (OLD.status='ACTUATING' AND NEW.status IN ('ACCEPTED_BY_ADAPTER','SUBMITTED_TO_NETWORK','FAILED','UNKNOWN','CANCELLED')) OR
+    (OLD.status='ACTUATING' AND NEW.status IN ('PERSISTED_LOCALLY','ACCEPTED_BY_ADAPTER','SUBMITTED_TO_NETWORK','FAILED','UNKNOWN','CANCELLED')) OR
     (OLD.status='ACCEPTED_BY_ADAPTER' AND NEW.status IN ('SUBMITTED_TO_NETWORK','FAILED','UNKNOWN')) OR
     (OLD.status='SUBMITTED_TO_NETWORK' AND NEW.status IN ('FAILED','UNKNOWN')) OR
     (OLD.status='UNKNOWN' AND NEW.status IN ('SUBMITTED_TO_NETWORK','FAILED','CANCELLED'))
@@ -361,6 +362,78 @@ $$;
 DROP TRIGGER IF EXISTS comms_attempt_transition_guard ON public.comms_attempts;
 CREATE TRIGGER comms_attempt_transition_guard BEFORE UPDATE OF status ON public.comms_attempts
 FOR EACH ROW EXECUTE FUNCTION public.comms_validate_attempt_transition();
+
+
+CREATE OR REPLACE FUNCTION public.comms_validate_message_insert()
+RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  conversation_row RECORD;
+  expected_sequence BIGINT;
+BEGIN
+  SELECT status,membership_version INTO conversation_row
+  FROM public.comms_conversations
+  WHERE conversation_id=NEW.conversation_id
+  FOR UPDATE;
+  IF NOT FOUND OR conversation_row.status <> 'OPEN' THEN
+    RAISE EXCEPTION 'OURSELF_COMMUNICATIONS_CONVERSATION_NOT_OPEN';
+  END IF;
+  IF NEW.membership_version <> conversation_row.membership_version THEN
+    RAISE EXCEPTION 'OURSELF_COMMUNICATIONS_MESSAGE_MEMBERSHIP_VERSION_MISMATCH';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.comms_conversation_members
+    WHERE conversation_id=NEW.conversation_id
+      AND principal_id=NEW.sender_principal_id
+      AND status='ACTIVE'
+      AND membership_version=conversation_row.membership_version
+  ) THEN
+    RAISE EXCEPTION 'OURSELF_COMMUNICATIONS_SENDER_NOT_ACTIVE_MEMBER';
+  END IF;
+  SELECT COALESCE(MAX(sequence),0)+1 INTO expected_sequence
+  FROM public.comms_messages WHERE conversation_id=NEW.conversation_id;
+  IF NEW.sequence <> expected_sequence THEN
+    RAISE EXCEPTION 'OURSELF_COMMUNICATIONS_MESSAGE_SEQUENCE_MISMATCH:expected %, received %',expected_sequence,NEW.sequence;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+DROP TRIGGER IF EXISTS comms_message_membership_guard ON public.comms_messages;
+CREATE TRIGGER comms_message_membership_guard BEFORE INSERT ON public.comms_messages
+FOR EACH ROW EXECUTE FUNCTION public.comms_validate_message_insert();
+
+CREATE OR REPLACE FUNCTION public.comms_validate_message_recipient_insert()
+RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  message_row RECORD;
+  address_owner UUID;
+BEGIN
+  SELECT conversation_id,membership_version INTO message_row
+  FROM public.comms_messages WHERE message_id=NEW.message_id;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'OURSELF_COMMUNICATIONS_MESSAGE_NOT_FOUND';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.comms_conversation_members
+    WHERE conversation_id=message_row.conversation_id
+      AND principal_id=NEW.recipient_principal_id
+      AND status='ACTIVE'
+      AND membership_version=message_row.membership_version
+  ) THEN
+    RAISE EXCEPTION 'OURSELF_COMMUNICATIONS_RECIPIENT_NOT_ACTIVE_MEMBER';
+  END IF;
+  IF NEW.recipient_address_id IS NOT NULL THEN
+    SELECT owner_principal_id INTO address_owner
+    FROM public.comms_addresses WHERE address_id=NEW.recipient_address_id;
+    IF NOT FOUND OR address_owner <> NEW.recipient_principal_id THEN
+      RAISE EXCEPTION 'OURSELF_COMMUNICATIONS_RECIPIENT_ADDRESS_OWNER_MISMATCH';
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+DROP TRIGGER IF EXISTS comms_message_recipient_membership_guard ON public.comms_message_recipients;
+CREATE TRIGGER comms_message_recipient_membership_guard BEFORE INSERT ON public.comms_message_recipients
+FOR EACH ROW EXECUTE FUNCTION public.comms_validate_message_recipient_insert();
 
 CREATE OR REPLACE FUNCTION public.comms_reject_immutable_mutation()
 RETURNS trigger LANGUAGE plpgsql AS $$
