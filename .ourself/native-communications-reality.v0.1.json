@@ -1,0 +1,46 @@
+{
+  "schema": "OURSELF.NATIVE_COMMUNICATIONS.REALITY.v0.1",
+  "status": "CONCEPT_MORPH",
+  "canonical_name": "OURSELF-NATIVE-COMMUNICATIONS",
+  "source_concept": "LEGACY_CONSUMER_MESSAGING_AND_TELEPHONY",
+  "reference_surfaces": [
+    "TEXTNOW"
+  ],
+  "reference_is_canonical_reality": false,
+  "vendor_dependency_required": false,
+  "architecture_layers": [
+    "IDENTITY",
+    "ADDRESSABILITY",
+    "CONTROL_PLANE",
+    "ROUTING",
+    "DATA_PLANE",
+    "INTEROPERABILITY",
+    "EVIDENCE_AND_MEMORY"
+  ],
+  "primitives": [
+    "Principal",
+    "Address",
+    "Endpoint",
+    "Conversation",
+    "Message",
+    "Session",
+    "Route",
+    "Adapter",
+    "Intent",
+    "Admission",
+    "Attempt",
+    "Receipt",
+    "Recontact"
+  ],
+  "target_transport_posture": "NATIVE_IP_FIRST_WITH_OPTIONAL_FOREIGN_ADAPTERS",
+  "first_realization": "OURSELF_OWNED_LOCAL_MESSAGE_VERTICAL_SLICE",
+  "next_morph": "OURSELF_COMMUNICATIONS_MATTER_MODEL_v0.1",
+  "invariants": [
+    "OURSELF_IDENTITY!=VENDOR_ACCOUNT",
+    "COMMUNICATIONS_REALITY!=TRANSPORT",
+    "ADAPTER_ACK!=ENDPOINT_DELIVERY",
+    "LOCAL_SIMULATION!=EXTERNAL_EFFECT",
+    "FOREIGN_INTEROPERABILITY!=FOREIGN_SOVEREIGNTY"
+  ],
+  "external_effects_authorized": false
+}
