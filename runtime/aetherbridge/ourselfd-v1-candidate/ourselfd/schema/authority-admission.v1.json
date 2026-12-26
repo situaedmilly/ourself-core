@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ourself.invalid/schemas/authority-admission.v1.json",
+  "title": "Legacy unsigned OURSELFD local admission (not accepted by service v1)",
+  "description": "Compatibility record schema only. The signed service endpoint does not consume this format.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "admission_id",
+    "decision",
+    "subject_action",
+    "intent_id",
+    "intent_sha256",
+    "target",
+    "issued_at",
+    "expires_at",
+    "authority_basis",
+    "authentication"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "admission_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "decision": {
+      "const": "ALLOW"
+    },
+    "subject_action": {
+      "const": "CREATE_LOCAL_WITNESS"
+    },
+    "intent_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "intent_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "target": {
+      "type": "string",
+      "pattern": "^witnesses/[0-9a-f-]{36}\\.txt$"
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "authority_basis": {
+      "const": "explicit-local-cli-confirmation"
+    },
+    "authentication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "identity",
+        "signature"
+      ],
+      "properties": {
+        "method": {
+          "const": "command-line-flag"
+        },
+        "identity": {
+          "const": "UNVERIFIED"
+        },
+        "signature": {
+          "type": "null"
+        }
+      }
+    }
+  }
+}
