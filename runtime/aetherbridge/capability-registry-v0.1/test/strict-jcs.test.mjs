@@ -7,9 +7,11 @@ import {
   StrictJcsError,
   buildDomainSeparatedSigningBytes,
   canonicalizeSignedContract,
+  computeCanonicalRequestDigest, 
   parseStrictJsonBytes,
   resolveCapabilityFromRegistry,
   verifyCapabilityRegistrySnapshot,
+  verifyCapabilityResolutionAttestation,
   verifyEd25519Contract,
   verifyOsosCapabilityDecision,
   verifyPipePortalPolicyAuthorization
@@ -284,6 +286,171 @@ function makeCapabilityRequest(overrides = {}) {
     policyDigest: "sha256:" + "a".repeat(64),
     ...overrides
   };
+}
+
+function makeExecutionRequest({ admissionRequired = true } = {}) {
+  const request = {
+    contract_version: "0.1.0",
+    request_id: "11111111-1111-4111-8111-111111111111",
+    idempotency_key: "idem-key-1234567890",
+    caller: {
+      workload_identity_id: "WORKLOAD-REFERENCE-001",
+      issuer_ref: "WORKLOAD-ISSUER-001",
+      credential_ref: "CREDENTIAL-REFERENCE-001"
+    },
+    audience: "ourself-pipe-portal",
+    target: {
+      reality_id: "REALITY-REFERENCE-001",
+      node_id: "NODE-REFERENCE-001"
+    },
+    capability: {
+      capability_id: "reference.read",
+      version: "1.0.0"
+    },
+    action_scopes: ["read"],
+    payload: { resource_ref: "urn:ourself:resource:reference" },
+    issued_at: "2026-12-25T11:59:30Z",
+    expires_at: "2026-12-25T12:00:30Z",
+    nonce: "nonce-12345678901234567890",
+    correlation_id: "22222222-2222-4222-8222-222222222222",
+    admission_decision_ref: admissionRequired ? "OSOS-DECISION-REFERENCE-001" : null,
+    proof_of_possession: {
+      algorithm: "EdDSA",
+      key_id: "CALLER-KEY-001",
+      signature: Buffer.alloc(64).toString("base64")
+    }
+  };
+  return { request, raw: Buffer.from(JSON.stringify(request)) };
+}
+
+function makeResolutionContext({ admissionRequired = true } = {}) {
+  const verifiedRegistry = verifyTestRegistry({ admission_required: admissionRequired });
+  const executionRequest = makeExecutionRequest({ admissionRequired });
+  const verifiedDecision = admissionRequired
+    ? verifyTestOsosDecision(makeSignedOsosDecision())
+    : null;
+  const request = executionRequest.request;
+  const verifiedResolution = resolveCapabilityFromRegistry({
+    verifiedRegistry,
+    request: {
+      subject: {
+        workloadIdentityId: request.caller.workload_identity_id,
+        issuerRef: request.caller.issuer_ref
+      },
+      realityId: request.target.reality_id,
+      nodeId: request.target.node_id,
+      capabilityId: request.capability.capability_id,
+      capabilityVersion: request.capability.version,
+      requestedScopes: request.action_scopes,
+      policyDigest: admissionRequired ? "sha256:" + "a".repeat(64) : null
+    },
+    verifiedDecision,
+    now: Date.parse("2026-12-25T12:00:00Z")
+  });
+  return {
+    verifiedRegistry,
+    verifiedDecision,
+    verifiedResolution,
+    request: executionRequest.request,
+    requestRaw: executionRequest.raw,
+    expectedTargetBinding: {
+      audience: request.audience,
+      tlsIdentityRef: "TLS-IDENTITY-REFERENCE-001"
+    }
+  };
+}
+
+function makeSignedResolutionAttestation(context, {
+  resolvedAt = "2026-12-25T12:00:00Z",
+  expiresAt = "2026-12-25T12:00:20Z",
+  signingDomain = SIGNING_DOMAINS.CAPABILITY_RESOLUTION_ATTESTATION,
+  mutate
+} = {}) {
+  const requestDigest = computeCanonicalRequestDigest(context.requestRaw, {
+    validateSchema: TEST_SCHEMA_VALIDATOR
+  }).requestDigest;
+  const resolution = context.verifiedResolution;
+  const attestation = {
+    schema_version: "0.1.0",
+    attestation_id: "33333333-3333-4333-8333-333333333333",
+    request_binding: {
+      request_id: context.request.request_id,
+      request_digest: requestDigest,
+      request_nonce: context.request.nonce,
+      caller_identity_id: context.request.caller.workload_identity_id,
+      caller_issuer_ref: context.request.caller.issuer_ref
+    },
+    registry_binding: {
+      registry_id: context.verifiedRegistry.registryId,
+      revision: context.verifiedRegistry.revision,
+      snapshot_digest: context.verifiedRegistry.snapshotDigest,
+      record_id: resolution.recordId,
+      record_digest: resolution.recordDigest
+    },
+    target_binding: {
+      reality_id: resolution.realityId,
+      node_id: resolution.nodeId,
+      endpoint_ref: resolution.endpointRef,
+      target_contract_ref: resolution.targetContractRef,
+      runtime_identity_ref: resolution.runtimeIdentityRef,
+      audience: context.expectedTargetBinding.audience,
+      tls_identity_ref: context.expectedTargetBinding.tlsIdentityRef
+    },
+    capability_binding: {
+      capability_id: resolution.capabilityId,
+      version: resolution.capabilityVersion,
+      payload_schema_ref: resolution.payloadSchemaRef,
+      requested_scopes: [...resolution.requestedScopes],
+      allowed_scopes: [...resolution.allowedScopes],
+      admission_required: resolution.admissionRequired,
+      admission_decision_ref: resolution.ososDecisionId
+    },
+    validity: {
+      resolved_at: resolvedAt,
+      expires_at: expiresAt
+    },
+    verifier: {
+      identity_ref: "RESOLVER-IDENTITY-001",
+      key_id: "RESOLVER-KEY-001",
+      algorithm: "EdDSA"
+    },
+    signature: {
+      encoding: "base64",
+      value: ""
+    }
+  };
+  if (typeof mutate === "function") mutate(attestation);
+  const unsigned = { ...attestation };
+  delete unsigned.signature;
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  attestation.signature.value = sign(null, buildDomainSeparatedSigningBytes(
+    signingDomain,
+    canonicalize(unsigned)
+  ), privateKey).toString("base64");
+  return {
+    attestation,
+    publicKey,
+    privateKey,
+    raw: Buffer.from(JSON.stringify(attestation)),
+    requestDigest
+  };
+}
+
+function verifyTestResolutionAttestation(context, sample, overrides = {}) {
+  return verifyCapabilityResolutionAttestation(sample.raw, {
+    requestRawBytes: context.requestRaw,
+    validateAttestationSchema: TEST_SCHEMA_VALIDATOR,
+    validateRequestSchema: TEST_SCHEMA_VALIDATOR,
+    verifiedRegistry: context.verifiedRegistry,
+    verifiedResolution: context.verifiedResolution,
+    verifiedDecision: context.verifiedDecision,
+    expectedTargetBinding: context.expectedTargetBinding,
+    expectedResolverIdentityRef: "RESOLVER-IDENTITY-001",
+    expectedKeyId: "RESOLVER-KEY-001",
+    publicKey: sample.publicKey,
+    now: Date.parse("2026-12-25T12:00:00Z"),
+    ...overrides
+  });
 }
 
 test("JCS sorts object keys recursively and canonicalizes negative zero", () => {
@@ -841,6 +1008,206 @@ test("rejects forged registry objects, unknown capabilities, and expired snapsho
     verifiedDecision: decision,
     now: Date.parse("2026-12-25T12:02:00Z")
   }), "REGISTRY_SNAPSHOT_EXPIRED");
+});
+
+test("computes the canonical digest of the complete request object", () => {
+  const request = makeExecutionRequest();
+  const first = computeCanonicalRequestDigest(request.raw, {
+    validateSchema: TEST_SCHEMA_VALIDATOR
+  });
+  const reordered = {
+    proof_of_possession: request.request.proof_of_possession,
+    nonce: request.request.nonce,
+    request_id: request.request.request_id,
+    ...Object.fromEntries(Object.entries(request.request).filter(([key]) =>
+      !["proof_of_possession", "nonce", "request_id"].includes(key)
+    ))
+  };
+  const second = computeCanonicalRequestDigest(Buffer.from(JSON.stringify(reordered)), {
+    validateSchema: TEST_SCHEMA_VALIDATOR
+  });
+  assert.equal(first.requestDigest, second.requestDigest);
+
+  const changedProof = structuredClone(request.request);
+  changedProof.proof_of_possession.signature = Buffer.alloc(64, 1).toString("base64");
+  const third = computeCanonicalRequestDigest(Buffer.from(JSON.stringify(changedProof)), {
+    validateSchema: TEST_SCHEMA_VALIDATOR
+  });
+  assert.notEqual(first.requestDigest, third.requestDigest);
+});
+
+test("verifies a resolver attestation against the exact request, registry, target, and OSOS decision", () => {
+  const context = makeResolutionContext();
+  const sample = makeSignedResolutionAttestation(context);
+  const result = verifyTestResolutionAttestation(context, sample);
+  assert.equal(result.verified, true);
+  assert.equal(result.requestDigest, sample.requestDigest);
+  assert.equal(result.endpointRef, "urn:ourself:endpoint:node-reference-read");
+  assert.equal(result.resolverIdentityRef, "RESOLVER-IDENTITY-001");
+});
+
+test("rejects a request whose canonical digest differs from the attestation", () => {
+  const context = makeResolutionContext();
+  const sample = makeSignedResolutionAttestation(context);
+  const changedRequest = structuredClone(context.request);
+  changedRequest.payload.resource_ref = "urn:ourself:resource:changed";
+  const changedContext = {
+    ...context,
+    requestRaw: Buffer.from(JSON.stringify(changedRequest))
+  };
+  expectCode(() => verifyTestResolutionAttestation(changedContext, sample), "ATTESTATION_REQUEST_BINDING_MISMATCH");
+});
+
+test("rejects registry, target, capability, and resolver identity substitutions", () => {
+  const context = makeResolutionContext();
+
+  const wrongRegistry = makeSignedResolutionAttestation(context, {
+    mutate: attestation => { attestation.registry_binding.revision += 1; }
+  });
+  expectCode(() => verifyTestResolutionAttestation(context, wrongRegistry), "ATTESTATION_REGISTRY_BINDING_MISMATCH");
+
+  const wrongCapability = makeSignedResolutionAttestation(context, {
+    mutate: attestation => { attestation.capability_binding.allowed_scopes.push("admin"); }
+  });
+  expectCode(() => verifyTestResolutionAttestation(context, wrongCapability), "ATTESTATION_CAPABILITY_BINDING_MISMATCH");
+
+  const wrongResolver = makeSignedResolutionAttestation(context, {
+    mutate: attestation => { attestation.verifier.identity_ref = "OTHER-RESOLVER"; }
+  });
+  expectCode(() => verifyTestResolutionAttestation(context, wrongResolver), "ATTESTATION_RESOLVER_IDENTITY_MISMATCH");
+});
+
+test("binds the resolver attestation to the trusted audience and TLS identity", () => {
+  const context = makeResolutionContext();
+  const sample = makeSignedResolutionAttestation(context);
+  expectCode(() => verifyTestResolutionAttestation(context, sample, {
+    expectedTargetBinding: {
+      audience: "different-audience",
+      tlsIdentityRef: "TLS-IDENTITY-REFERENCE-001"
+    }
+  }), "ATTESTATION_REQUEST_RESOLUTION_MISMATCH");
+  expectCode(() => verifyTestResolutionAttestation(context, sample, {
+    expectedTargetBinding: {
+      audience: "ourself-pipe-portal",
+      tlsIdentityRef: "DIFFERENT-TLS-IDENTITY"
+    }
+  }), "ATTESTATION_TARGET_BINDING_MISMATCH");
+});
+
+test("enforces attestation time bounds against request, registry, record, and OSOS decision", () => {
+  const context = makeResolutionContext();
+  const expired = makeSignedResolutionAttestation(context, {
+    expiresAt: "2026-12-25T11:59:59Z"
+  });
+  expectCode(() => verifyTestResolutionAttestation(context, expired), "ATTESTATION_EXPIRED_OR_INVALID");
+
+  const tooLong = makeSignedResolutionAttestation(context, {
+    expiresAt: "2026-12-25T12:01:00Z"
+  });
+  expectCode(() => verifyTestResolutionAttestation(context, tooLong), "ATTESTATION_LIFETIME_EXCEEDED");
+
+  const beyondDecision = makeSignedResolutionAttestation(context, {
+    expiresAt: "2026-12-25T12:00:40Z"
+  });
+  expectCode(() => verifyTestResolutionAttestation(context, beyondDecision, {
+    maxAttestationLifetimeMs: 60_000
+  }), "ATTESTATION_EXPIRY_EXCEEDS_AUTHORITY_BOUND");
+
+  const futureResolved = makeSignedResolutionAttestation(context, {
+    resolvedAt: "2026-12-25T12:01:00Z",
+    expiresAt: "2026-12-25T12:01:10Z"
+  });
+  expectCode(() => verifyTestResolutionAttestation(context, futureResolved), "ATTESTATION_RESOLVED_IN_FUTURE");
+});
+
+test("verifies resolver attestations for explicitly non-admission capabilities", () => {
+  const context = makeResolutionContext({ admissionRequired: false });
+  const sample = makeSignedResolutionAttestation(context);
+  const result = verifyTestResolutionAttestation(context, sample);
+  assert.equal(result.verified, true);
+  assert.equal(result.endpointRef, "urn:ourself:endpoint:node-reference-read");
+});
+
+test("requires branded verified context and a trusted endpoint binding", () => {
+  const context = makeResolutionContext();
+  const sample = makeSignedResolutionAttestation(context);
+  expectCode(() => verifyTestResolutionAttestation(context, sample, {
+    verifiedResolution: { ...context.verifiedResolution }
+  }), "CAPABILITY_RESOLUTION_VERIFICATION_REQUIRED");
+  expectCode(() => verifyTestResolutionAttestation(context, sample, {
+    verifiedRegistry: { ...context.verifiedRegistry }
+  }), "REGISTRY_VERIFICATION_REQUIRED");
+  expectCode(() => verifyTestResolutionAttestation(context, sample, {
+    expectedTargetBinding: null
+  }), "TRUSTED_ENDPOINT_BINDING_REQUIRED");
+});
+
+test("requires both request and attestation schema validators", () => {
+  const context = makeResolutionContext();
+  const sample = makeSignedResolutionAttestation(context);
+  expectCode(() => verifyCapabilityResolutionAttestation(sample.raw, {
+    requestRawBytes: context.requestRaw,
+    validateRequestSchema: TEST_SCHEMA_VALIDATOR,
+    verifiedRegistry: context.verifiedRegistry,
+    verifiedResolution: context.verifiedResolution,
+    verifiedDecision: context.verifiedDecision,
+    expectedTargetBinding: context.expectedTargetBinding,
+    expectedResolverIdentityRef: "RESOLVER-IDENTITY-001",
+    expectedKeyId: "RESOLVER-KEY-001",
+    publicKey: sample.publicKey,
+    now: Date.parse("2026-12-25T12:00:00Z")
+  }), "ATTESTATION_SCHEMA_VALIDATOR_REQUIRED");
+
+  expectCode(() => verifyTestResolutionAttestation(context, sample, {
+    validateRequestSchema: undefined
+  }), "REQUEST_SCHEMA_VALIDATOR_REQUIRED");
+});
+
+test("rejects resolver signatures from the wrong domain and tampered signatures", () => {
+  const context = makeResolutionContext();
+  const wrongDomain = makeSignedResolutionAttestation(context, {
+    signingDomain: SIGNING_DOMAINS.CAPABILITY_REGISTRY_SNAPSHOT
+  });
+  expectCode(() => verifyTestResolutionAttestation(context, wrongDomain), "SIGNATURE_VERIFICATION_FAILED");
+
+  const tampered = makeSignedResolutionAttestation(context);
+  tampered.attestation.target_binding.endpoint_ref = "urn:ourself:endpoint:tampered";
+  tampered.raw = Buffer.from(JSON.stringify(tampered.attestation));
+  expectCode(() => verifyTestResolutionAttestation(context, tampered), "ATTESTATION_TARGET_BINDING_MISMATCH");
+});
+
+test("rejects expired requests and endpoint-map leases that outlive their trust window", () => {
+  const context = makeResolutionContext();
+  const sample = makeSignedResolutionAttestation(context);
+  const expiredRequest = structuredClone(context.request);
+  expiredRequest.expires_at = "2026-12-25T11:59:59Z";
+  const expiredContext = {
+    ...context,
+    requestRaw: Buffer.from(JSON.stringify(expiredRequest))
+  };
+  expectCode(() => verifyTestResolutionAttestation(expiredContext, sample), "REQUEST_EXPIRED");
+
+  expectCode(() => verifyTestResolutionAttestation(context, sample, {
+    expectedTargetBinding: {
+      audience: "ourself-pipe-portal",
+      tlsIdentityRef: "TLS-IDENTITY-REFERENCE-001",
+      validUntil: "2026-12-25T12:00:10Z"
+    }
+  }), "ATTESTATION_EXPIRY_EXCEEDS_AUTHORITY_BOUND");
+});
+
+test("rejects unverified OSOS decisions and invalid schema-validator results in attestation verification", () => {
+  const context = makeResolutionContext();
+  const sample = makeSignedResolutionAttestation(context);
+  expectCode(() => verifyTestResolutionAttestation(context, sample, {
+    verifiedDecision: { ...context.verifiedDecision }
+  }), "OSOS_ADMISSION_DECISION_REQUIRED");
+  expectCode(() => verifyTestResolutionAttestation(context, sample, {
+    validateAttestationSchema: () => false
+  }), "ATTESTATION_SCHEMA_INVALID");
+  expectCode(() => verifyTestResolutionAttestation(context, sample, {
+    validateRequestSchema: () => false
+  }), "REQUEST_SCHEMA_INVALID");
 });
 
 test("requires a trusted schema validator for PIPE|PORTAL policy authorization", () => {
