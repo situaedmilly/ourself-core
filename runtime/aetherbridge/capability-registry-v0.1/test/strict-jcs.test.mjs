@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { generateKeyPairSync, sign } from "node:crypto";
+import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import test from "node:test";
 import canonicalize from "canonicalize";
 import {
@@ -8,11 +8,103 @@ import {
   buildDomainSeparatedSigningBytes,
   canonicalizeSignedContract,
   parseStrictJsonBytes,
-  verifyEd25519Contract
+  verifyEd25519Contract,
+  verifyPipePortalPolicyAuthorization
 } from "../src/strict-jcs.mjs";
 
 function expectCode(fn, code) {
   assert.throws(fn, error => error instanceof StrictJcsError && error.code === code);
+}
+
+function makeSignedPortalPolicy(signingDomain = SIGNING_DOMAINS.PIPE_PORTAL_POLICY_AUTHORIZATION) {
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  const policy = {
+    policy_version: "0.1.0",
+    policy_id: "PIPE-PORTAL-POLICY-TEST-001",
+    status: "ACTIVE",
+    audiences: ["ourself-pipe-portal"],
+    trusted_workload_issuers: [{
+      issuer_ref: "WORKLOAD-ISSUER-TEST",
+      trust_anchor_ref: "TRUST-ANCHOR-TEST",
+      allowed_algorithms: ["EdDSA"]
+    }],
+    revocation: {
+      source_ref: "REVOCATION-SOURCE-TEST",
+      max_staleness_seconds: 60,
+      fail_closed: true
+    },
+    proof_of_possession: {
+      required: true,
+      allowed_algorithms: ["EdDSA"],
+      max_clock_skew_seconds: 30
+    },
+    replay_protection: {
+      nonce_store_ref: "NONCE-STORE-TEST",
+      idempotency_store_ref: "IDEMPOTENCY-STORE-TEST",
+      nonce_ttl_seconds: 120,
+      fail_closed: true
+    },
+    admission: {
+      authority_ref: "OSOS-GATESELFWAY",
+      decision_schema_ref: "OSOS-DECISION-SCHEMA",
+      verifier_ref: "OSOS-DECISION-VERIFIER",
+      decision_max_age_seconds: 60,
+      fail_closed_when_required: true
+    },
+    capability_registry: {
+      registry_ref: "CAPABILITY-REGISTRY-TEST",
+      version_pinning_required: true,
+      arbitrary_target_urls_allowed: false
+    },
+    payload_validation: {
+      schema_registry_ref: "PAYLOAD-SCHEMA-REGISTRY",
+      unknown_fields: "REJECT",
+      max_payload_bytes: 4096
+    },
+    rate_limits: {
+      policy_ref: "RATE-LIMIT-POLICY",
+      per_identity_enforced: true
+    },
+    audit: {
+      append_only_sink_ref: "AUDIT-SINK-TEST",
+      denials_recorded: true,
+      secret_redaction: true
+    },
+    failure_mode: "FAIL_CLOSED",
+    policy_authorization: {
+      authorizing_decision_ref: "OSOS-POLICY-DECISION-001",
+      authorized_by: "OSOS",
+      authorized_at: "2026-12-25T00:00:00Z",
+      policy_digest: "",
+      signature: {
+        algorithm: "EdDSA",
+        key_id: "PORTAL-POLICY-KEY-001",
+        value: ""
+      }
+    }
+  };
+
+  const unsignedPolicy = { ...policy };
+  delete unsignedPolicy.policy_authorization;
+  const policyDigest = "sha256:" + createHash("sha256")
+    .update(canonicalize(unsignedPolicy), "utf8")
+    .digest("hex");
+  policy.policy_authorization.policy_digest = policyDigest;
+
+  const projection = {
+    policy_id: policy.policy_id,
+    policy_digest: policyDigest,
+    authorizing_decision_ref: policy.policy_authorization.authorizing_decision_ref,
+    authorized_by: policy.policy_authorization.authorized_by,
+    authorized_at: policy.policy_authorization.authorized_at
+  };
+  policy.policy_authorization.signature.value = sign(
+    null,
+    buildDomainSeparatedSigningBytes(signingDomain, canonicalize(projection)),
+    privateKey
+  ).toString("base64");
+
+  return { policy, publicKey, privateKey, policyDigest };
 }
 
 test("JCS sorts object keys recursively and canonicalizes negative zero", () => {
@@ -190,9 +282,64 @@ test("rejects algorithm substitution and malformed base64 signatures", () => {
   }), "SIGNATURE_BYTES_INVALID");
 });
 
-test("rejects unsupported nested policy-authorization projection", () => {
-  const policyDomain = "OURSELF:PIPE-PORTAL-POLICY-AUTHORIZATION:0.1.0" + String.fromCharCode(10);
-  expectCode(() => buildDomainSeparatedSigningBytes(policyDomain, "{}"), "SIGNATURE_DOMAIN_UNSUPPORTED");
+test("verifies the nested PIPE|PORTAL policy authorization projection", () => {
+  const { policy, publicKey, policyDigest } = makeSignedPortalPolicy();
+  const result = verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(policy)), {
+    publicKey,
+    expectedKeyId: "PORTAL-POLICY-KEY-001"
+  });
+  assert.equal(result.verified, true);
+  assert.equal(result.policyDigest, policyDigest);
+  assert.equal(result.authorizingDecisionRef, "OSOS-POLICY-DECISION-001");
+});
+
+test("rejects a policy mutation that changes the policy digest", () => {
+  const { policy, publicKey } = makeSignedPortalPolicy();
+  policy.audiences.push("attacker-selected-audience");
+  expectCode(() => verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(policy)), {
+    publicKey,
+    expectedKeyId: "PORTAL-POLICY-KEY-001"
+  }), "POLICY_DIGEST_MISMATCH");
+});
+
+test("rejects changed authorization claims and an untrusted policy key ID", () => {
+  const { policy, publicKey } = makeSignedPortalPolicy();
+  const changedClaim = structuredClone(policy);
+  changedClaim.policy_authorization.authorized_by = "UNTRUSTED-ISSUER";
+  expectCode(() => verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(changedClaim)), {
+    publicKey,
+    expectedKeyId: "PORTAL-POLICY-KEY-001"
+  }), "SIGNATURE_VERIFICATION_FAILED");
+
+  expectCode(() => verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(policy)), {
+    publicKey,
+    expectedKeyId: "OTHER-KEY-ID"
+  }), "TRUSTED_KEY_ID_MISMATCH");
+});
+
+test("requires an externally supplied policy key ID and rejects wrong-domain signatures", () => {
+  const valid = makeSignedPortalPolicy();
+  expectCode(() => verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(valid.policy)), {
+    publicKey: valid.publicKey
+  }), "TRUSTED_KEY_ID_REQUIRED");
+
+  const wrongDomain = makeSignedPortalPolicy(SIGNING_DOMAINS.CAPABILITY_REGISTRY_SNAPSHOT);
+  expectCode(() => verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(wrongDomain.policy)), {
+    publicKey: wrongDomain.publicKey,
+    expectedKeyId: "PORTAL-POLICY-KEY-001"
+  }), "SIGNATURE_VERIFICATION_FAILED");
+});
+
+test("forces nested policy authorization through its dedicated projection verifier", () => {
+  const { publicKey } = generateKeyPairSync("ed25519");
+  const envelope = {
+    payload: true,
+    signature: { algorithm: "EdDSA", value: Buffer.alloc(64).toString("base64") }
+  };
+  expectCode(() => verifyEd25519Contract(Buffer.from(JSON.stringify(envelope)), {
+    domain: SIGNING_DOMAINS.PIPE_PORTAL_POLICY_AUTHORIZATION,
+    publicKey
+  }), "POLICY_AUTHORIZATION_REQUIRES_PROJECTION_VERIFIER");
 });
 
 test("rejects unknown signature domains", () => {
