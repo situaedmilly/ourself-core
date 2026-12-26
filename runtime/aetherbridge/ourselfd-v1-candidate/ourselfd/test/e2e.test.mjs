@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { generateKeyPairSync, randomUUID, sign } from "node:crypto";
-import { lstat, readFile, writeFile } from "node:fs/promises";
+import { lstat, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
@@ -89,6 +89,19 @@ async function post(runtime, route, body, token) {
       ...(token ? { authorization: `Bearer ${token}` } : {})
     },
     body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(3000)
+  });
+  return { status: response.status, body: await response.json() };
+}
+
+async function postRaw(runtime, route, raw, token) {
+  const response = await fetch(`http://${runtime.host}:${runtime.port}${route}`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      ...(token ? { authorization: `Bearer ${token}` } : {})
+    },
+    body: raw,
     signal: AbortSignal.timeout(3000)
   });
   return { status: response.status, body: await response.json() };
@@ -331,5 +344,88 @@ test("restarts, recontacts persisted proof, rejects replay, and verifies from a 
         ]);
       }
     }
+  }
+});
+
+test("rejects duplicate JSON members at HTTP ingress before authorization or effects", {
+  timeout: 20000
+}, async () => {
+  const stateRoot = await ensureLayout(
+    path.join(E2E_PARENT, "strict-json-" + randomUUID())
+  );
+  const instance = await loadInstance(stateRoot);
+  const configuration = await loadConfiguration();
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  const issuer = {
+    issuer: TEST_ISSUER,
+    key_id: "ephemeral-e2e-v1",
+    algorithm: "Ed25519",
+    public_key_pem: publicKey.export({ type: "spki", format: "pem" }),
+    enabled: true,
+    classification: "EPHEMERAL_TEST_ONLY",
+    allowed_instances: [instance.instance_id],
+    allowed_capabilities: ["CREATE_LOCAL_WITNESS"],
+    allowed_subjects: [TEST_SUBJECT]
+  };
+  await writeFile(
+    path.join(stateRoot, "trust", "issuers.json"),
+    JSON.stringify({ schema_version: 1, issuers: [issuer] }, null, 2) + "\n",
+    { mode: 0o600 }
+  );
+  const request = makeSignedRequest(instance, configuration, privateKey);
+  const serviceProcess = spawnService(stateRoot);
+  let runtime;
+
+  try {
+    const ready = await waitForReady(stateRoot, serviceProcess);
+    runtime = ready.runtime;
+
+    const topLevelDuplicate = JSON.stringify(request).replace(
+      '"request_id":"' + request.request_id + '"',
+      '"request_id":"' + request.request_id + '","request_id":"shadow-request"'
+    );
+    const topLevelResult = await postRaw(runtime, "/v1/actions", topLevelDuplicate);
+    assert.equal(topLevelResult.status, 400);
+    assert.equal(topLevelResult.body.code, "DUPLICATE_JSON_MEMBER");
+
+    const nestedDuplicate = JSON.stringify(request).replace(
+      '"authorization_id":"' + request.authorization.authorization_id + '"',
+      '"authorization_id":"' + request.authorization.authorization_id + '","authorization_id":"shadow-authorization"'
+    );
+    const nestedResult = await postRaw(runtime, "/v1/actions", nestedDuplicate);
+    assert.equal(nestedResult.status, 400);
+    assert.equal(nestedResult.body.code, "DUPLICATE_JSON_MEMBER");
+
+    const invalidUtf8Result = await postRaw(
+      runtime,
+      "/v1/actions",
+      Buffer.from([0x7b, 0x22, 0x78, 0x22, 0x3a, 0xff, 0x7d])
+    );
+    assert.equal(invalidUtf8Result.status, 400);
+    assert.equal(invalidUtf8Result.body.code, "INVALID_UTF8");
+
+    const bomResult = await postRaw(
+      runtime,
+      "/v1/actions",
+      Buffer.from("\uFEFF{}", "utf8")
+    );
+    assert.equal(bomResult.status, 400);
+    assert.equal(bomResult.body.code, "UTF8_BOM_NOT_ALLOWED");
+
+    const audit = await readJsonl(stateRoot, "audit.jsonl");
+    assert.equal(audit.filter(row => row.code === "DUPLICATE_JSON_MEMBER").length, 2);
+    assert.equal(audit.filter(row => row.code === "INVALID_UTF8").length, 1);
+    assert.equal(audit.filter(row => row.code === "UTF8_BOM_NOT_ALLOWED").length, 1);
+    assert.equal((await readdir(path.join(stateRoot, "receipts"))).length, 0);
+    await stopProcess(stateRoot, serviceProcess, runtime);
+  } finally {
+    if (serviceProcess.child.exitCode === null) {
+      serviceProcess.child.kill("SIGTERM");
+      await Promise.race([
+        serviceProcess.exited,
+        new Promise(resolve => setTimeout(resolve, 3000))
+      ]);
+    }
+    await rm(stateRoot, { recursive: true, force: true });
   }
 });
