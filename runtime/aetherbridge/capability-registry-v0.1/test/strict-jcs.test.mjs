@@ -190,6 +190,11 @@ test("rejects algorithm substitution and malformed base64 signatures", () => {
   }), "SIGNATURE_BYTES_INVALID");
 });
 
+test("rejects unsupported nested policy-authorization projection", () => {
+  const policyDomain = "OURSELF:PIPE-PORTAL-POLICY-AUTHORIZATION:0.1.0" + String.fromCharCode(10);
+  expectCode(() => buildDomainSeparatedSigningBytes(policyDomain, "{}"), "SIGNATURE_DOMAIN_UNSUPPORTED");
+});
+
 test("rejects unknown signature domains", () => {
   const unknownDomain = "OURSELF:UNKNOWN:0.1.0" + String.fromCharCode(10);
   expectCode(() => buildDomainSeparatedSigningBytes(unknownDomain, "{}"), "SIGNATURE_DOMAIN_UNSUPPORTED");
