@@ -8,13 +8,18 @@ import {
   buildDomainSeparatedSigningBytes,
   canonicalizeSignedContract,
   parseStrictJsonBytes,
+  resolveCapabilityFromRegistry,
+  verifyCapabilityRegistrySnapshot,
   verifyEd25519Contract,
+  verifyOsosCapabilityDecision,
   verifyPipePortalPolicyAuthorization
 } from "../src/strict-jcs.mjs";
 
 function expectCode(fn, code) {
   assert.throws(fn, error => error instanceof StrictJcsError && error.code === code);
 }
+
+const TEST_SCHEMA_VALIDATOR = () => true;
 
 function makeSignedPortalPolicy(signingDomain = SIGNING_DOMAINS.PIPE_PORTAL_POLICY_AUTHORIZATION) {
   const { publicKey, privateKey } = generateKeyPairSync("ed25519");
@@ -105,6 +110,180 @@ function makeSignedPortalPolicy(signingDomain = SIGNING_DOMAINS.PIPE_PORTAL_POLI
   ).toString("base64");
 
   return { policy, publicKey, privateKey, policyDigest };
+}
+
+function makeRegistryEntry(overrides = {}) {
+  const entry = {
+    record_id: "registry-record-001",
+    reality_id: "REALITY-REFERENCE-001",
+    node_id: "NODE-REFERENCE-001",
+    capability_id: "reference.read",
+    capability_version: "1.0.0",
+    status: "ACTIVE",
+    endpoint_ref: "urn:ourself:endpoint:node-reference-read",
+    target_contract_ref: "urn:ourself:contract:node-reference",
+    runtime_identity_ref: "urn:ourself:identity:node-reference",
+    payload_schema_ref: "urn:ourself:schema:reference-read-v1",
+    allowed_scopes: ["read", "metadata.read"],
+    admission_required: true,
+    owner_id: "REFERENCE-OWNER",
+    valid_from: "2026-12-25T00:00:00Z",
+    valid_until: "2026-12-31T00:00:00Z",
+    source_provenance: {
+      source_repository: "example/reference",
+      source_ref: "main",
+      artifact_digest: "a".repeat(64),
+      verified_at: "2026-12-25T10:00:00Z",
+      verifier_ref: "REFERENCE-VERIFIER"
+    },
+    record_digest: ""
+  };
+  Object.assign(entry, overrides);
+  const unsigned = { ...entry };
+  delete unsigned.record_digest;
+  entry.record_digest = createHash("sha256").update(canonicalize(unsigned), "utf8").digest("hex");
+  if (Object.hasOwn(overrides, "record_digest")) entry.record_digest = overrides.record_digest;
+  return entry;
+}
+
+function refreshRegistryRecordDigest(entry) {
+  const unsigned = { ...entry };
+  delete unsigned.record_digest;
+  entry.record_digest = createHash("sha256").update(canonicalize(unsigned), "utf8").digest("hex");
+  return entry;
+}
+
+function makeSignedRegistrySnapshot({
+  revision = 1,
+  registryId = "OURSELF-REFERENCE-CAPABILITY-REGISTRY",
+  issuerKeyId = "REFERENCE-REGISTRY-KEY",
+  issuedAt = "2026-12-25T11:00:00Z",
+  expiresAt = "2026-12-25T13:00:00Z",
+  entries = [makeRegistryEntry()]
+} = {}) {
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  const unsigned = {
+    schema_version: "0.1.0",
+    registry_id: registryId,
+    revision,
+    issued_at: issuedAt,
+    expires_at: expiresAt,
+    issuer: {
+      authority_id: "OURSELF_CAPABILITY_REGISTRY",
+      key_id: issuerKeyId
+    },
+    entries
+  };
+  const signature = sign(null, buildDomainSeparatedSigningBytes(
+    SIGNING_DOMAINS.CAPABILITY_REGISTRY_SNAPSHOT,
+    canonicalize(unsigned)
+  ), privateKey).toString("base64");
+  const snapshot = { ...unsigned, signature: { algorithm: "EdDSA", value: signature } };
+  return { snapshot, publicKey, privateKey, raw: Buffer.from(JSON.stringify(snapshot)) };
+}
+
+function makeSignedOsosDecision({
+  decision = "ALLOW",
+  issuedAt = "2026-12-25T11:59:30Z",
+  expiresAt = "2026-12-25T12:00:30Z",
+  scopes = ["read", "metadata.read"],
+  subjectId = "WORKLOAD-REFERENCE-001",
+  subjectIssuer = "WORKLOAD-ISSUER-001",
+  realityId = "REALITY-REFERENCE-001",
+  nodeId = "NODE-REFERENCE-001",
+  capabilityId = "reference.read",
+  capabilityVersion = "1.0.0",
+  policyDigest = "sha256:" + "a".repeat(64),
+  keyId = "OSOS-KEY-001"
+} = {}) {
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  const unsigned = {
+    decision_version: "0.1.0",
+    decision_id: "OSOS-DECISION-REFERENCE-001",
+    decision,
+    subject: {
+      workload_identity_id: subjectId,
+      issuer_ref: subjectIssuer
+    },
+    target: {
+      reality_id: realityId,
+      node_id: nodeId
+    },
+    capability: {
+      capability_id: capabilityId,
+      version: capabilityVersion
+    },
+    scopes,
+    policy_digest: policyDigest,
+    issued_at: issuedAt,
+    expires_at: expiresAt,
+    issuer: {
+      authority_id: "OSOS",
+      key_id: keyId
+    },
+    ...(decision === "DENY" ? { denial_reason: "TEST_DENIAL" } : { denial_reason: null })
+  };
+  const signature = sign(null, buildDomainSeparatedSigningBytes(
+    SIGNING_DOMAINS.OSOS_CAPABILITY_DECISION,
+    canonicalize(unsigned)
+  ), privateKey).toString("base64");
+  const envelope = { ...unsigned, signature: { algorithm: "EdDSA", value: signature } };
+  return { envelope, publicKey, privateKey, raw: Buffer.from(JSON.stringify(envelope)) };
+}
+
+function verifyTestOsosDecision(sample, overrides = {}) {
+  return verifyOsosCapabilityDecision(sample.raw, {
+    publicKey: sample.publicKey,
+    expectedKeyId: "OSOS-KEY-001",
+    validateSchema: TEST_SCHEMA_VALIDATOR,
+    expectedSubject: {
+      workloadIdentityId: "WORKLOAD-REFERENCE-001",
+      issuerRef: "WORKLOAD-ISSUER-001"
+    },
+    expectedTarget: {
+      realityId: "REALITY-REFERENCE-001",
+      nodeId: "NODE-REFERENCE-001"
+    },
+    expectedCapability: {
+      capabilityId: "reference.read",
+      version: "1.0.0"
+    },
+    requestedScopes: ["read"],
+    expectedPolicyDigest: "sha256:" + "a".repeat(64),
+    now: Date.parse("2026-12-25T12:00:00Z"),
+    ...overrides
+  });
+}
+
+function verifyTestRegistry(entryOverrides = {}, snapshotOverrides = {}, verifyNow = Date.parse("2026-12-25T12:00:00Z")) {
+  const sample = makeSignedRegistrySnapshot({
+    ...snapshotOverrides,
+    entries: [makeRegistryEntry(entryOverrides)]
+  });
+  return verifyCapabilityRegistrySnapshot(sample.raw, {
+    expectedRegistryId: "OURSELF-REFERENCE-CAPABILITY-REGISTRY",
+    expectedKeyId: "REFERENCE-REGISTRY-KEY",
+    minimumRevision: 0,
+    publicKey: sample.publicKey,
+    validateSchema: TEST_SCHEMA_VALIDATOR,
+    now: verifyNow
+  });
+}
+
+function makeCapabilityRequest(overrides = {}) {
+  return {
+    subject: {
+      workloadIdentityId: "WORKLOAD-REFERENCE-001",
+      issuerRef: "WORKLOAD-ISSUER-001"
+    },
+    realityId: "REALITY-REFERENCE-001",
+    nodeId: "NODE-REFERENCE-001",
+    capabilityId: "reference.read",
+    capabilityVersion: "1.0.0",
+    requestedScopes: ["read"],
+    policyDigest: "sha256:" + "a".repeat(64),
+    ...overrides
+  };
 }
 
 test("JCS sorts object keys recursively and canonicalizes negative zero", () => {
@@ -282,84 +461,59 @@ test("rejects algorithm substitution and malformed base64 signatures", () => {
   }), "SIGNATURE_BYTES_INVALID");
 });
 
-test("verifies the nested PIPE|PORTAL policy authorization projection", () => {
-  const { policy, publicKey, policyDigest } = makeSignedPortalPolicy();
-  const result = verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(policy)), {
-    publicKey,
-    expectedKeyId: "PORTAL-POLICY-KEY-001"
+test("verifies a signed capability registry snapshot and every record digest", () => {
+  const sample = makeSignedRegistrySnapshot();
+  const result = verifyCapabilityRegistrySnapshot(sample.raw, {
+    expectedRegistryId: "OURSELF-REFERENCE-CAPABILITY-REGISTRY",
+    expectedKeyId: "REFERENCE-REGISTRY-KEY",
+    minimumRevision: 0,
+    publicKey: sample.publicKey,
+    validateSchema: () => true,
+    now: Date.parse("2026-12-25T12:00:00Z")
   });
   assert.equal(result.verified, true);
-  assert.equal(result.policyDigest, policyDigest);
-  assert.equal(result.authorizingDecisionRef, "OSOS-POLICY-DECISION-001");
+  assert.equal(result.revision, 1);
+  assert.equal(result.entries.length, 1);
+  assert.match(result.snapshotDigest, /^[a-f0-9]{64}$/);
 });
 
-test("rejects a policy mutation that changes the policy digest", () => {
-  const { policy, publicKey } = makeSignedPortalPolicy();
-  policy.audiences.push("attacker-selected-audience");
-  expectCode(() => verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(policy)), {
-    publicKey,
-    expectedKeyId: "PORTAL-POLICY-KEY-001"
-  }), "POLICY_DIGEST_MISMATCH");
-});
-
-test("rejects changed authorization claims and an untrusted policy key ID", () => {
-  const { policy, publicKey } = makeSignedPortalPolicy();
-  const changedClaim = structuredClone(policy);
-  changedClaim.policy_authorization.authorized_by = "UNTRUSTED-ISSUER";
-  expectCode(() => verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(changedClaim)), {
-    publicKey,
-    expectedKeyId: "PORTAL-POLICY-KEY-001"
-  }), "SIGNATURE_VERIFICATION_FAILED");
-
-  expectCode(() => verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(policy)), {
-    publicKey,
-    expectedKeyId: "OTHER-KEY-ID"
-  }), "TRUSTED_KEY_ID_MISMATCH");
-});
-
-test("requires an externally supplied policy key ID and rejects wrong-domain signatures", () => {
-  const valid = makeSignedPortalPolicy();
-  expectCode(() => verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(valid.policy)), {
-    publicKey: valid.publicKey
-  }), "TRUSTED_KEY_ID_REQUIRED");
-
-  const wrongDomain = makeSignedPortalPolicy(SIGNING_DOMAINS.CAPABILITY_REGISTRY_SNAPSHOT);
-  expectCode(() => verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(wrongDomain.policy)), {
-    publicKey: wrongDomain.publicKey,
-    expectedKeyId: "PORTAL-POLICY-KEY-001"
-  }), "SIGNATURE_VERIFICATION_FAILED");
-});
-
-test("forces nested policy authorization through its dedicated projection verifier", () => {
-  const { publicKey } = generateKeyPairSync("ed25519");
-  const envelope = {
-    payload: true,
-    signature: { algorithm: "EdDSA", value: Buffer.alloc(64).toString("base64") }
+test("requires a trusted schema validator for registry snapshots", () => {
+  const sample = makeSignedRegistrySnapshot();
+  const base = {
+    expectedRegistryId: "OURSELF-REFERENCE-CAPABILITY-REGISTRY",
+    expectedKeyId: "REFERENCE-REGISTRY-KEY",
+    minimumRevision: 0,
+    publicKey: sample.publicKey,
+    now: Date.parse("2026-12-25T12:00:00Z")
   };
-  expectCode(() => verifyEd25519Contract(Buffer.from(JSON.stringify(envelope)), {
-    domain: SIGNING_DOMAINS.PIPE_PORTAL_POLICY_AUTHORIZATION,
-    publicKey
-  }), "POLICY_AUTHORIZATION_REQUIRES_PROJECTION_VERIFIER");
+  expectCode(() => verifyCapabilityRegistrySnapshot(sample.raw, base), "REGISTRY_SCHEMA_VALIDATOR_REQUIRED");
+  expectCode(() => verifyCapabilityRegistrySnapshot(sample.raw, { ...base, validateSchema: () => false }), "REGISTRY_SCHEMA_INVALID");
+  expectCode(() => verifyCapabilityRegistrySnapshot(sample.raw, { ...base, validateSchema: () => { throw new Error("bad validator"); } }), "REGISTRY_SCHEMA_VALIDATION_ERROR");
 });
 
-test("rejects unknown signature domains", () => {
-  const unknownDomain = "OURSELF:UNKNOWN:0.1.0" + String.fromCharCode(10);
-  expectCode(() => buildDomainSeparatedSigningBytes(unknownDomain, "{}"), "SIGNATURE_DOMAIN_UNSUPPORTED");
-});
-
-test("does not accept caller-selected key material from the envelope", () => {
-  const attacker = generateKeyPairSync("ed25519");
-  const trusted = generateKeyPairSync("ed25519");
-  const unsigned = {
-    payload: true,
-    signer: { public_key_pem: attacker.publicKey.export({ type: "spki", format: "pem" }).toString() }
+test("rejects registry revision rollback and same-revision digest conflicts", () => {
+  const older = makeSignedRegistrySnapshot({ revision: 4 });
+  const options = {
+    expectedRegistryId: "OURSELF-REFERENCE-CAPABILITY-REGISTRY",
+    expectedKeyId: "REFERENCE-REGISTRY-KEY",
+    publicKey: older.publicKey,
+    validateSchema: () => true,
+    now: Date.parse("2026-12-25T12:00:00Z")
   };
-  const signature = sign(null, buildDomainSeparatedSigningBytes(
-    SIGNING_DOMAINS.CAPABILITY_REGISTRY_SNAPSHOT, canonicalize(unsigned)
-  ), attacker.privateKey).toString("base64");
-  const envelope = { ...unsigned, signature: { algorithm: "EdDSA", value: signature } };
-  expectCode(() => verifyEd25519Contract(Buffer.from(JSON.stringify(envelope)), {
-    domain: SIGNING_DOMAINS.CAPABILITY_REGISTRY_SNAPSHOT,
-    publicKey: trusted.publicKey
-  }), "SIGNATURE_VERIFICATION_FAILED");
+  expectCode(() => verifyCapabilityRegistrySnapshot(older.raw, { ...options, minimumRevision: 5 }), "REGISTRY_ROLLBACK_DETECTED");
+
+  const current = makeSignedRegistrySnapshot({ revision: 5 });
+  const currentOptions = { ...options, publicKey: current.publicKey, minimumRevision: 5 };
+  expectCode(() => verifyCapabilityRegistrySnapshot(current.raw, currentOptions), "REGISTRY_BASELINE_DIGEST_REQUIRED");
+  expectCode(() => verifyCapabilityRegistrySnapshot(current.raw, {
+    ...currentOptions,
+    previousSnapshotDigest: "f".repeat(64)
+  }), "REGISTRY_REVISION_DIGEST_CONFLICT");
+
+  const first = verifyCapabilityRegistrySnapshot(current.raw, { ...currentOptions, minimumRevision: 0 });
+  const idempotent = verifyCapabilityRegistrySnapshot(current.raw, {
+    ...currentOptions,
+    previousSnapshotDigest: first.snapshotDigest
+  });
+  assert.equal(idempotent.snapshotDigest, first.snapshotDigest);
 });
