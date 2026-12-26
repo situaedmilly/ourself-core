@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ourself.invalid/schemas/action-intent.v1.json",
+  "title": "OURSELFD Action Intent v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["intent_id", "action", "capability", "parameters"],
+  "properties": {
+    "intent_id": {"type": "string", "format": "uuid"},
+    "action": {"const": "CREATE_LOCAL_WITNESS"},
+    "capability": {"const": "CREATE_LOCAL_WITNESS"},
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["witness_id"],
+      "properties": {"witness_id": {"type": "string", "format": "uuid"}}
+    }
+  }
+}
