@@ -4,6 +4,7 @@ import { lstat, open, unlink } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { digestJson } from "../protocol/canonical.mjs";
+import { parseStrictJsonBytes } from "../../../capability-registry-v0.1/src/strict-jcs.mjs";
 import { ServiceError } from "../security/errors.mjs";
 import {
   captureSocketSnapshot,
@@ -60,9 +61,9 @@ async function readRequestBody(request, maxBytes) {
     chunks.push(chunk);
   }
   try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    return parseStrictJsonBytes(Buffer.concat(chunks), { maxBytes }).value;
   } catch (error) {
-    throw new ServiceError("INVALID_JSON", 400, error.message);
+    throw new ServiceError(error.code ?? "INVALID_JSON", 400, error.message);
   }
 }
 
