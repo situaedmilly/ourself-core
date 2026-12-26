@@ -14,6 +14,8 @@ export const SIGNING_DOMAINS = Object.freeze({
 const ALLOWED_DOMAINS = new Set(Object.values(SIGNING_DOMAINS));
 const VERIFIED_REGISTRIES = new WeakSet();
 const VERIFIED_OSOS_DECISIONS = new WeakSet();
+const VERIFIED_RESOLUTIONS = new WeakSet();
+const VERIFIED_ATTESTATIONS = new WeakSet();
 const utf8Decoder = new TextDecoder("utf-8", { fatal: true });
 
 function deepFreeze(value) {
@@ -723,20 +725,305 @@ export function resolveCapabilityFromRegistry({
     reject("OSOS_DECISION_NOT_VERIFIED");
   }
 
-  return Object.freeze({
+  const resolvedCapability = Object.freeze({
     verified: true,
     registryId: verifiedRegistry.registryId,
     registryRevision: verifiedRegistry.revision,
     snapshotDigest: verifiedRegistry.snapshotDigest,
+    registryExpiresAt: verifiedRegistry.expiresAt,
     recordId: entry.record_id,
     recordDigest: entry.record_digest,
+    recordValidFrom: entry.valid_from,
+    recordValidUntil: entry.valid_until,
+    subject: Object.freeze({
+      workloadIdentityId: subject.workloadIdentityId,
+      issuerRef: subject.issuerRef
+    }),
     realityId,
     nodeId,
     capabilityId,
     capabilityVersion,
     endpointRef: entry.endpoint_ref,
+    targetContractRef: entry.target_contract_ref,
+    runtimeIdentityRef: entry.runtime_identity_ref,
+    payloadSchemaRef: entry.payload_schema_ref,
     requestedScopes: Object.freeze([...requestedScopes]),
+    allowedScopes: Object.freeze([...entry.allowed_scopes]),
     admissionRequired: entry.admission_required,
-    ososDecisionId: entry.admission_required ? verifiedDecision.decisionId : null
+    policyDigest: policyDigest ?? null,
+    ososDecisionId: entry.admission_required ? verifiedDecision.decisionId : null,
+    ososDecisionExpiresAt: entry.admission_required ? verifiedDecision.expiresAt : null
   });
+  VERIFIED_RESOLUTIONS.add(resolvedCapability);
+  return resolvedCapability;
+}
+
+function sameStringSet(left, right) {
+  if (!Array.isArray(left) || !Array.isArray(right) || left.length !== right.length) return false;
+  if (left.some(value => typeof value !== "string" || value.length === 0) ||
+      right.some(value => typeof value !== "string" || value.length === 0)) return false;
+  const rightSet = new Set(right);
+  return rightSet.size === right.length &&
+    new Set(left).size === left.length &&
+    left.every(value => rightSet.has(value));
+}
+
+export function computeCanonicalRequestDigest(input, {
+  validateSchema,
+  maxBytes = 1_048_576
+}) {
+  if (typeof validateSchema !== "function") reject("REQUEST_SCHEMA_VALIDATOR_REQUIRED");
+  const parsed = parseStrictJsonBytes(input, { maxBytes });
+  let schemaValid = false;
+  try {
+    schemaValid = validateSchema(parsed.value) === true;
+  } catch {
+    reject("REQUEST_SCHEMA_VALIDATION_ERROR");
+  }
+  if (!schemaValid) reject("REQUEST_SCHEMA_INVALID");
+  const digest = createHash("sha256").update(parsed.canonical, "utf8").digest("hex");
+  return Object.freeze({
+    request: parsed.value,
+    requestDigest: digest,
+    canonicalRequest: parsed.canonical,
+    rawDigest: parsed.rawDigest
+  });
+}
+
+export function verifyCapabilityResolutionAttestation(input, {
+  requestRawBytes,
+  validateAttestationSchema,
+  validateRequestSchema,
+  verifiedRegistry,
+  verifiedResolution,
+  verifiedDecision,
+  expectedTargetBinding,
+  expectedResolverIdentityRef,
+  expectedKeyId,
+  publicKey,
+  now = Date.now(),
+  maxClockSkewMs = 30_000,
+  maxAttestationLifetimeMs = 30_000,
+  maxBytes = 1_048_576
+}) {
+  if (!VERIFIED_REGISTRIES.has(verifiedRegistry)) reject("REGISTRY_VERIFICATION_REQUIRED");
+  if (!VERIFIED_RESOLUTIONS.has(verifiedResolution)) reject("CAPABILITY_RESOLUTION_VERIFICATION_REQUIRED");
+  if (typeof validateAttestationSchema !== "function") reject("ATTESTATION_SCHEMA_VALIDATOR_REQUIRED");
+  if (typeof validateRequestSchema !== "function") reject("REQUEST_SCHEMA_VALIDATOR_REQUIRED");
+  if (typeof expectedResolverIdentityRef !== "string" || expectedResolverIdentityRef.length === 0 ||
+      typeof expectedKeyId !== "string" || expectedKeyId.length === 0) {
+    reject("TRUSTED_RESOLVER_IDENTITY_REQUIRED");
+  }
+  if (
+    !expectedTargetBinding ||
+    typeof expectedTargetBinding.audience !== "string" ||
+    expectedTargetBinding.audience.length === 0 ||
+    typeof expectedTargetBinding.tlsIdentityRef !== "string" ||
+    expectedTargetBinding.tlsIdentityRef.length === 0
+  ) {
+    reject("TRUSTED_ENDPOINT_BINDING_REQUIRED");
+  }
+  const endpointBindingExpiresAt = expectedTargetBinding.validUntil === undefined
+    ? Number.POSITIVE_INFINITY
+    : Date.parse(expectedTargetBinding.validUntil);
+  if (expectedTargetBinding.validUntil !== undefined && !Number.isFinite(endpointBindingExpiresAt)) {
+    reject("TRUSTED_ENDPOINT_BINDING_VALIDITY_INVALID");
+  }
+  if (!Number.isSafeInteger(now) ||
+      !Number.isSafeInteger(maxClockSkewMs) || maxClockSkewMs < 0 ||
+      !Number.isSafeInteger(maxAttestationLifetimeMs) || maxAttestationLifetimeMs < 1) {
+    reject("ATTESTATION_TIME_POLICY_INVALID");
+  }
+
+  if (
+    verifiedResolution.registryId !== verifiedRegistry.registryId ||
+    verifiedResolution.registryRevision !== verifiedRegistry.revision ||
+    verifiedResolution.snapshotDigest !== verifiedRegistry.snapshotDigest
+  ) {
+    reject("ATTESTATION_VERIFIED_CONTEXT_MISMATCH");
+  }
+  if (verifiedResolution.admissionRequired === true) {
+    if (!VERIFIED_OSOS_DECISIONS.has(verifiedDecision) ||
+        verifiedDecision.decisionId !== verifiedResolution.ososDecisionId ||
+        verifiedDecision.expiresAt !== verifiedResolution.ososDecisionExpiresAt) {
+      reject("OSOS_ADMISSION_DECISION_REQUIRED");
+    }
+  } else if (verifiedDecision !== undefined && verifiedDecision !== null) {
+    reject("OSOS_DECISION_NOT_EXPECTED");
+  }
+
+  const requestResult = computeCanonicalRequestDigest(requestRawBytes, {
+    validateSchema: validateRequestSchema,
+    maxBytes
+  });
+  const request = requestResult.request;
+
+  const parsed = parseStrictJsonBytes(input, { maxBytes });
+  let schemaValid = false;
+  try {
+    schemaValid = validateAttestationSchema(parsed.value) === true;
+  } catch {
+    reject("ATTESTATION_SCHEMA_VALIDATION_ERROR");
+  }
+  if (!schemaValid) reject("ATTESTATION_SCHEMA_INVALID");
+
+  const attestation = parsed.value;
+  const requestBinding = attestation.request_binding;
+  const registryBinding = attestation.registry_binding;
+  const targetBinding = attestation.target_binding;
+  const capabilityBinding = attestation.capability_binding;
+  const validity = attestation.validity;
+  const verifier = attestation.verifier;
+
+  const requestIssuedAt = Date.parse(request.issued_at);
+  const requestExpiresAt = Date.parse(request.expires_at);
+  if (!Number.isFinite(requestIssuedAt) || !Number.isFinite(requestExpiresAt) ||
+      requestExpiresAt <= requestIssuedAt) {
+    reject("REQUEST_VALIDITY_INTERVAL_INVALID");
+  }
+  if (requestIssuedAt > now + maxClockSkewMs) reject("REQUEST_ISSUED_IN_FUTURE");
+  if (requestExpiresAt <= now) reject("REQUEST_EXPIRED");
+
+  if (
+    requestBinding.request_id !== request.request_id ||
+    requestBinding.request_digest !== requestResult.requestDigest ||
+    requestBinding.request_nonce !== request.nonce ||
+    requestBinding.caller_identity_id !== request.caller.workload_identity_id ||
+    requestBinding.caller_issuer_ref !== request.caller.issuer_ref
+  ) {
+    reject("ATTESTATION_REQUEST_BINDING_MISMATCH");
+  }
+
+  if (
+    request.caller.workload_identity_id !== verifiedResolution.subject.workloadIdentityId ||
+    request.caller.issuer_ref !== verifiedResolution.subject.issuerRef ||
+    request.target.reality_id !== verifiedResolution.realityId ||
+    request.target.node_id !== verifiedResolution.nodeId ||
+    request.capability.capability_id !== verifiedResolution.capabilityId ||
+    request.capability.version !== verifiedResolution.capabilityVersion ||
+    !sameStringSet(request.action_scopes, verifiedResolution.requestedScopes) ||
+    request.audience !== expectedTargetBinding.audience
+  ) {
+    reject("ATTESTATION_REQUEST_RESOLUTION_MISMATCH");
+  }
+
+  const expectedAdmissionRef = verifiedResolution.admissionRequired
+    ? verifiedResolution.ososDecisionId
+    : null;
+  if (request.admission_decision_ref !== expectedAdmissionRef) {
+    reject("ATTESTATION_REQUEST_ADMISSION_REFERENCE_MISMATCH");
+  }
+
+  if (
+    registryBinding.registry_id !== verifiedRegistry.registryId ||
+    registryBinding.revision !== verifiedRegistry.revision ||
+    registryBinding.snapshot_digest !== verifiedRegistry.snapshotDigest ||
+    registryBinding.record_id !== verifiedResolution.recordId ||
+    registryBinding.record_digest !== verifiedResolution.recordDigest
+  ) {
+    reject("ATTESTATION_REGISTRY_BINDING_MISMATCH");
+  }
+
+  if (
+    targetBinding.reality_id !== verifiedResolution.realityId ||
+    targetBinding.node_id !== verifiedResolution.nodeId ||
+    targetBinding.endpoint_ref !== verifiedResolution.endpointRef ||
+    targetBinding.target_contract_ref !== verifiedResolution.targetContractRef ||
+    targetBinding.runtime_identity_ref !== verifiedResolution.runtimeIdentityRef ||
+    targetBinding.audience !== expectedTargetBinding.audience ||
+    targetBinding.tls_identity_ref !== expectedTargetBinding.tlsIdentityRef
+  ) {
+    reject("ATTESTATION_TARGET_BINDING_MISMATCH");
+  }
+
+  if (
+    capabilityBinding.capability_id !== verifiedResolution.capabilityId ||
+    capabilityBinding.version !== verifiedResolution.capabilityVersion ||
+    capabilityBinding.payload_schema_ref !== verifiedResolution.payloadSchemaRef ||
+    !sameStringSet(capabilityBinding.requested_scopes, verifiedResolution.requestedScopes) ||
+    !sameStringSet(capabilityBinding.allowed_scopes, verifiedResolution.allowedScopes) ||
+    capabilityBinding.admission_required !== verifiedResolution.admissionRequired ||
+    capabilityBinding.admission_decision_ref !== expectedAdmissionRef
+  ) {
+    reject("ATTESTATION_CAPABILITY_BINDING_MISMATCH");
+  }
+
+  if (
+    verifier.identity_ref !== expectedResolverIdentityRef ||
+    verifier.key_id !== expectedKeyId
+  ) {
+    reject("ATTESTATION_RESOLVER_IDENTITY_MISMATCH");
+  }
+
+  const resolvedAt = Date.parse(validity.resolved_at);
+  const expiresAt = Date.parse(validity.expires_at);
+  const registryIssuedAt = Date.parse(verifiedRegistry.issuedAt);
+  const registryExpiresAt = Date.parse(verifiedRegistry.expiresAt);
+  const recordValidFrom = Date.parse(verifiedResolution.recordValidFrom);
+  const recordValidUntil = Date.parse(verifiedResolution.recordValidUntil);
+  const decisionIssuedAt = verifiedResolution.admissionRequired
+    ? Date.parse(verifiedDecision.issuedAt)
+    : Number.NEGATIVE_INFINITY;
+  const decisionExpiresAt = verifiedResolution.admissionRequired
+    ? Date.parse(verifiedDecision.expiresAt)
+    : Number.POSITIVE_INFINITY;
+  if (
+    !Number.isFinite(resolvedAt) ||
+    !Number.isFinite(expiresAt) ||
+    !Number.isFinite(registryIssuedAt) ||
+    !Number.isFinite(registryExpiresAt) ||
+    !Number.isFinite(recordValidFrom) ||
+    !Number.isFinite(recordValidUntil) ||
+    verifiedResolution.admissionRequired &&
+      (!Number.isFinite(decisionIssuedAt) || !Number.isFinite(decisionExpiresAt))
+  ) {
+    reject("ATTESTATION_VALIDITY_INVALID");
+  }
+  if (now < recordValidFrom) reject("CAPABILITY_NOT_YET_VALID");
+  if (resolvedAt > now + maxClockSkewMs) reject("ATTESTATION_RESOLVED_IN_FUTURE");
+  if (resolvedAt < requestIssuedAt - maxClockSkewMs) reject("ATTESTATION_PRECEDES_REQUEST");
+  if (resolvedAt < registryIssuedAt - maxClockSkewMs) reject("ATTESTATION_PRECEDES_REGISTRY");
+  if (resolvedAt < recordValidFrom - maxClockSkewMs) reject("ATTESTATION_PRECEDES_CAPABILITY_VALIDITY");
+  if (verifiedResolution.admissionRequired &&
+      resolvedAt < decisionIssuedAt - maxClockSkewMs) {
+    reject("ATTESTATION_PRECEDES_OSOS_DECISION");
+  }
+  if (expiresAt <= resolvedAt || expiresAt <= now) reject("ATTESTATION_EXPIRED_OR_INVALID");
+  if (expiresAt - resolvedAt > maxAttestationLifetimeMs) reject("ATTESTATION_LIFETIME_EXCEEDED");
+
+  const maximumExpiry = Math.min(
+    requestExpiresAt,
+    registryExpiresAt,
+    recordValidUntil,
+    decisionExpiresAt,
+    endpointBindingExpiresAt,
+    resolvedAt + maxAttestationLifetimeMs
+  );
+  if (expiresAt > maximumExpiry) reject("ATTESTATION_EXPIRY_EXCEEDS_AUTHORITY_BOUND");
+
+  const verified = verifyEd25519Contract(input, {
+    domain: SIGNING_DOMAINS.CAPABILITY_RESOLUTION_ATTESTATION,
+    publicKey,
+    expectedKeyId,
+    maxBytes
+  });
+
+  const verifiedAttestation = Object.freeze({
+    verified: true,
+    attestationId: attestation.attestation_id,
+    requestId: request.request_id,
+    requestDigest: requestResult.requestDigest,
+    registryId: verifiedRegistry.registryId,
+    registryRevision: verifiedRegistry.revision,
+    recordId: verifiedResolution.recordId,
+    endpointRef: verifiedResolution.endpointRef,
+    resolverIdentityRef: expectedResolverIdentityRef,
+    resolverKeyId: expectedKeyId,
+    resolvedAt: validity.resolved_at,
+    expiresAt: validity.expires_at,
+    canonicalDigest: verified.canonicalDigest,
+    rawDigest: parsed.rawDigest
+  });
+  VERIFIED_ATTESTATIONS.add(verifiedAttestation);
+  return verifiedAttestation;
 }
