@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OURSELFD Action Request v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "request_id", "nonce", "intent", "authorization"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "request_id": {"type": "string", "format": "uuid"},
+    "nonce": {"type": "string", "format": "uuid"},
+    "intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["intent_id", "action", "capability", "parameters"],
+      "properties": {
+        "intent_id": {"type": "string", "format": "uuid"},
+        "action": {"const": "CREATE_LOCAL_WITNESS"},
+        "capability": {"const": "CREATE_LOCAL_WITNESS"},
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["witness_id"],
+          "properties": {"witness_id": {"type": "string", "format": "uuid"}}
+        }
+      }
+    },
+    "authorization": {"$ref": "authorization-envelope.v1.json"}
+  }
+}

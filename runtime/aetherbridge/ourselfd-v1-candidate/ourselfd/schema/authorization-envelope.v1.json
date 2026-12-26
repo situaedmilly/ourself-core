@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OURSELFD Signed Authorization Envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "authorization_id",
+    "instance_id",
+    "issuer",
+    "subject",
+    "intent",
+    "action",
+    "capability",
+    "parameters_digest",
+    "request_digest",
+    "policy_version",
+    "policy_digest",
+    "issued_at",
+    "expires_at",
+    "nonce",
+    "scope",
+    "runtime_identity",
+    "signature",
+    "key_id"
+  ],
+  "properties": {
+    "authorization_id": {"type": "string", "format": "uuid"},
+    "instance_id": {"type": "string", "format": "uuid"},
+    "issuer": {"type": "string", "minLength": 1, "maxLength": 128},
+    "subject": {"type": "string", "minLength": 1, "maxLength": 128},
+    "intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["intent_id", "action", "capability", "parameters"],
+      "properties": {
+        "intent_id": {"type": "string", "format": "uuid"},
+        "action": {"const": "CREATE_LOCAL_WITNESS"},
+        "capability": {"const": "CREATE_LOCAL_WITNESS"},
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["witness_id"],
+          "properties": {"witness_id": {"type": "string", "format": "uuid"}}
+        }
+      }
+    },
+    "action": {"const": "CREATE_LOCAL_WITNESS"},
+    "capability": {"const": "CREATE_LOCAL_WITNESS"},
+    "parameters_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "request_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "policy_version": {"type": "string"},
+    "policy_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "issued_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "nonce": {"type": "string", "format": "uuid"},
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["service", "environment", "instance_id", "capability"],
+      "properties": {
+        "service": {"const": "ourselfd"},
+        "environment": {"const": "local"},
+        "instance_id": {"type": "string", "format": "uuid"},
+        "capability": {"const": "CREATE_LOCAL_WITNESS"}
+      }
+    },
+    "runtime_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["endpoint", "pid", "source_sha256"],
+      "properties": {
+        "endpoint": {"type": "string", "minLength": 1},
+        "pid": {"type": "integer", "minimum": 1},
+        "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "signature": {"type": "string", "minLength": 1},
+    "key_id": {"type": "string", "minLength": 1, "maxLength": 128}
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OURSELFD Trusted Issuer Registry v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "issuers"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "issuers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "issuer",
+          "key_id",
+          "algorithm",
+          "public_key_pem",
+          "enabled",
+          "classification",
+          "allowed_instances",
+          "allowed_capabilities",
+          "allowed_subjects"
+        ],
+        "properties": {
+          "issuer": {"type": "string"},
+          "key_id": {"type": "string"},
+          "algorithm": {"const": "Ed25519"},
+          "public_key_pem": {"type": "string"},
+          "enabled": {"type": "boolean"},
+          "classification": {"type": "string"},
+          "allowed_instances": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {"type": "string", "format": "uuid"}
+          },
+          "allowed_capabilities": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "allowed_subjects": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    }
+  }
+}

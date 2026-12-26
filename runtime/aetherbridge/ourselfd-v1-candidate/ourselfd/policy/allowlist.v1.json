@@ -1,0 +1,66 @@
+{
+  "policy_version": "1.0.0",
+  "max_authorization_lifetime_seconds": 300,
+  "max_future_skew_seconds": 30,
+  "max_request_bytes": 16384,
+  "max_child_output_bytes": 4096,
+  "child_timeout_ms": 5000,
+  "host": "127.0.0.1",
+  "allowed_scope": {
+    "service": "ourselfd",
+    "environment": "local",
+    "instance_bound": true
+  },
+  "capability_ids": ["CREATE_LOCAL_WITNESS"],
+  "capabilities": {
+    "shell": false,
+    "network": false,
+    "arbitrary_paths": false,
+    "arbitrary_payloads": false,
+    "arbitrary_executables": false
+  },
+  "receipt_contract": {
+    "version": "1.0.0",
+    "hash": "SHA-256",
+    "requires_separate_observer_process": true
+  },
+  "moat_contract": {
+    "version": "1.0.0",
+    "access_model": "POSSIBILITY_MEMBRANE",
+    "identity_continuity": {
+      "required": true,
+      "binding": ["pid", "endpoint", "source_sha256"]
+    },
+    "action_binding": {
+      "exact_action": true,
+      "exact_capability": true,
+      "exact_intent": true
+    },
+    "negative_space": {
+      "default_deny": true,
+      "unknown_capability": "DENY",
+      "shell": false,
+      "network": false,
+      "arbitrary_paths": false,
+      "arbitrary_payloads": false,
+      "arbitrary_executables": false
+    },
+    "authorization_temporal": {
+      "bounded": true,
+      "max_lifetime_seconds": 300
+    },
+    "crossing_evidence": {
+      "required": true,
+      "matched_pid_required": true
+    },
+    "admission_mutation": {
+      "required": true,
+      "graph_boundary": "LOCAL_ONLY_NOT_INSTITUTIONAL_SELFGRAPH"
+    },
+    "receipt_custody": {
+      "persist_before_graph_admission": true,
+      "recontact_hash_required": true,
+      "no_automatic_destructive_rollback": true
+    }
+  }
+}
