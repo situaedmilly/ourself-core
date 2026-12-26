@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ourself:capability-registry-snapshot:0.1.0",
+  "title": "OURSELF Authoritative Capability Registry Snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "registry_id",
+    "revision",
+    "issued_at",
+    "expires_at",
+    "issuer",
+    "entries",
+    "signature"
+  ],
+  "properties": {
+    "schema_version": { "const": "0.1.0" },
+    "registry_id": { "type": "string", "minLength": 1 },
+    "revision": { "type": "integer", "minimum": 1 },
+    "issued_at": { "type": "string", "format": "date-time" },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "issuer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authority_id", "key_id"],
+      "properties": {
+        "authority_id": { "const": "OURSELF_CAPABILITY_REGISTRY" },
+        "key_id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/entry" }
+    },
+    "signature": { "$ref": "#/$defs/signature" }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "reality_id",
+        "node_id",
+        "capability_id",
+        "capability_version",
+        "status",
+        "endpoint_ref",
+        "target_contract_ref",
+        "runtime_identity_ref",
+        "payload_schema_ref",
+        "allowed_scopes",
+        "admission_required",
+        "owner_id",
+        "valid_from",
+        "valid_until",
+        "source_provenance",
+        "record_digest"
+      ],
+      "properties": {
+        "record_id": { "type": "string", "minLength": 1 },
+        "reality_id": { "type": "string", "minLength": 1 },
+        "node_id": { "type": "string", "minLength": 1 },
+        "capability_id": { "type": "string", "minLength": 1 },
+        "capability_version": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["ACTIVE", "SUSPENDED", "RETIRED"] },
+        "endpoint_ref": {
+          "type": "string",
+          "pattern": "^urn:ourself:endpoint:[A-Za-z0-9._:-]+$",
+          "description": "Opaque registry-owned endpoint reference. Never a caller-supplied URL or directly routable destination."
+        },
+        "target_contract_ref": { "type": "string", "minLength": 1 },
+        "runtime_identity_ref": { "type": "string", "minLength": 1 },
+        "payload_schema_ref": { "type": "string", "minLength": 1 },
+        "allowed_scopes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "admission_required": { "type": "boolean" },
+        "owner_id": { "type": "string", "minLength": 1 },
+        "valid_from": { "type": "string", "format": "date-time" },
+        "valid_until": { "type": "string", "format": "date-time" },
+        "source_provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_repository",
+            "source_ref",
+            "artifact_digest",
+            "verified_at",
+            "verifier_ref"
+          ],
+          "properties": {
+            "source_repository": { "type": "string", "minLength": 1 },
+            "source_ref": { "type": "string", "minLength": 1 },
+            "artifact_digest": { "$ref": "#/$defs/sha256" },
+            "verified_at": { "type": "string", "format": "date-time" },
+            "verifier_ref": { "type": "string", "minLength": 1 }
+          }
+        },
+        "record_digest": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "value"],
+      "properties": {
+        "algorithm": { "enum": ["EdDSA", "ES256", "PS256"] },
+        "value": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "description": "Schema validates registry snapshot shape only. A verifier must authenticate the registry issuer, verify the domain-separated signature and each record digest, enforce freshness and monotonic revision, and reject duplicate capability identity tuples before resolving any endpoint reference."
+}
