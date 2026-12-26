@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OURSELFD Action Response v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "request_id", "instance_id", "status", "code", "result"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "request_id": {"type": ["string", "null"]},
+    "instance_id": {"type": ["string", "null"]},
+    "status": {"enum": ["COMPLETED", "DENIED", "FAILED"]},
+    "code": {"type": "string"},
+    "result": {"type": ["object", "null"]}
+  }
+}
