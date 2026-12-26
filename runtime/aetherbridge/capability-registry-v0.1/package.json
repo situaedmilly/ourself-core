@@ -1,0 +1,16 @@
+{
+  "name": "@ourself/pipeportal-jcs-input-gate",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@humanwhocodes/momoa": "3.3.16",
+    "canonicalize": "5.1.0"
+  }
+}
