@@ -517,3 +517,428 @@ test("rejects registry revision rollback and same-revision digest conflicts", ()
   });
   assert.equal(idempotent.snapshotDigest, first.snapshotDigest);
 });
+
+test("rejects duplicate registry record IDs and duplicate capability tuples", () => {
+  const duplicateId = makeSignedRegistrySnapshot({
+    entries: [makeRegistryEntry(), makeRegistryEntry()]
+  });
+  expectCode(() => verifyCapabilityRegistrySnapshot(duplicateId.raw, {
+    expectedRegistryId: "OURSELF-REFERENCE-CAPABILITY-REGISTRY",
+    expectedKeyId: "REFERENCE-REGISTRY-KEY",
+    minimumRevision: 0,
+    publicKey: duplicateId.publicKey,
+    validateSchema: () => true,
+    now: Date.parse("2026-12-25T12:00:00Z")
+  }), "REGISTRY_DUPLICATE_RECORD_ID");
+
+  const duplicateTuple = makeSignedRegistrySnapshot({
+    entries: [makeRegistryEntry(), makeRegistryEntry({ record_id: "registry-record-002" })]
+  });
+  expectCode(() => verifyCapabilityRegistrySnapshot(duplicateTuple.raw, {
+    expectedRegistryId: "OURSELF-REFERENCE-CAPABILITY-REGISTRY",
+    expectedKeyId: "REFERENCE-REGISTRY-KEY",
+    minimumRevision: 0,
+    publicKey: duplicateTuple.publicKey,
+    validateSchema: () => true,
+    now: Date.parse("2026-12-25T12:00:00Z")
+  }), "REGISTRY_DUPLICATE_CAPABILITY_TUPLE");
+});
+
+test("rejects record-digest mismatch and caller-selected endpoint URLs", () => {
+  const badDigest = makeSignedRegistrySnapshot({
+    entries: [makeRegistryEntry({ record_digest: "f".repeat(64) })]
+  });
+  const base = {
+    expectedRegistryId: "OURSELF-REFERENCE-CAPABILITY-REGISTRY",
+    expectedKeyId: "REFERENCE-REGISTRY-KEY",
+    minimumRevision: 0,
+    validateSchema: () => true,
+    now: Date.parse("2026-12-25T12:00:00Z")
+  };
+  expectCode(() => verifyCapabilityRegistrySnapshot(badDigest.raw, { ...base, publicKey: badDigest.publicKey }), "REGISTRY_RECORD_DIGEST_MISMATCH");
+
+  const arbitraryEndpoint = makeSignedRegistrySnapshot({
+    entries: [makeRegistryEntry({ endpoint_ref: "https://attacker.invalid/execute" })]
+  });
+  expectCode(() => verifyCapabilityRegistrySnapshot(arbitraryEndpoint.raw, { ...base, publicKey: arbitraryEndpoint.publicKey }), "REGISTRY_ENDPOINT_REFERENCE_INVALID");
+});
+
+test("requires explicit admission requirement and valid record intervals", () => {
+  const missingAdmission = makeRegistryEntry();
+  delete missingAdmission.admission_required;
+  refreshRegistryRecordDigest(missingAdmission);
+  const missing = makeSignedRegistrySnapshot({ entries: [missingAdmission] });
+  expectCode(() => verifyCapabilityRegistrySnapshot(missing.raw, {
+    expectedRegistryId: "OURSELF-REFERENCE-CAPABILITY-REGISTRY",
+    expectedKeyId: "REFERENCE-REGISTRY-KEY",
+    minimumRevision: 0,
+    publicKey: missing.publicKey,
+    validateSchema: () => true,
+    now: Date.parse("2026-12-25T12:00:00Z")
+  }), "REGISTRY_ADMISSION_REQUIREMENT_MISSING");
+
+  const invalidInterval = makeSignedRegistrySnapshot({
+    entries: [makeRegistryEntry({
+      valid_from: "2026-12-31T00:00:00Z",
+      valid_until: "2026-12-30T00:00:00Z"
+    })]
+  });
+  expectCode(() => verifyCapabilityRegistrySnapshot(invalidInterval.raw, {
+    expectedRegistryId: "OURSELF-REFERENCE-CAPABILITY-REGISTRY",
+    expectedKeyId: "REFERENCE-REGISTRY-KEY",
+    minimumRevision: 0,
+    publicKey: invalidInterval.publicKey,
+    validateSchema: () => true,
+    now: Date.parse("2026-12-25T12:00:00Z")
+  }), "REGISTRY_ENTRY_VALIDITY_INVALID");
+});
+
+test("rejects expired, future-issued, and overlong registry snapshots", () => {
+  const base = {
+    expectedRegistryId: "OURSELF-REFERENCE-CAPABILITY-REGISTRY",
+    expectedKeyId: "REFERENCE-REGISTRY-KEY",
+    minimumRevision: 0,
+    validateSchema: () => true,
+    now: Date.parse("2026-12-25T12:00:00Z")
+  };
+  const expired = makeSignedRegistrySnapshot({ expiresAt: "2026-12-25T11:59:00Z" });
+  expectCode(() => verifyCapabilityRegistrySnapshot(expired.raw, { ...base, publicKey: expired.publicKey }), "REGISTRY_SNAPSHOT_EXPIRED");
+
+  const future = makeSignedRegistrySnapshot({ issuedAt: "2026-12-25T12:02:00Z" });
+  expectCode(() => verifyCapabilityRegistrySnapshot(future.raw, { ...base, publicKey: future.publicKey }), "REGISTRY_ISSUED_IN_FUTURE");
+
+  const overlong = makeSignedRegistrySnapshot({
+    issuedAt: "2026-12-25T00:00:00Z",
+    expiresAt: "2026-12-27T00:00:00Z"
+  });
+  expectCode(() => verifyCapabilityRegistrySnapshot(overlong.raw, { ...base, publicKey: overlong.publicKey }), "REGISTRY_SNAPSHOT_LIFETIME_EXCEEDED");
+});
+
+test("rejects registry provenance verified after snapshot issuance", () => {
+  const entry = makeRegistryEntry({
+    source_provenance: {
+      source_repository: "example/reference",
+      source_ref: "main",
+      artifact_digest: "a".repeat(64),
+      verified_at: "2026-12-25T12:00:00Z",
+      verifier_ref: "REFERENCE-VERIFIER"
+    }
+  });
+  const sample = makeSignedRegistrySnapshot({ entries: [entry] });
+  expectCode(() => verifyCapabilityRegistrySnapshot(sample.raw, {
+    expectedRegistryId: "OURSELF-REFERENCE-CAPABILITY-REGISTRY",
+    expectedKeyId: "REFERENCE-REGISTRY-KEY",
+    minimumRevision: 0,
+    publicKey: sample.publicKey,
+    validateSchema: () => true,
+    now: Date.parse("2026-12-25T12:00:00Z")
+  }), "REGISTRY_PROVENANCE_AFTER_SNAPSHOT_ISSUANCE");
+});
+
+test("verifies an exact, short-lived OSOS ALLOW decision", () => {
+  const sample = makeSignedOsosDecision();
+  const result = verifyTestOsosDecision(sample);
+  assert.equal(result.verified, true);
+  assert.equal(result.decision, "ALLOW");
+  assert.equal(result.decisionId, "OSOS-DECISION-REFERENCE-001");
+  assert.deepEqual(result.scopes, ["read", "metadata.read"]);
+});
+
+test("requires a trusted schema validator for OSOS decisions", () => {
+  const sample = makeSignedOsosDecision();
+  expectCode(() => verifyOsosCapabilityDecision(sample.raw, {
+    publicKey: sample.publicKey,
+    expectedKeyId: "OSOS-KEY-001",
+    expectedSubject: { workloadIdentityId: "WORKLOAD-REFERENCE-001", issuerRef: "WORKLOAD-ISSUER-001" },
+    expectedTarget: { realityId: "REALITY-REFERENCE-001", nodeId: "NODE-REFERENCE-001" },
+    expectedCapability: { capabilityId: "reference.read", version: "1.0.0" },
+    requestedScopes: ["read"],
+    expectedPolicyDigest: "sha256:" + "a".repeat(64),
+    now: Date.parse("2026-12-25T12:00:00Z")
+  }), "OSOS_SCHEMA_VALIDATOR_REQUIRED");
+  expectCode(() => verifyOsosCapabilityDecision(sample.raw, {
+    publicKey: sample.publicKey,
+    expectedKeyId: "OSOS-KEY-001",
+    validateSchema: () => false,
+    expectedSubject: { workloadIdentityId: "WORKLOAD-REFERENCE-001", issuerRef: "WORKLOAD-ISSUER-001" },
+    expectedTarget: { realityId: "REALITY-REFERENCE-001", nodeId: "NODE-REFERENCE-001" },
+    expectedCapability: { capabilityId: "reference.read", version: "1.0.0" },
+    requestedScopes: ["read"],
+    expectedPolicyDigest: "sha256:" + "a".repeat(64),
+    now: Date.parse("2026-12-25T12:00:00Z")
+  }), "OSOS_SCHEMA_INVALID");
+});
+
+test("rejects OSOS DENY decisions and exact-binding mismatches", () => {
+  const denied = makeSignedOsosDecision({ decision: "DENY" });
+  expectCode(() => verifyTestOsosDecision(denied), "OSOS_DECISION_DENIED");
+
+  const sample = makeSignedOsosDecision();
+  expectCode(() => verifyTestOsosDecision(sample, {
+    expectedSubject: { workloadIdentityId: "OTHER-WORKLOAD", issuerRef: "WORKLOAD-ISSUER-001" }
+  }), "OSOS_DECISION_BINDING_MISMATCH");
+  expectCode(() => verifyTestOsosDecision(sample, {
+    expectedTarget: { realityId: "OTHER-REALITY", nodeId: "NODE-REFERENCE-001" }
+  }), "OSOS_DECISION_BINDING_MISMATCH");
+  expectCode(() => verifyTestOsosDecision(sample, {
+    expectedCapability: { capabilityId: "other.capability", version: "1.0.0" }
+  }), "OSOS_DECISION_BINDING_MISMATCH");
+  expectCode(() => verifyTestOsosDecision(sample, {
+    expectedPolicyDigest: "sha256:" + "b".repeat(64)
+  }), "OSOS_DECISION_BINDING_MISMATCH");
+  expectCode(() => verifyTestOsosDecision(sample, {
+    expectedKeyId: "UNTRUSTED-OSOS-KEY"
+  }), "OSOS_DECISION_BINDING_MISMATCH");
+});
+
+test("enforces OSOS scope subsets and rejects duplicate scope claims", () => {
+  const sample = makeSignedOsosDecision();
+  expectCode(() => verifyTestOsosDecision(sample, {
+    requestedScopes: ["write"]
+  }), "OSOS_DECISION_SCOPE_EXCEEDED");
+  expectCode(() => verifyTestOsosDecision(sample, {
+    requestedScopes: ["read", "read"]
+  }), "OSOS_EXPECTED_BINDING_INVALID");
+
+  const duplicateGrant = makeSignedOsosDecision({ scopes: ["read", "read"] });
+  expectCode(() => verifyTestOsosDecision(duplicateGrant), "OSOS_DECISION_SCOPES_INVALID");
+});
+
+test("rejects expired, future-issued, and overlong OSOS decisions", () => {
+  const expired = makeSignedOsosDecision({ expiresAt: "2026-12-25T11:59:59Z" });
+  expectCode(() => verifyTestOsosDecision(expired), "OSOS_DECISION_EXPIRED");
+
+  const future = makeSignedOsosDecision({
+    issuedAt: "2026-12-25T12:01:00Z",
+    expiresAt: "2026-12-25T12:01:30Z"
+  });
+  expectCode(() => verifyTestOsosDecision(future), "OSOS_DECISION_ISSUED_IN_FUTURE");
+
+  const overlong = makeSignedOsosDecision({
+    issuedAt: "2026-12-25T11:58:00Z",
+    expiresAt: "2026-12-25T12:01:00Z"
+  });
+  expectCode(() => verifyTestOsosDecision(overlong), "OSOS_DECISION_LIFETIME_EXCEEDED");
+});
+
+test("resolves a registered capability only with a matching verified OSOS ALLOW decision", () => {
+  const registry = verifyTestRegistry();
+  const decision = verifyTestOsosDecision(makeSignedOsosDecision());
+  const result = resolveCapabilityFromRegistry({
+    verifiedRegistry: registry,
+    request: makeCapabilityRequest(),
+    verifiedDecision: decision,
+    now: Date.parse("2026-12-25T12:00:00Z")
+  });
+  assert.equal(result.verified, true);
+  assert.equal(result.endpointRef, "urn:ourself:endpoint:node-reference-read");
+  assert.equal(result.admissionRequired, true);
+  assert.equal(result.ososDecisionId, "OSOS-DECISION-REFERENCE-001");
+});
+
+test("blocks admission-required capabilities when the OSOS decision is missing or unverified", () => {
+  const registry = verifyTestRegistry();
+  const request = makeCapabilityRequest();
+  expectCode(() => resolveCapabilityFromRegistry({
+    verifiedRegistry: registry,
+    request,
+    now: Date.parse("2026-12-25T12:00:00Z")
+  }), "OSOS_ADMISSION_DECISION_REQUIRED");
+
+  const validDecision = verifyTestOsosDecision(makeSignedOsosDecision());
+  expectCode(() => resolveCapabilityFromRegistry({
+    verifiedRegistry: registry,
+    request,
+    verifiedDecision: { ...validDecision },
+    now: Date.parse("2026-12-25T12:00:00Z")
+  }), "OSOS_ADMISSION_DECISION_REQUIRED");
+});
+
+test("allows a capability without OSOS admission only when the registry explicitly says false", () => {
+  const registry = verifyTestRegistry({ admission_required: false });
+  const result = resolveCapabilityFromRegistry({
+    verifiedRegistry: registry,
+    request: makeCapabilityRequest(),
+    now: Date.parse("2026-12-25T12:00:00Z")
+  });
+  assert.equal(result.admissionRequired, false);
+  assert.equal(result.ososDecisionId, null);
+});
+
+test("enforces registry scope, lifecycle status, and record validity", () => {
+  const registry = verifyTestRegistry();
+  const decision = verifyTestOsosDecision(makeSignedOsosDecision());
+  expectCode(() => resolveCapabilityFromRegistry({
+    verifiedRegistry: registry,
+    request: makeCapabilityRequest({ requestedScopes: ["write"] }),
+    verifiedDecision: decision,
+    now: Date.parse("2026-12-25T12:00:00Z")
+  }), "CAPABILITY_SCOPE_EXCEEDED");
+
+  const suspended = verifyTestRegistry({ status: "SUSPENDED" });
+  expectCode(() => resolveCapabilityFromRegistry({
+    verifiedRegistry: suspended,
+    request: makeCapabilityRequest(),
+    verifiedDecision: decision,
+    now: Date.parse("2026-12-25T12:00:00Z")
+  }), "CAPABILITY_NOT_ACTIVE");
+
+  const future = verifyTestRegistry({ valid_from: "2026-12-25T12:01:00Z" });
+  expectCode(() => resolveCapabilityFromRegistry({
+    verifiedRegistry: future,
+    request: makeCapabilityRequest(),
+    verifiedDecision: decision,
+    now: Date.parse("2026-12-25T12:00:00Z")
+  }), "CAPABILITY_NOT_YET_VALID");
+
+  const expired = verifyTestRegistry({ valid_until: "2026-12-25T11:59:00Z" });
+  expectCode(() => resolveCapabilityFromRegistry({
+    verifiedRegistry: expired,
+    request: makeCapabilityRequest(),
+    verifiedDecision: decision,
+    now: Date.parse("2026-12-25T12:00:00Z")
+  }), "CAPABILITY_RECORD_EXPIRED");
+});
+
+test("requires the OSOS decision to bind the exact request identity and capability", () => {
+  const registry = verifyTestRegistry();
+  const otherSubjectSample = makeSignedOsosDecision({ subjectId: "OTHER-WORKLOAD" });
+  const otherSubjectDecision = verifyTestOsosDecision(otherSubjectSample, {
+    expectedSubject: {
+      workloadIdentityId: "OTHER-WORKLOAD",
+      issuerRef: "WORKLOAD-ISSUER-001"
+    }
+  });
+  expectCode(() => resolveCapabilityFromRegistry({
+    verifiedRegistry: registry,
+    request: makeCapabilityRequest(),
+    verifiedDecision: otherSubjectDecision,
+    now: Date.parse("2026-12-25T12:00:00Z")
+  }), "OSOS_ADMISSION_BINDING_MISMATCH");
+});
+
+test("rejects forged registry objects, unknown capabilities, and expired snapshots", () => {
+  const registry = verifyTestRegistry();
+  const decision = verifyTestOsosDecision(makeSignedOsosDecision());
+  expectCode(() => resolveCapabilityFromRegistry({
+    verifiedRegistry: { ...registry },
+    request: makeCapabilityRequest(),
+    verifiedDecision: decision,
+    now: Date.parse("2026-12-25T12:00:00Z")
+  }), "REGISTRY_VERIFICATION_REQUIRED");
+
+  expectCode(() => resolveCapabilityFromRegistry({
+    verifiedRegistry: registry,
+    request: makeCapabilityRequest({ capabilityId: "unknown.capability" }),
+    verifiedDecision: decision,
+    now: Date.parse("2026-12-25T12:00:00Z")
+  }), "CAPABILITY_NOT_REGISTERED");
+
+  const shortLived = verifyTestRegistry({}, { expiresAt: "2026-12-25T12:01:00Z" });
+  expectCode(() => resolveCapabilityFromRegistry({
+    verifiedRegistry: shortLived,
+    request: makeCapabilityRequest(),
+    verifiedDecision: decision,
+    now: Date.parse("2026-12-25T12:02:00Z")
+  }), "REGISTRY_SNAPSHOT_EXPIRED");
+});
+
+test("requires a trusted schema validator for PIPE|PORTAL policy authorization", () => {
+  const { policy, publicKey } = makeSignedPortalPolicy();
+  const base = {
+    publicKey,
+    expectedKeyId: "PORTAL-POLICY-KEY-001"
+  };
+  expectCode(() => verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(policy)), base), "POLICY_SCHEMA_VALIDATOR_REQUIRED");
+  expectCode(() => verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(policy)), {
+    ...base,
+    validateSchema: () => false
+  }), "POLICY_SCHEMA_INVALID");
+});
+
+test("verifies the nested PIPE|PORTAL policy authorization projection", () => {
+  const { policy, publicKey, policyDigest } = makeSignedPortalPolicy();
+  const result = verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(policy)), {
+    publicKey,
+    expectedKeyId: "PORTAL-POLICY-KEY-001",
+    validateSchema: TEST_SCHEMA_VALIDATOR
+  });
+  assert.equal(result.verified, true);
+  assert.equal(result.policyDigest, policyDigest);
+  assert.equal(result.authorizingDecisionRef, "OSOS-POLICY-DECISION-001");
+});
+
+test("rejects a policy mutation that changes the policy digest", () => {
+  const { policy, publicKey } = makeSignedPortalPolicy();
+  policy.audiences.push("attacker-selected-audience");
+  expectCode(() => verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(policy)), {
+    publicKey,
+    expectedKeyId: "PORTAL-POLICY-KEY-001",
+    validateSchema: TEST_SCHEMA_VALIDATOR
+  }), "POLICY_DIGEST_MISMATCH");
+});
+
+test("rejects changed authorization claims and an untrusted policy key ID", () => {
+  const { policy, publicKey } = makeSignedPortalPolicy();
+  const changedClaim = structuredClone(policy);
+  changedClaim.policy_authorization.authorized_by = "UNTRUSTED-ISSUER";
+  expectCode(() => verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(changedClaim)), {
+    publicKey,
+    expectedKeyId: "PORTAL-POLICY-KEY-001",
+    validateSchema: TEST_SCHEMA_VALIDATOR
+  }), "SIGNATURE_VERIFICATION_FAILED");
+
+  expectCode(() => verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(policy)), {
+    publicKey,
+    expectedKeyId: "OTHER-KEY-ID",
+    validateSchema: TEST_SCHEMA_VALIDATOR
+  }), "TRUSTED_KEY_ID_MISMATCH");
+});
+
+test("requires an externally supplied policy key ID and rejects wrong-domain signatures", () => {
+  const valid = makeSignedPortalPolicy();
+  expectCode(() => verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(valid.policy)), {
+    publicKey: valid.publicKey
+  }), "TRUSTED_KEY_ID_REQUIRED");
+
+  const wrongDomain = makeSignedPortalPolicy(SIGNING_DOMAINS.CAPABILITY_REGISTRY_SNAPSHOT);
+  expectCode(() => verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(wrongDomain.policy)), {
+    publicKey: wrongDomain.publicKey,
+    expectedKeyId: "PORTAL-POLICY-KEY-001",
+    validateSchema: TEST_SCHEMA_VALIDATOR
+  }), "SIGNATURE_VERIFICATION_FAILED");
+});
+
+test("forces nested policy authorization through its dedicated projection verifier", () => {
+  const { publicKey } = generateKeyPairSync("ed25519");
+  const envelope = {
+    payload: true,
+    signature: { algorithm: "EdDSA", value: Buffer.alloc(64).toString("base64") }
+  };
+  expectCode(() => verifyEd25519Contract(Buffer.from(JSON.stringify(envelope)), {
+    domain: SIGNING_DOMAINS.PIPE_PORTAL_POLICY_AUTHORIZATION,
+    publicKey
+  }), "POLICY_AUTHORIZATION_REQUIRES_PROJECTION_VERIFIER");
+});
+
+test("rejects unknown signature domains", () => {
+  const unknownDomain = "OURSELF:UNKNOWN:0.1.0" + String.fromCharCode(10);
+  expectCode(() => buildDomainSeparatedSigningBytes(unknownDomain, "{}"), "SIGNATURE_DOMAIN_UNSUPPORTED");
+});
+
+test("does not accept caller-selected key material from the envelope", () => {
+  const attacker = generateKeyPairSync("ed25519");
+  const trusted = generateKeyPairSync("ed25519");
+  const unsigned = {
+    payload: true,
+    signer: { public_key_pem: attacker.publicKey.export({ type: "spki", format: "pem" }).toString() }
+  };
+  const signature = sign(null, buildDomainSeparatedSigningBytes(
+    SIGNING_DOMAINS.CAPABILITY_REGISTRY_SNAPSHOT, canonicalize(unsigned)
+  ), attacker.privateKey).toString("base64");
+  const envelope = { ...unsigned, signature: { algorithm: "EdDSA", value: signature } };
+  expectCode(() => verifyEd25519Contract(Buffer.from(JSON.stringify(envelope)), {
+    domain: SIGNING_DOMAINS.CAPABILITY_REGISTRY_SNAPSHOT,
+    publicKey: trusted.publicKey
+  }), "SIGNATURE_VERIFICATION_FAILED");
+});
