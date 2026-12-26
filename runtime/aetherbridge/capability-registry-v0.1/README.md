@@ -44,6 +44,10 @@ This candidate supports EdDSA/Ed25519 only. Other algorithms fail closed. The ca
 
 All dependencies are exact-version pinned with npm integrity hashes in package-lock.json. Do not replace with floating versions.
 
+## PORTAL v0.2 strict-input candidate
+
+The sibling `portal-adapter.v0.3-candidate.mjs` adds a strict base64url/UTF-8/JSON decoder and Ajv shape validation before delegating to the existing v0.2 admission verifier. It rejects duplicate JSON members and noncanonical encodings without changing the v0.2 signature bytes. **Compatibility is intentionally legacy:** the v0.2 verifier still signs only the decision object with its existing canonical JSON routine and has no domain separation. This candidate is not imported by the live `pipeportal-server.mjs` and does not activate ingress.
+
 ## Canonical schema fixtures
 
 The JSON schemas under `test/contracts/` are exact test fixtures copied from the canonical `situaedmilly/ourself-distribution` branch `realiself/rbr-001-foundation`. Their source Git blob SHAs are recorded in `test/contracts/SCHEMA-SOURCES.md`. Governance ownership remains in `ourself-distribution`; do not independently edit these copies.
