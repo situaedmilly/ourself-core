@@ -21,8 +21,9 @@ npm test
 
 - `parseStrictJsonBytes(input, limits)`: strict UTF-8 and JSON parse; rejects BOM, duplicate object member names (including escaped-equivalent names), malformed UTF-8, invalid Unicode surrogates, non-finite numbers, comments, trailing commas, oversized bodies, excessive nesting, and excessive AST node count. It returns a deeply frozen parsed value, JCS canonical string, and SHA-256 digest of the raw bytes.
 - `canonicalizeSignedContract(input, options)`: requires a top-level signature member and canonicalizes the object with that one member omitted.
-- `buildDomainSeparatedSigningBytes(domain, canonicalUnsigned)`: accepts only fixed OURSELF v0.1.0 top-level-envelope domains (OSOS decision, registry snapshot, resolver attestation, execution receipt). The nested PIPE|PORTAL policy-authorization projection is intentionally unsupported until its exact projection verifier is implemented.
-- `verifyEd25519Contract(input, options)`: verifies an Ed25519 signature over the domain-separated JCS bytes using only the public key passed by the caller. The function does not read a public key from the envelope.
+- `buildDomainSeparatedSigningBytes(domain, canonicalUnsigned)`: accepts only fixed OURSELF v0.1.0 contract domains.
+- `verifyEd25519Contract(input, options)`: verifies a top-level Ed25519 signature over domain-separated JCS bytes using only the public key passed by the caller. The function does not read a public key from the envelope.
+- `verifyPipePortalPolicyAuthorization(input, options)`: verifies the exact nested policy-authorization projection, recomputes the policy digest with the entire authorization member omitted, and requires an externally supplied expected key ID. This verifies the policy signature only; it does not activate the policy or independently verify the referenced OSOS decision.
 
 ## Trust boundary
 
@@ -39,7 +40,7 @@ Both dependencies are exact-version pinned with npm integrity hashes in package-
 
 ## Test coverage
 
-The local suite covers RFC 8785 numeric serialization and UTF-16 property ordering, negative zero, ordinary `toJSON` data properties, duplicate keys at root/nested/escaped forms, invalid UTF-8, BOM, malformed JSON, lone surrogates, non-finite numbers, parser resource limits, domain separation, Ed25519 verification, payload mutation, algorithm substitution, malformed base64, and rejection of envelope-supplied key material.
+The local suite covers RFC 8785 numeric serialization and UTF-16 property ordering, negative zero, ordinary `toJSON` data properties, duplicate keys at root/nested/escaped forms, invalid UTF-8, BOM, malformed JSON, lone surrogates, non-finite numbers, parser resource limits, top-level Ed25519 verification, nested PIPE|PORTAL policy projection, policy-digest tampering, key-ID binding, domain replay, payload mutation, algorithm substitution, malformed base64, and rejection of envelope-supplied key material.
 
 The suite uses ephemeral test keys only. No production keys are generated or stored by this package.
 
