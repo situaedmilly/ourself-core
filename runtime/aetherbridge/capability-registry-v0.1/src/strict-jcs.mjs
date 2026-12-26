@@ -5,6 +5,7 @@ import canonicalize from "canonicalize";
 
 export const SIGNING_DOMAINS = Object.freeze({
   OSOS_CAPABILITY_DECISION: "OURSELF:OSOS-CAPABILITY-DECISION:0.1.0\n",
+  PIPE_PORTAL_POLICY_AUTHORIZATION: "OURSELF:PIPE-PORTAL-POLICY-AUTHORIZATION:0.1.0\n",
   CAPABILITY_REGISTRY_SNAPSHOT: "OURSELF:CAPABILITY-REGISTRY-SNAPSHOT:0.1.0\n",
   CAPABILITY_RESOLUTION_ATTESTATION: "OURSELF:CAPABILITY-RESOLUTION-ATTESTATION:0.1.0\n",
   EXECUTION_RECEIPT: "OURSELF:EXECUTION-RECEIPT:0.1.0\n"
@@ -181,20 +182,23 @@ export function buildDomainSeparatedSigningBytes(domain, canonicalUnsigned) {
   return Buffer.concat([Buffer.from(domain, "utf8"), Buffer.from(canonicalUnsigned, "utf8")]);
 }
 
-export function verifyEd25519Contract(input, {
+function verifyEd25519Payload({
   domain,
+  canonicalUnsigned,
+  signature,
   publicKey,
-  signatureMember = "signature",
-  maxBytes = 1_048_576
+  expectedKeyId
 }) {
-  const contract = canonicalizeSignedContract(input, { signatureMember, maxBytes });
-  const algorithm = contract.signature.algorithm ?? contract.value.verifier?.algorithm;
-  if (algorithm !== "EdDSA") reject("SIGNATURE_ALGORITHM_UNSUPPORTED");
-
-  const encoding = contract.signature.encoding ?? "base64";
+  if (signature.algorithm !== "EdDSA") reject("SIGNATURE_ALGORITHM_UNSUPPORTED");
+  if (expectedKeyId !== undefined && signature.key_id !== expectedKeyId) {
+    reject("TRUSTED_KEY_ID_MISMATCH");
+  }
+  const encoding = signature.encoding ?? "base64";
   if (encoding !== "base64") reject("SIGNATURE_ENCODING_UNSUPPORTED");
-  const encodedSignature = contract.signature.value;
-  if (typeof encodedSignature !== "string" || encodedSignature.length === 0) reject("SIGNATURE_VALUE_INVALID");
+  const encodedSignature = signature.value;
+  if (typeof encodedSignature !== "string" || encodedSignature.length === 0) {
+    reject("SIGNATURE_VALUE_INVALID");
+  }
 
   const signatureBytes = Buffer.from(encodedSignature, "base64");
   if (signatureBytes.length !== 64 || signatureBytes.toString("base64") !== encodedSignature) {
@@ -209,7 +213,7 @@ export function verifyEd25519Contract(input, {
   }
   if (key.asymmetricKeyType !== "ed25519") reject("TRUSTED_PUBLIC_KEY_ALGORITHM_MISMATCH");
 
-  const signingBytes = buildDomainSeparatedSigningBytes(domain, contract.canonicalUnsigned);
+  const signingBytes = buildDomainSeparatedSigningBytes(domain, canonicalUnsigned);
   let verified = false;
   try {
     verified = verifySignature(null, signingBytes, key, signatureBytes);
@@ -221,9 +225,122 @@ export function verifyEd25519Contract(input, {
   return Object.freeze({
     verified: true,
     signatureAlgorithm: "EdDSA",
+    canonicalDigest: createHash("sha256").update(canonicalUnsigned, "utf8").digest("hex")
+  });
+}
+
+export function verifyEd25519Contract(input, {
+  domain,
+  publicKey,
+  expectedKeyId,
+  signatureMember = "signature",
+  maxBytes = 1_048_576
+}) {
+  if (domain === SIGNING_DOMAINS.PIPE_PORTAL_POLICY_AUTHORIZATION) {
+    reject("POLICY_AUTHORIZATION_REQUIRES_PROJECTION_VERIFIER");
+  }
+  const contract = canonicalizeSignedContract(input, { signatureMember, maxBytes });
+  const keyId = contract.signature.key_id ??
+    contract.value.issuer?.key_id ??
+    contract.value.verifier?.key_id;
+  if (expectedKeyId !== undefined && keyId !== expectedKeyId) {
+    reject("TRUSTED_KEY_ID_MISMATCH");
+  }
+  const signature = {
+    ...contract.signature,
+    algorithm: contract.signature.algorithm ?? contract.value.verifier?.algorithm,
+    key_id: keyId
+  };
+  const verified = verifyEd25519Payload({
+    domain,
+    canonicalUnsigned: contract.canonicalUnsigned,
+    signature,
+    publicKey,
+    expectedKeyId
+  });
+  return Object.freeze({
+    ...verified,
     canonicalObject: contract.value,
     canonicalUnsigned: contract.canonicalUnsigned,
-    canonicalDigest: contract.canonicalDigest,
     rawDigest: contract.rawDigest
+  });
+}
+
+export function verifyPipePortalPolicyAuthorization(input, {
+  publicKey,
+  expectedKeyId,
+  maxBytes = 1_048_576
+}) {
+  if (typeof expectedKeyId !== "string" || expectedKeyId.length === 0) {
+    reject("TRUSTED_KEY_ID_REQUIRED");
+  }
+  const parsed = parseStrictJsonBytes(input, { maxBytes });
+  const policy = parsed.value;
+  const authorization = policy?.policy_authorization;
+  if (
+    policy === null ||
+    typeof policy !== "object" ||
+    Array.isArray(policy) ||
+    typeof policy.policy_id !== "string" ||
+    policy.policy_id.length === 0 ||
+    !authorization ||
+    typeof authorization !== "object" ||
+    Array.isArray(authorization)
+  ) {
+    reject("POLICY_AUTHORIZATION_SHAPE_INVALID");
+  }
+
+  const {
+    authorizing_decision_ref: decisionRef,
+    authorized_by: authorizedBy,
+    authorized_at: authorizedAt,
+    policy_digest: declaredPolicyDigest,
+    signature
+  } = authorization;
+  if (
+    typeof decisionRef !== "string" || decisionRef.length === 0 ||
+    typeof authorizedBy !== "string" || authorizedBy.length === 0 ||
+    typeof authorizedAt !== "string" ||
+    typeof declaredPolicyDigest !== "string" ||
+    !/^sha256:[a-f0-9]{64}$/.test(declaredPolicyDigest) ||
+    !signature || typeof signature !== "object" || Array.isArray(signature)
+  ) {
+    reject("POLICY_AUTHORIZATION_SHAPE_INVALID");
+  }
+
+  if (signature.key_id !== expectedKeyId) reject("TRUSTED_KEY_ID_MISMATCH");
+  const unsignedPolicy = { ...policy };
+  delete unsignedPolicy.policy_authorization;
+  Object.freeze(unsignedPolicy);
+  const canonicalPolicy = canonicalize(unsignedPolicy);
+  const computedPolicyDigest = "sha256:" +
+    createHash("sha256").update(canonicalPolicy, "utf8").digest("hex");
+  if (computedPolicyDigest !== declaredPolicyDigest) reject("POLICY_DIGEST_MISMATCH");
+
+  const projection = {
+    policy_id: policy.policy_id,
+    policy_digest: declaredPolicyDigest,
+    authorizing_decision_ref: decisionRef,
+    authorized_by: authorizedBy,
+    authorized_at: authorizedAt
+  };
+  const canonicalAuthorization = canonicalize(projection);
+  const verified = verifyEd25519Payload({
+    domain: SIGNING_DOMAINS.PIPE_PORTAL_POLICY_AUTHORIZATION,
+    canonicalUnsigned: canonicalAuthorization,
+    signature,
+    publicKey,
+    expectedKeyId
+  });
+
+  return Object.freeze({
+    ...verified,
+    policyId: policy.policy_id,
+    policyDigest: computedPolicyDigest,
+    authorizingDecisionRef: decisionRef,
+    authorizedBy,
+    authorizedAt,
+    keyId: signature.key_id,
+    rawDigest: parsed.rawDigest
   });
 }
