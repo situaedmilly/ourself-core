@@ -21,7 +21,7 @@ npm test
 
 - `parseStrictJsonBytes(input, limits)`: strict UTF-8 and JSON parse; rejects BOM, duplicate object member names (including escaped-equivalent names), malformed UTF-8, invalid Unicode surrogates, non-finite numbers, comments, trailing commas, oversized bodies, excessive nesting, and excessive AST node count. It returns a deeply frozen parsed value, JCS canonical string, and SHA-256 digest of the raw bytes.
 - `canonicalizeSignedContract(input, options)`: requires a top-level signature member and canonicalizes the object with that one member omitted.
-- `buildDomainSeparatedSigningBytes(domain, canonicalUnsigned)`: accepts only the fixed OURSELF v0.1.0 signing domains.
+- `buildDomainSeparatedSigningBytes(domain, canonicalUnsigned)`: accepts only fixed OURSELF v0.1.0 top-level-envelope domains (OSOS decision, registry snapshot, resolver attestation, execution receipt). The nested PIPE|PORTAL policy-authorization projection is intentionally unsupported until its exact projection verifier is implemented.
 - `verifyEd25519Contract(input, options)`: verifies an Ed25519 signature over the domain-separated JCS bytes using only the public key passed by the caller. The function does not read a public key from the envelope.
 
 ## Trust boundary
