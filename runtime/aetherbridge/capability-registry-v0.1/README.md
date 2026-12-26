@@ -27,12 +27,14 @@ npm test
 - `verifyCapabilityRegistrySnapshot(input, options)`: requires a trusted schema-validator callback, verifies the registry signature and issuer key ID, enforces snapshot time bounds and a caller-supplied monotonic revision floor, verifies each record digest, and rejects duplicate record IDs/capability tuples and non-opaque endpoint references. The caller remains responsible for persisting the accepted revision/digest.
 - `verifyOsosCapabilityDecision(input, options)`: requires a trusted schema-validator callback and expected OSOS key ID; verifies an ALLOW decision is bound to the exact workload identity, issuer, reality, node, capability/version, policy digest, requested scopes, and validity window.
 - `resolveCapabilityFromRegistry(options)`: accepts only in-process branded registry/decision objects returned by the verifiers, resolves one exact capability tuple, checks ACTIVE status, record validity, scope subset, snapshot expiry, and the required OSOS decision. It returns only the opaque endpoint reference; it does not map URLs or dispatch.
+- `computeCanonicalRequestDigest(input, options)`: computes lowercase-hex SHA-256 over JCS of the complete execution-request object, including the proof-of-possession envelope; no member is omitted.
+- `verifyCapabilityResolutionAttestation(input, options)`: verifies the resolver signature and binds the attestation to the original request digest, verified registry/record, capability, OSOS decision, trusted endpoint audience/TLS identity, and all relevant expiry bounds. It requires branded in-process context objects and trusted schema/endpoint-map inputs.
 
 ## Trust boundary
 
 The caller MUST resolve the supplied public key from an independently configured trust anchor and verify issuer identity, key ID, key usage, revocation, and policy before invoking the signature verifier. The envelope's own key, issuer, algorithm, or verification URL is never a source of trust.
 
-This candidate supports EdDSA/Ed25519 only. Other algorithms fail closed. The caller supplies the schema validator and trusted revision floor. Durable revision/digest persistence, trust-anchor and revocation custody, endpoint-map resolution, replay persistence, audit custody, and live service integration remain separate responsibilities.
+This candidate supports EdDSA/Ed25519 only. Other algorithms fail closed. The caller supplies the schema validator and trusted revision floor. Durable revision/digest persistence, trust-anchor and revocation custody, caller proof-of-possession verification, payload-specific schema validation, endpoint-map custody/resolution, replay persistence, audit custody, and live dispatch/service integration remain separate responsibilities.
 
 ## Dependencies
 
@@ -43,10 +45,10 @@ Both dependencies are exact-version pinned with npm integrity hashes in package-
 
 ## Test coverage
 
-The local suite covers RFC 8785 numeric serialization and UTF-16 property ordering, negative zero, ordinary `toJSON` data properties, duplicate keys at root/nested/escaped forms, invalid UTF-8, BOM, malformed JSON, lone surrogates, non-finite numbers, parser resource limits, top-level Ed25519 verification, nested PIPE|PORTAL policy projection, policy-digest tampering, key-ID binding, signed registry snapshots, record digests, revision rollback, duplicate registry records/tuples, endpoint-reference rejection, snapshot freshness, provenance time, OSOS ALLOW/DENY decisions, exact subject/target/capability/policy binding, scope subsets, capability lifecycle, admission-required gating, branded-object enforcement, domain replay, payload mutation, algorithm substitution, malformed base64, and rejection of envelope-supplied key material.
+The local suite covers RFC 8785 numeric serialization and UTF-16 property ordering, negative zero, ordinary `toJSON` data properties, duplicate keys at root/nested/escaped forms, invalid UTF-8, BOM, malformed JSON, lone surrogates, non-finite numbers, parser resource limits, top-level Ed25519 verification, nested PIPE|PORTAL policy projection, policy-digest tampering, key-ID binding, signed registry snapshots, record digests, revision rollback, duplicate registry records/tuples, endpoint-reference rejection, snapshot freshness, provenance time, OSOS ALLOW/DENY decisions, exact subject/target/capability/policy binding, scope subsets, capability lifecycle, admission-required gating, branded-object enforcement, complete request digests, resolver-attestation binding, trusted audience/TLS identity, authority-bounded expiry, domain replay, payload mutation, algorithm substitution, malformed base64, and rejection of envelope-supplied key material.
 
 The suite uses ephemeral test keys only. No production keys are generated or stored by this package.
 
 ## Non-claims
 
-Passing this test suite does not prove production key custody, OSOS admission, trust-bundle verification, registry authenticity, resolver attestation, PIPE|PORTAL integration, external execution, persistence continuity, or independent effect witnessing.
+Passing this test suite does not prove production key custody, OSOS admission, trust-bundle verification, production registry authenticity, production resolver attestation, caller authentication, PIPE|PORTAL integration, external execution, persistence continuity, or independent effect witnessing.
