@@ -1,0 +1,38 @@
+{
+  "registry_version": "1.0.0",
+  "capabilities": [
+    {
+      "capability_id": "CREATE_LOCAL_WITNESS",
+      "version": "1.0.0",
+      "risk_class": "LOCAL_CREATE_ONLY",
+      "allowed_parameters": {
+        "required": ["witness_id"],
+        "additional_properties": false,
+        "witness_id": "uuid"
+      },
+      "actuator": "filesystem.create_witness",
+      "observer": "filesystem.observe_witness",
+      "preconditions": [
+        "target path is derived from validated witness_id",
+        "target does not exist",
+        "service state directories are real private directories"
+      ],
+      "postconditions": [
+        "fixed witness bytes exist at derived path",
+        "separate observer child process reports matching regular-file bytes and digest"
+      ],
+      "rollback": {
+        "strategy": "NO_AUTOMATIC_DELETE_PRESERVE_EVIDENCE",
+        "description": "Preserve any created file and failed transition evidence; no automatic destructive rollback."
+      },
+      "evidence_requirements": [
+        "signed authorization",
+        "actuator exit status and stdout/stderr digests",
+        "separate observer process result",
+        "receipt hash",
+        "graph admission",
+        "recontact digest match"
+      ]
+    }
+  ]
+}
