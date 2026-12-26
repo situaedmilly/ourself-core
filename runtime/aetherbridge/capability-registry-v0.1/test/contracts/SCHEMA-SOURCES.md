@@ -13,3 +13,4 @@ Target files in this directory are immutable test fixtures. Update them only by 
 | `CAPABILITY-RESOLUTION-ATTESTATION.schema.json` | `schemas/CAPABILITY-RESOLUTION-ATTESTATION.schema.json` | `c23572521606aa5a27abe93e436d3588e0f26a63` |
 
 These fixtures are used only by the isolated reference package's Ajv 2020-12 test validators. Normative schemas remain governed by `ourself-distribution`; this package does not become their authority.
+| `PORTAL-ADMISSION-ENVELOPE-V0.2.schema.json` | `schemas/PORTAL-ADMISSION-ENVELOPE-V0.2.schema.json` | `ebbc4bcd54e2322ad5f4d6d931d0e74b312126a2` |
