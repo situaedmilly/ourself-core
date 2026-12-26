@@ -12,6 +12,8 @@ export const SIGNING_DOMAINS = Object.freeze({
 });
 
 const ALLOWED_DOMAINS = new Set(Object.values(SIGNING_DOMAINS));
+const VERIFIED_REGISTRIES = new WeakSet();
+const VERIFIED_OSOS_DECISIONS = new WeakSet();
 const utf8Decoder = new TextDecoder("utf-8", { fatal: true });
 
 function deepFreeze(value) {
@@ -269,12 +271,21 @@ export function verifyEd25519Contract(input, {
 export function verifyPipePortalPolicyAuthorization(input, {
   publicKey,
   expectedKeyId,
+  validateSchema,
   maxBytes = 1_048_576
 }) {
   if (typeof expectedKeyId !== "string" || expectedKeyId.length === 0) {
     reject("TRUSTED_KEY_ID_REQUIRED");
   }
+  if (typeof validateSchema !== "function") reject("POLICY_SCHEMA_VALIDATOR_REQUIRED");
   const parsed = parseStrictJsonBytes(input, { maxBytes });
+  let schemaValid = false;
+  try {
+    schemaValid = validateSchema(parsed.value) === true;
+  } catch {
+    reject("POLICY_SCHEMA_VALIDATION_ERROR");
+  }
+  if (!schemaValid) reject("POLICY_SCHEMA_INVALID");
   const policy = parsed.value;
   const authorization = policy?.policy_authorization;
   if (
@@ -344,3 +355,166 @@ export function verifyPipePortalPolicyAuthorization(input, {
     rawDigest: parsed.rawDigest
   });
 }
+
+export function verifyCapabilityRegistrySnapshot(input, {
+  expectedRegistryId,
+  expectedKeyId,
+  minimumRevision,
+  previousSnapshotDigest,
+  publicKey,
+  validateSchema,
+  now = Date.now(),
+  maxClockSkewMs = 30_000,
+  maxSnapshotLifetimeMs = 86_400_000,
+  maxBytes = 1_048_576
+}) {
+  if (typeof validateSchema !== "function") reject("REGISTRY_SCHEMA_VALIDATOR_REQUIRED");
+  if (typeof expectedRegistryId !== "string" || expectedRegistryId.length === 0) {
+    reject("EXPECTED_REGISTRY_ID_REQUIRED");
+  }
+  if (typeof expectedKeyId !== "string" || expectedKeyId.length === 0) {
+    reject("TRUSTED_KEY_ID_REQUIRED");
+  }
+  if (!Number.isSafeInteger(minimumRevision) || minimumRevision < 0) {
+    reject("REGISTRY_REVISION_FLOOR_INVALID");
+  }
+  if (!Number.isSafeInteger(now) ||
+      !Number.isSafeInteger(maxClockSkewMs) || maxClockSkewMs < 0 ||
+      !Number.isSafeInteger(maxSnapshotLifetimeMs) || maxSnapshotLifetimeMs < 1) {
+    reject("REGISTRY_TIME_POLICY_INVALID");
+  }
+
+  const parsed = parseStrictJsonBytes(input, { maxBytes });
+  const snapshot = parsed.value;
+  let schemaValid = false;
+  try {
+    schemaValid = validateSchema(snapshot) === true;
+  } catch {
+    reject("REGISTRY_SCHEMA_VALIDATION_ERROR");
+  }
+  if (!schemaValid) reject("REGISTRY_SCHEMA_INVALID");
+
+  if (
+    snapshot.registry_id !== expectedRegistryId ||
+    snapshot.issuer?.authority_id !== "OURSELF_CAPABILITY_REGISTRY" ||
+    snapshot.issuer?.key_id !== expectedKeyId
+  ) {
+    reject("REGISTRY_IDENTITY_MISMATCH");
+  }
+  if (!Number.isSafeInteger(snapshot.revision) || snapshot.revision < 1) {
+    reject("REGISTRY_REVISION_INVALID");
+  }
+  if (snapshot.revision < minimumRevision) reject("REGISTRY_ROLLBACK_DETECTED");
+  if (previousSnapshotDigest !== undefined &&
+      !/^[a-f0-9]{64}$/.test(previousSnapshotDigest)) {
+    reject("REGISTRY_PREVIOUS_DIGEST_INVALID");
+  }
+  if (!Array.isArray(snapshot.entries) || snapshot.entries.length === 0) {
+    reject("REGISTRY_ENTRIES_INVALID");
+  }
+
+  const verified = verifyEd25519Contract(input, {
+    domain: SIGNING_DOMAINS.CAPABILITY_REGISTRY_SNAPSHOT,
+    publicKey,
+    expectedKeyId,
+    maxBytes
+  });
+
+  const issuedAt = Date.parse(snapshot.issued_at);
+  const expiresAt = Date.parse(snapshot.expires_at);
+  if (!Number.isFinite(issuedAt) || !Number.isFinite(expiresAt) || expiresAt <= issuedAt) {
+    reject("REGISTRY_VALIDITY_INTERVAL_INVALID");
+  }
+  if (issuedAt > now + maxClockSkewMs) reject("REGISTRY_ISSUED_IN_FUTURE");
+  if (expiresAt <= now) reject("REGISTRY_SNAPSHOT_EXPIRED");
+  if (expiresAt - issuedAt > maxSnapshotLifetimeMs) reject("REGISTRY_SNAPSHOT_LIFETIME_EXCEEDED");
+
+  if (snapshot.revision === minimumRevision && minimumRevision > 0) {
+    if (previousSnapshotDigest === undefined) reject("REGISTRY_BASELINE_DIGEST_REQUIRED");
+    if (verified.canonicalDigest !== previousSnapshotDigest) {
+      reject("REGISTRY_REVISION_DIGEST_CONFLICT");
+    }
+  }
+
+  const recordIds = new Set();
+  const capabilityTuples = new Set();
+  for (const entry of snapshot.entries) {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry) ||
+        typeof entry.record_id !== "string" || entry.record_id.length === 0 ||
+        !entry.source_provenance || typeof entry.source_provenance !== "object" ||
+        Array.isArray(entry.source_provenance) ||
+        !Array.isArray(entry.allowed_scopes) || entry.allowed_scopes.length === 0 ||
+        new Set(entry.allowed_scopes).size !== entry.allowed_scopes.length ||
+        typeof entry.record_digest !== "string" ||
+        !/^[a-f0-9]{64}$/.test(entry.record_digest)) {
+      reject("REGISTRY_ENTRY_SHAPE_INVALID");
+    }
+    if (recordIds.has(entry.record_id)) reject("REGISTRY_DUPLICATE_RECORD_ID");
+    recordIds.add(entry.record_id);
+
+    const tuple = JSON.stringify([
+      entry.reality_id,
+      entry.node_id,
+      entry.capability_id,
+      entry.capability_version
+    ]);
+    if (capabilityTuples.has(tuple)) reject("REGISTRY_DUPLICATE_CAPABILITY_TUPLE");
+    capabilityTuples.add(tuple);
+
+    if (
+      typeof entry.endpoint_ref !== "string" ||
+      !/^urn:ourself:endpoint:[A-Za-z0-9._:-]+$/.test(entry.endpoint_ref)
+    ) {
+      reject("REGISTRY_ENDPOINT_REFERENCE_INVALID");
+    }
+    if (typeof entry.admission_required !== "boolean") {
+      reject("REGISTRY_ADMISSION_REQUIREMENT_MISSING");
+    }
+
+    const validFrom = Date.parse(entry.valid_from);
+    const validUntil = Date.parse(entry.valid_until);
+    const provenanceVerifiedAt = Date.parse(entry.source_provenance.verified_at);
+    if (
+      !Number.isFinite(validFrom) ||
+      !Number.isFinite(validUntil) ||
+      !Number.isFinite(provenanceVerifiedAt) ||
+      validUntil <= validFrom
+    ) {
+      reject("REGISTRY_ENTRY_VALIDITY_INVALID");
+    }
+    if (provenanceVerifiedAt > issuedAt + maxClockSkewMs) {
+      reject("REGISTRY_PROVENANCE_AFTER_SNAPSHOT_ISSUANCE");
+    }
+
+    const unsignedRecord = { ...entry };
+    delete unsignedRecord.record_digest;
+    const computedRecordDigest = createHash("sha256")
+      .update(canonicalize(unsignedRecord), "utf8")
+      .digest("hex");
+    if (computedRecordDigest !== entry.record_digest) {
+      reject("REGISTRY_RECORD_DIGEST_MISMATCH");
+    }
+  }
+
+  const verifiedRegistry = Object.freeze({
+    verified: true,
+    registryId: snapshot.registry_id,
+    revision: snapshot.revision,
+    snapshotDigest: verified.canonicalDigest,
+    rawDigest: parsed.rawDigest,
+    issuedAt: snapshot.issued_at,
+    expiresAt: snapshot.expires_at,
+    issuerKeyId: expectedKeyId,
+    entries: snapshot.entries
+  });
+  VERIFIED_REGISTRIES.add(verifiedRegistry);
+  return verifiedRegistry;
+}
+
+export function verifyOsosCapabilityDecision(input, {
+  publicKey,
+  expectedKeyId,
+  validateSchema,
+  expectedSubject,
+  expectedTarget,
+  expectedCapability,
