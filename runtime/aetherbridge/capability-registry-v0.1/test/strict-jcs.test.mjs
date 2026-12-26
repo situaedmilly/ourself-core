@@ -112,6 +112,46 @@ test("verifies a domain-separated Ed25519 contract using the trusted key supplie
   assert.equal(result.canonicalObject.registry_id, unsigned.registry_id);
 });
 
+test("verifies a registry snapshot-shaped EdDSA envelope", () => {
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  const unsigned = {
+    schema_version: "0.1.0",
+    registry_id: "OURSELF-TEST-REGISTRY",
+    revision: 1,
+    issued_at: "2026-12-25T00:00:00Z",
+    expires_at: "2026-12-26T00:00:00Z",
+    issuer: { authority_id: "OURSELF_CAPABILITY_REGISTRY", key_id: "TEST-REGISTRY-KEY" },
+    entries: [{ record_id: "record-001", record_digest: "a".repeat(64) }]
+  };
+  const signature = sign(null, buildDomainSeparatedSigningBytes(
+    SIGNING_DOMAINS.CAPABILITY_REGISTRY_SNAPSHOT, canonicalize(unsigned)
+  ), privateKey).toString("base64");
+  const envelope = { ...unsigned, signature: { algorithm: "EdDSA", value: signature } };
+  const result = verifyEd25519Contract(Buffer.from(JSON.stringify(envelope)), {
+    domain: SIGNING_DOMAINS.CAPABILITY_REGISTRY_SNAPSHOT, publicKey
+  });
+  assert.equal(result.verified, true);
+  assert.equal(result.canonicalObject.registry_id, "OURSELF-TEST-REGISTRY");
+});
+
+test("verifies a resolver-attestation-shaped EdDSA envelope", () => {
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  const unsigned = {
+    attestation_id: "11111111-1111-4111-8111-111111111111",
+    verifier: { identity_ref: "TEST-RESOLVER", key_id: "TEST-RESOLVER-KEY", algorithm: "EdDSA" },
+    payload: { request_id: "22222222-2222-4222-8222-222222222222" }
+  };
+  const signature = sign(null, buildDomainSeparatedSigningBytes(
+    SIGNING_DOMAINS.CAPABILITY_RESOLUTION_ATTESTATION, canonicalize(unsigned)
+  ), privateKey).toString("base64");
+  const envelope = { ...unsigned, signature: { encoding: "base64", value: signature } };
+  const result = verifyEd25519Contract(Buffer.from(JSON.stringify(envelope)), {
+    domain: SIGNING_DOMAINS.CAPABILITY_RESOLUTION_ATTESTATION, publicKey
+  });
+  assert.equal(result.verified, true);
+  assert.equal(result.canonicalObject.verifier.identity_ref, "TEST-RESOLVER");
+});
+
 test("rejects a mutated payload", () => {
   const { publicKey, privateKey } = generateKeyPairSync("ed25519");
   const unsigned = { payload: { value: "original" } };
