@@ -1,4 +1,6 @@
-# ourself-core
+# OURSELFD v1 bounded local witness candidate
+
+This is a source-controlled candidate imported from the bounded local consumer-proof implementation. It has not been installed or activated as the canonical OURSELFD service.
 
 ## OURSELFD bounded local service
 
@@ -17,15 +19,18 @@ creates a bound receipt, submits the evidence to a local file graph adapter,
 and recontacts the persisted witness/receipt/graph state. This adapter is not
 connected to an institutional SELFGRAPH determiner.
 
-Requires Node.js 22 or newer:
+Requires Node.js 22 or newer. The strict ingress parser imports the sibling `capability-registry-v0.1` package, so install and test in this order:
 
 ```sh
+cd ../capability-registry-v0.1
+npm ci
+npm test
+cd ../ourselfd-v1-candidate
 npm test
 npm run test:e2e
-node ourselfd/bin/ourselfd.mjs start
-node ourselfd/bin/ourselfd.mjs health
-node ourselfd/bin/ourselfd.mjs stop
 ```
+
+The `start`, `health`, and `stop` scripts are for isolated local evaluation only; do not install a LaunchAgent or expose a listener as part of this candidate review.
 
 Runtime state defaults to the gitignored `ourselfd/state/service-v1/`.
 `trust/issuers.json` must be provisioned there before actions can be accepted;
@@ -35,6 +40,13 @@ outside the repository and state directory. A cryptographically valid
 signature proves possession of the corresponding private key, not the
 issuer's institutional identity unless that key's provisioning is independently
 governed. Tests use ephemeral test-only keys and isolated state roots.
+
+HTTP ingress now parses request bytes with the strict JCS input gate from the
+sibling verifier package before authorization. Duplicate JSON members, invalid
+UTF-8, a UTF-8 BOM, malformed JSON, and oversize bodies are rejected before
+authorization or effects. This is input hardening only: OURSELFD v1 request
+digests and Ed25519 authorization signatures retain their existing canonical
+JSON contract; they have not been migrated to JCS or domain-separated signing.
 
 Each `POST /v1/actions` crossing adds a hash-chained audit record containing the
 validated request ID, service boot/PID, accepted TCP endpoint tuple, and a
@@ -46,12 +58,11 @@ used. This observation identifies an OS process owning the socket at that
 moment; it does not establish the process's architectural identity, authority,
 or the actor behind a historical request.
 
-On the observed host, a current-user LaunchAgent named
-`com.ourself.core.ourselfd` is configured with `KeepAlive` and a separate,
-gitignored state root. Its local start/action/health/restart/recontact/replay
-proof is recorded under `ourselfd/state/launchd-resident-v1/`; this host-local
-installation is not automatically provisioned on other machines and does not
-establish production authority or OS-level process isolation.
+The host also has a separate host-local consumer-proof copy running under a
+current-user LaunchAgent on loopback port `49605`. That process resides outside
+this source-controlled candidate; it was not modified or restarted by this
+work. This candidate package has not been installed as a LaunchAgent or
+activated as a production service.
 
 No `selfwebhook/` ingress is implemented; webhook verification and proposal
 handling are outside this service's verified scope.
