@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { createHash, generateKeyPairSync, sign } from "node:crypto";
+import { readFileSync } from "node:fs";
 import test from "node:test";
+import Ajv2020 from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
 import canonicalize from "canonicalize";
 import {
   SIGNING_DOMAINS,
@@ -17,11 +20,20 @@ import {
   verifyPipePortalPolicyAuthorization
 } from "../src/strict-jcs.mjs";
 
+const ajv = new Ajv2020({ strict: false, allErrors: true });
+addFormats(ajv);
+const schemaRoot = new URL("./contracts/", import.meta.url);
+const loadSchema = name => JSON.parse(readFileSync(new URL(name, schemaRoot), "utf8"));
+const validatePolicySchema = ajv.compile(loadSchema("PIPE-PORTAL-INGRESS-POLICY.schema.json"));
+const validateRegistrySchema = ajv.compile(loadSchema("CAPABILITY-REGISTRY-SNAPSHOT.schema.json"));
+const validateOsosDecisionSchema = ajv.compile(loadSchema("OSOS-CAPABILITY-DECISION.schema.json"));
+const validateExecutionRequestSchema = ajv.compile(loadSchema("CAPABILITY-EXECUTION-REQUEST.schema.json"));
+const validateResolutionAttestationSchema = ajv.compile(loadSchema("CAPABILITY-RESOLUTION-ATTESTATION.schema.json"));
+
 function expectCode(fn, code) {
   assert.throws(fn, error => error instanceof StrictJcsError && error.code === code);
 }
 
-const TEST_SCHEMA_VALIDATOR = () => true;
 
 function makeSignedPortalPolicy(signingDomain = SIGNING_DOMAINS.PIPE_PORTAL_POLICY_AUTHORIZATION) {
   const { publicKey, privateKey } = generateKeyPairSync("ed25519");
@@ -52,9 +64,9 @@ function makeSignedPortalPolicy(signingDomain = SIGNING_DOMAINS.PIPE_PORTAL_POLI
       fail_closed: true
     },
     admission: {
-      authority_ref: "OSOS-GATESELFWAY",
+      authority_ref: "OSOS/GATESELFWAY",
       decision_schema_ref: "OSOS-DECISION-SCHEMA",
-      verifier_ref: "OSOS-DECISION-VERIFIER",
+      signature_verification_ref: "OSOS-DECISION-VERIFIER",
       decision_max_age_seconds: 60,
       fail_closed_when_required: true
     },
@@ -237,7 +249,7 @@ function verifyTestOsosDecision(sample, overrides = {}) {
   return verifyOsosCapabilityDecision(sample.raw, {
     publicKey: sample.publicKey,
     expectedKeyId: "OSOS-KEY-001",
-    validateSchema: TEST_SCHEMA_VALIDATOR,
+    validateSchema: validateOsosDecisionSchema,
     expectedSubject: {
       workloadIdentityId: "WORKLOAD-REFERENCE-001",
       issuerRef: "WORKLOAD-ISSUER-001"
@@ -267,7 +279,7 @@ function verifyTestRegistry(entryOverrides = {}, snapshotOverrides = {}, verifyN
     expectedKeyId: "REFERENCE-REGISTRY-KEY",
     minimumRevision: 0,
     publicKey: sample.publicKey,
-    validateSchema: TEST_SCHEMA_VALIDATOR,
+    validateSchema: validateRegistrySchema,
     now: verifyNow
   });
 }
@@ -367,7 +379,7 @@ function makeSignedResolutionAttestation(context, {
   mutate
 } = {}) {
   const requestDigest = computeCanonicalRequestDigest(context.requestRaw, {
-    validateSchema: TEST_SCHEMA_VALIDATOR
+    validateSchema: validateExecutionRequestSchema
   }).requestDigest;
   const resolution = context.verifiedResolution;
   const attestation = {
@@ -439,8 +451,8 @@ function makeSignedResolutionAttestation(context, {
 function verifyTestResolutionAttestation(context, sample, overrides = {}) {
   return verifyCapabilityResolutionAttestation(sample.raw, {
     requestRawBytes: context.requestRaw,
-    validateAttestationSchema: TEST_SCHEMA_VALIDATOR,
-    validateRequestSchema: TEST_SCHEMA_VALIDATOR,
+    validateAttestationSchema: validateResolutionAttestationSchema,
+    validateRequestSchema: validateExecutionRequestSchema,
     verifiedRegistry: context.verifiedRegistry,
     verifiedResolution: context.verifiedResolution,
     verifiedDecision: context.verifiedDecision,
@@ -868,7 +880,7 @@ test("enforces OSOS scope subsets and rejects duplicate scope claims", () => {
   }), "OSOS_EXPECTED_BINDING_INVALID");
 
   const duplicateGrant = makeSignedOsosDecision({ scopes: ["read", "read"] });
-  expectCode(() => verifyTestOsosDecision(duplicateGrant), "OSOS_DECISION_SCOPES_INVALID");
+  expectCode(() => verifyTestOsosDecision(duplicateGrant), "OSOS_SCHEMA_INVALID");
 });
 
 test("rejects expired, future-issued, and overlong OSOS decisions", () => {
@@ -1013,7 +1025,7 @@ test("rejects forged registry objects, unknown capabilities, and expired snapsho
 test("computes the canonical digest of the complete request object", () => {
   const request = makeExecutionRequest();
   const first = computeCanonicalRequestDigest(request.raw, {
-    validateSchema: TEST_SCHEMA_VALIDATOR
+    validateSchema: validateExecutionRequestSchema
   });
   const reordered = {
     proof_of_possession: request.request.proof_of_possession,
@@ -1024,14 +1036,14 @@ test("computes the canonical digest of the complete request object", () => {
     ))
   };
   const second = computeCanonicalRequestDigest(Buffer.from(JSON.stringify(reordered)), {
-    validateSchema: TEST_SCHEMA_VALIDATOR
+    validateSchema: validateExecutionRequestSchema
   });
   assert.equal(first.requestDigest, second.requestDigest);
 
   const changedProof = structuredClone(request.request);
   changedProof.proof_of_possession.signature = Buffer.alloc(64, 1).toString("base64");
   const third = computeCanonicalRequestDigest(Buffer.from(JSON.stringify(changedProof)), {
-    validateSchema: TEST_SCHEMA_VALIDATOR
+    validateSchema: validateExecutionRequestSchema
   });
   assert.notEqual(first.requestDigest, third.requestDigest);
 });
@@ -1147,7 +1159,7 @@ test("requires both request and attestation schema validators", () => {
   const sample = makeSignedResolutionAttestation(context);
   expectCode(() => verifyCapabilityResolutionAttestation(sample.raw, {
     requestRawBytes: context.requestRaw,
-    validateRequestSchema: TEST_SCHEMA_VALIDATOR,
+    validateRequestSchema: validateExecutionRequestSchema,
     verifiedRegistry: context.verifiedRegistry,
     verifiedResolution: context.verifiedResolution,
     verifiedDecision: context.verifiedDecision,
@@ -1228,7 +1240,7 @@ test("verifies the nested PIPE|PORTAL policy authorization projection", () => {
   const result = verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(policy)), {
     publicKey,
     expectedKeyId: "PORTAL-POLICY-KEY-001",
-    validateSchema: TEST_SCHEMA_VALIDATOR
+    validateSchema: validatePolicySchema
   });
   assert.equal(result.verified, true);
   assert.equal(result.policyDigest, policyDigest);
@@ -1241,7 +1253,7 @@ test("rejects a policy mutation that changes the policy digest", () => {
   expectCode(() => verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(policy)), {
     publicKey,
     expectedKeyId: "PORTAL-POLICY-KEY-001",
-    validateSchema: TEST_SCHEMA_VALIDATOR
+    validateSchema: validatePolicySchema
   }), "POLICY_DIGEST_MISMATCH");
 });
 
@@ -1252,13 +1264,13 @@ test("rejects changed authorization claims and an untrusted policy key ID", () =
   expectCode(() => verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(changedClaim)), {
     publicKey,
     expectedKeyId: "PORTAL-POLICY-KEY-001",
-    validateSchema: TEST_SCHEMA_VALIDATOR
+    validateSchema: validatePolicySchema
   }), "SIGNATURE_VERIFICATION_FAILED");
 
   expectCode(() => verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(policy)), {
     publicKey,
     expectedKeyId: "OTHER-KEY-ID",
-    validateSchema: TEST_SCHEMA_VALIDATOR
+    validateSchema: validatePolicySchema
   }), "TRUSTED_KEY_ID_MISMATCH");
 });
 
@@ -1272,7 +1284,7 @@ test("requires an externally supplied policy key ID and rejects wrong-domain sig
   expectCode(() => verifyPipePortalPolicyAuthorization(Buffer.from(JSON.stringify(wrongDomain.policy)), {
     publicKey: wrongDomain.publicKey,
     expectedKeyId: "PORTAL-POLICY-KEY-001",
-    validateSchema: TEST_SCHEMA_VALIDATOR
+    validateSchema: validatePolicySchema
   }), "SIGNATURE_VERIFICATION_FAILED");
 });
 
