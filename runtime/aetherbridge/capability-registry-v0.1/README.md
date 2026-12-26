@@ -6,7 +6,7 @@
 
 This package is an isolated reference implementation for strict raw-JSON handling, RFC 8785 canonicalization, and Ed25519 verification with an externally supplied trusted public key.
 
-It is not connected to the live PIPE|PORTAL process and is not an authority issuer, trust-anchor manager, registry host, admission service, capability resolver, dispatcher, or BOOTWITNESS.
+It is not connected to the live PIPE|PORTAL process and is not a production authority issuer, trust-anchor manager, registry host, admission service, endpoint-map owner, dispatcher, or BOOTWITNESS.
 
 ## Install and test
 
@@ -40,12 +40,17 @@ This candidate supports EdDSA/Ed25519 only. Other algorithms fail closed. The ca
 
 - `@humanwhocodes/momoa@3.3.16` — AST parser retains object member entries so duplicate names can be rejected before object construction. Apache-2.0.
 - `canonicalize@5.1.0` — RFC 8785 JCS canonicalizer. Apache-2.0.
+- `ajv@8.17.1` and `ajv-formats@3.0.1` — test-only JSON Schema 2020-12 contract validation; not runtime dependencies.
 
-Both dependencies are exact-version pinned with npm integrity hashes in package-lock.json. Do not replace with floating versions.
+All dependencies are exact-version pinned with npm integrity hashes in package-lock.json. Do not replace with floating versions.
+
+## Canonical schema fixtures
+
+The JSON schemas under `test/contracts/` are exact test fixtures copied from the canonical `situaedmilly/ourself-distribution` branch `realiself/rbr-001-foundation`. Their source Git blob SHAs are recorded in `test/contracts/SCHEMA-SOURCES.md`. Governance ownership remains in `ourself-distribution`; do not independently edit these copies.
 
 ## Test coverage
 
-The local suite covers RFC 8785 numeric serialization and UTF-16 property ordering, negative zero, ordinary `toJSON` data properties, duplicate keys at root/nested/escaped forms, invalid UTF-8, BOM, malformed JSON, lone surrogates, non-finite numbers, parser resource limits, top-level Ed25519 verification, nested PIPE|PORTAL policy projection, policy-digest tampering, key-ID binding, signed registry snapshots, record digests, revision rollback, duplicate registry records/tuples, endpoint-reference rejection, snapshot freshness, provenance time, OSOS ALLOW/DENY decisions, exact subject/target/capability/policy binding, scope subsets, capability lifecycle, admission-required gating, branded-object enforcement, complete request digests, resolver-attestation binding, trusted audience/TLS identity, authority-bounded expiry, domain replay, payload mutation, algorithm substitution, malformed base64, and rejection of envelope-supplied key material.
+The local suite uses Ajv 2020-12 validators compiled from the pinned contract fixtures in `test/contracts/`, in addition to RFC 8785 and cryptographic tests. Coverage includes numeric serialization and UTF-16 property ordering, duplicate keys, invalid UTF-8/Unicode, parser resource limits, policy projection and digest binding, signed registry snapshots and record digests, revision rollback, OSOS identity/scope/expiry binding, capability lifecycle and admission gating, complete request digests, resolver-attestation binding, trusted audience/TLS identity, authority-bounded expiry, domain replay, payload mutation, algorithm substitution, malformed signatures, and rejection of envelope-supplied key material.
 
 The suite uses ephemeral test keys only. No production keys are generated or stored by this package.
 
