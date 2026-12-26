@@ -1,4 +1,4 @@
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -20,9 +20,14 @@ const schema = JSON.parse(fs.readFileSync(
   'utf8'
 ));
 const validateEnvelope = ajv.compile(schema);
+const tempDirs = new Set();
+after(() => {
+  for (const dir of tempDirs) fs.rmSync(dir, { recursive: true, force: true });
+});
 
 function makeFixture() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ourself-portal-v03-candidate-'));
+  tempDirs.add(dir);
   const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
   const publicKeyFile = path.join(dir, 'trusted-portal-signer.pem');
   const revocationsFile = path.join(dir, 'revocations.json');
@@ -127,7 +132,17 @@ test('strict v0.3 candidate rejects duplicate JSON members before legacy verific
     validateSchema: validateEnvelope
   });
   assert.equal(decoded.ok, false);
-  assert.equal(decoded.reason, 'DUPLICATE_OBJECT_MEMBER');
+  assert.equal(decoded.reason, 'DUPLICATE_JSON_MEMBER');
+
+  const nestedDuplicate = JSON.stringify(fixture.envelope).replace(
+    '"key_id":"test-key-01"',
+    '"key_id":"test-key-01","key_id":"shadow-key"'
+  );
+  const nested = decodePortalAdmissionHeaderStrict(Buffer.from(nestedDuplicate).toString('base64url'), {
+    validateSchema: validateEnvelope
+  });
+  assert.equal(nested.ok, false);
+  assert.equal(nested.reason, 'DUPLICATE_JSON_MEMBER');
 });
 
 test('strict v0.3 candidate rejects invalid UTF-8, BOM, and noncanonical base64url', () => {
