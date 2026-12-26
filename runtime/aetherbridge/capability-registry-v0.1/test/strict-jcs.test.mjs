@@ -196,14 +196,18 @@ test("rejects unknown signature domains", () => {
 });
 
 test("does not accept caller-selected key material from the envelope", () => {
-  const { publicKey } = generateKeyPairSync("ed25519");
-  const envelope = {
+  const attacker = generateKeyPairSync("ed25519");
+  const trusted = generateKeyPairSync("ed25519");
+  const unsigned = {
     payload: true,
-    signer: { public_key_pem: publicKey.export({ type: "spki", format: "pem" }).toString() },
-    signature: { algorithm: "EdDSA", value: Buffer.alloc(64).toString("base64") }
+    signer: { public_key_pem: attacker.publicKey.export({ type: "spki", format: "pem" }).toString() }
   };
+  const signature = sign(null, buildDomainSeparatedSigningBytes(
+    SIGNING_DOMAINS.CAPABILITY_REGISTRY_SNAPSHOT, canonicalize(unsigned)
+  ), attacker.privateKey).toString("base64");
+  const envelope = { ...unsigned, signature: { algorithm: "EdDSA", value: signature } };
   expectCode(() => verifyEd25519Contract(Buffer.from(JSON.stringify(envelope)), {
     domain: SIGNING_DOMAINS.CAPABILITY_REGISTRY_SNAPSHOT,
-    publicKey: "not-a-valid-trusted-key"
-  }), "TRUSTED_PUBLIC_KEY_INVALID");
+    publicKey: trusted.publicKey
+  }), "SIGNATURE_VERIFICATION_FAILED");
 });
