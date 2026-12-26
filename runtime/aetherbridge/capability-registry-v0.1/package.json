@@ -12,5 +12,9 @@
   "dependencies": {
     "@humanwhocodes/momoa": "3.3.16",
     "canonicalize": "5.1.0"
+  },
+  "devDependencies": {
+    "ajv": "8.17.1",
+    "ajv-formats": "3.0.1"
   }
 }
