@@ -518,3 +518,225 @@ export function verifyOsosCapabilityDecision(input, {
   expectedSubject,
   expectedTarget,
   expectedCapability,
+  requestedScopes,
+  expectedPolicyDigest,
+  now = Date.now(),
+  maxClockSkewMs = 30_000,
+  maxDecisionLifetimeMs = 60_000,
+  maxBytes = 1_048_576
+}) {
+  if (typeof validateSchema !== "function") reject("OSOS_SCHEMA_VALIDATOR_REQUIRED");
+  if (typeof expectedKeyId !== "string" || expectedKeyId.length === 0) {
+    reject("TRUSTED_KEY_ID_REQUIRED");
+  }
+  if (
+    !expectedSubject ||
+    typeof expectedSubject.workloadIdentityId !== "string" ||
+    typeof expectedSubject.issuerRef !== "string" ||
+    !expectedTarget ||
+    typeof expectedTarget.realityId !== "string" ||
+    typeof expectedTarget.nodeId !== "string" ||
+    !expectedCapability ||
+    typeof expectedCapability.capabilityId !== "string" ||
+    typeof expectedCapability.version !== "string" ||
+    typeof expectedPolicyDigest !== "string" ||
+    !/^sha256:[a-f0-9]{64}$/.test(expectedPolicyDigest) ||
+    !Array.isArray(requestedScopes) ||
+    requestedScopes.length === 0 ||
+    requestedScopes.some(scope => typeof scope !== "string" || scope.length === 0) ||
+    new Set(requestedScopes).size !== requestedScopes.length
+  ) {
+    reject("OSOS_EXPECTED_BINDING_INVALID");
+  }
+  if (!Number.isSafeInteger(now) ||
+      !Number.isSafeInteger(maxClockSkewMs) || maxClockSkewMs < 0 ||
+      !Number.isSafeInteger(maxDecisionLifetimeMs) || maxDecisionLifetimeMs < 1) {
+    reject("OSOS_TIME_POLICY_INVALID");
+  }
+
+  const parsed = parseStrictJsonBytes(input, { maxBytes });
+  let schemaValid = false;
+  try {
+    schemaValid = validateSchema(parsed.value) === true;
+  } catch {
+    reject("OSOS_SCHEMA_VALIDATION_ERROR");
+  }
+  if (!schemaValid) reject("OSOS_SCHEMA_INVALID");
+
+  const decision = parsed.value;
+  if (
+    decision.issuer?.authority_id !== "OSOS" ||
+    decision.issuer?.key_id !== expectedKeyId ||
+    decision.subject?.workload_identity_id !== expectedSubject.workloadIdentityId ||
+    decision.subject?.issuer_ref !== expectedSubject.issuerRef ||
+    decision.target?.reality_id !== expectedTarget.realityId ||
+    decision.target?.node_id !== expectedTarget.nodeId ||
+    decision.capability?.capability_id !== expectedCapability.capabilityId ||
+    decision.capability?.version !== expectedCapability.version ||
+    decision.policy_digest !== expectedPolicyDigest
+  ) {
+    reject("OSOS_DECISION_BINDING_MISMATCH");
+  }
+
+  if (decision.decision !== "ALLOW") reject("OSOS_DECISION_DENIED");
+  if (
+    !Array.isArray(decision.scopes) ||
+    decision.scopes.length === 0 ||
+    new Set(decision.scopes).size !== decision.scopes.length ||
+    decision.scopes.some(scope => typeof scope !== "string" || scope.length === 0)
+  ) {
+    reject("OSOS_DECISION_SCOPES_INVALID");
+  }
+  const grantedScopes = new Set(decision.scopes);
+  if (!requestedScopes.every(scope => grantedScopes.has(scope))) {
+    reject("OSOS_DECISION_SCOPE_EXCEEDED");
+  }
+
+  const issuedAt = Date.parse(decision.issued_at);
+  const expiresAt = Date.parse(decision.expires_at);
+  if (!Number.isFinite(issuedAt) || !Number.isFinite(expiresAt) || expiresAt <= issuedAt) {
+    reject("OSOS_DECISION_VALIDITY_INTERVAL_INVALID");
+  }
+  if (issuedAt > now + maxClockSkewMs) reject("OSOS_DECISION_ISSUED_IN_FUTURE");
+  if (expiresAt <= now) reject("OSOS_DECISION_EXPIRED");
+  if (expiresAt - issuedAt > maxDecisionLifetimeMs) {
+    reject("OSOS_DECISION_LIFETIME_EXCEEDED");
+  }
+
+  const verified = verifyEd25519Contract(input, {
+    domain: SIGNING_DOMAINS.OSOS_CAPABILITY_DECISION,
+    publicKey,
+    expectedKeyId,
+    maxBytes
+  });
+
+  const verifiedDecision = Object.freeze({
+    verified: true,
+    decisionId: decision.decision_id,
+    decision: decision.decision,
+    subject: decision.subject,
+    target: decision.target,
+    capability: decision.capability,
+    scopes: decision.scopes,
+    policyDigest: decision.policy_digest,
+    issuedAt: decision.issued_at,
+    expiresAt: decision.expires_at,
+    issuerKeyId: expectedKeyId,
+    canonicalDigest: verified.canonicalDigest,
+    rawDigest: parsed.rawDigest
+  });
+  VERIFIED_OSOS_DECISIONS.add(verifiedDecision);
+  return verifiedDecision;
+}
+
+export function resolveCapabilityFromRegistry({
+  verifiedRegistry,
+  request,
+  verifiedDecision,
+  now = Date.now()
+}) {
+  if (!VERIFIED_REGISTRIES.has(verifiedRegistry)) reject("REGISTRY_VERIFICATION_REQUIRED");
+  if (!Number.isSafeInteger(now)) reject("RESOLUTION_TIME_INVALID");
+  if (!request || typeof request !== "object" || Array.isArray(request)) {
+    reject("CAPABILITY_REQUEST_INVALID");
+  }
+
+  const snapshotExpiresAt = Date.parse(verifiedRegistry.expiresAt);
+  if (!Number.isFinite(snapshotExpiresAt) || snapshotExpiresAt <= now) {
+    reject("REGISTRY_SNAPSHOT_EXPIRED");
+  }
+
+  const {
+    subject,
+    realityId,
+    nodeId,
+    capabilityId,
+    capabilityVersion,
+    requestedScopes,
+    policyDigest
+  } = request;
+  if (
+    !subject ||
+    typeof subject.workloadIdentityId !== "string" ||
+    subject.workloadIdentityId.length === 0 ||
+    typeof subject.issuerRef !== "string" ||
+    subject.issuerRef.length === 0 ||
+    typeof realityId !== "string" || realityId.length === 0 ||
+    typeof nodeId !== "string" || nodeId.length === 0 ||
+    typeof capabilityId !== "string" || capabilityId.length === 0 ||
+    typeof capabilityVersion !== "string" || capabilityVersion.length === 0 ||
+    !Array.isArray(requestedScopes) ||
+    requestedScopes.length === 0 ||
+    requestedScopes.some(scope => typeof scope !== "string" || scope.length === 0) ||
+    new Set(requestedScopes).size !== requestedScopes.length
+  ) {
+    reject("CAPABILITY_REQUEST_INVALID");
+  }
+
+  const entry = verifiedRegistry.entries.find(candidate =>
+    candidate.reality_id === realityId &&
+    candidate.node_id === nodeId &&
+    candidate.capability_id === capabilityId &&
+    candidate.capability_version === capabilityVersion
+  );
+  if (!entry) reject("CAPABILITY_NOT_REGISTERED");
+  if (entry.status !== "ACTIVE") reject("CAPABILITY_NOT_ACTIVE");
+
+  const validFrom = Date.parse(entry.valid_from);
+  const validUntil = Date.parse(entry.valid_until);
+  if (!Number.isFinite(validFrom) || !Number.isFinite(validUntil) || validUntil <= validFrom) {
+    reject("CAPABILITY_RECORD_VALIDITY_INVALID");
+  }
+  if (now < validFrom) reject("CAPABILITY_NOT_YET_VALID");
+  if (now >= validUntil) reject("CAPABILITY_RECORD_EXPIRED");
+
+  const allowedScopes = new Set(entry.allowed_scopes);
+  if (!requestedScopes.every(scope => allowedScopes.has(scope))) {
+    reject("CAPABILITY_SCOPE_EXCEEDED");
+  }
+
+  if (entry.admission_required === true) {
+    if (!VERIFIED_OSOS_DECISIONS.has(verifiedDecision)) {
+      reject("OSOS_ADMISSION_DECISION_REQUIRED");
+    }
+    if (
+      verifiedDecision.decision !== "ALLOW" ||
+      verifiedDecision.subject.workload_identity_id !== subject.workloadIdentityId ||
+      verifiedDecision.subject.issuer_ref !== subject.issuerRef ||
+      verifiedDecision.target.reality_id !== realityId ||
+      verifiedDecision.target.node_id !== nodeId ||
+      verifiedDecision.capability.capability_id !== capabilityId ||
+      verifiedDecision.capability.version !== capabilityVersion ||
+      verifiedDecision.policyDigest !== policyDigest
+    ) {
+      reject("OSOS_ADMISSION_BINDING_MISMATCH");
+    }
+    const decisionScopes = new Set(verifiedDecision.scopes);
+    if (!requestedScopes.every(scope => decisionScopes.has(scope))) {
+      reject("OSOS_DECISION_SCOPE_EXCEEDED");
+    }
+  } else if (
+    verifiedDecision !== undefined &&
+    verifiedDecision !== null &&
+    !VERIFIED_OSOS_DECISIONS.has(verifiedDecision)
+  ) {
+    reject("OSOS_DECISION_NOT_VERIFIED");
+  }
+
+  return Object.freeze({
+    verified: true,
+    registryId: verifiedRegistry.registryId,
+    registryRevision: verifiedRegistry.revision,
+    snapshotDigest: verifiedRegistry.snapshotDigest,
+    recordId: entry.record_id,
+    recordDigest: entry.record_digest,
+    realityId,
+    nodeId,
+    capabilityId,
+    capabilityVersion,
+    endpointRef: entry.endpoint_ref,
+    requestedScopes: Object.freeze([...requestedScopes]),
+    admissionRequired: entry.admission_required,
+    ososDecisionId: entry.admission_required ? verifiedDecision.decisionId : null
+  });
+}
